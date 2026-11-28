@@ -60,10 +60,9 @@
   aus der sie gestartet wurde.
 - **Rufzeichen:** Als Gast-Präfix für Portugal erscheinen CT7, CT8 und CT9
   statt CT und CT3, wie es die portugiesische Verwaltung seit 2009 regelt.
-- **Entwicklung:** Der AppImage-Build läuft in einem Ubuntu-22.04-Container
-  (das Runner-Image wird im April 2027 abgeschaltet), und ein eigener Job
-  prüft das fertige AppImage mit einem PulseAudio-Server. Ein Test für die
-  Weidezaun-Störung schlug zufällig fehl und ist stabil.
+- **Entwicklung:** Ein eigener Job prüft das fertige AppImage mit einem
+  PulseAudio-Server. Zwei Tests (Weidezaun-Störung, Teilnehmer mit Papier)
+  schlugen auf den Testrechnern gelegentlich zufällig fehl und sind stabil.
 
 ## 2.82
 

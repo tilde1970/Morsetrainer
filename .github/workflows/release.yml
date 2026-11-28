@@ -17,26 +17,18 @@ jobs:
     uses: ./.github/workflows/tests.yml
 
   appimage:
-    # Älteres Ubuntu = ältere glibc (2.35), damit läuft das AppImage auf mehr Systemen. Das Runner-Image
-    # ubuntu-22.04 wird am 17.04.2027 abgeschaltet; deshalb baut der Job in einem Ubuntu-22.04-Container
-    # auf dem 24.04-Runner. --privileged: der TLS-Selbsttest unten bindet /usr/lib/ssl mit mount ein.
-    runs-on: ubuntu-24.04
-    container:
-      image: ubuntu:22.04
-      options: --privileged
+    # Älteres Ubuntu = ältere glibc, damit läuft das AppImage auf mehr Systemen. Das Runner-Image
+    # ubuntu-22.04 wird am 17.04.2027 abgeschaltet (Abkündigung ab 17.09.2026); bis dahin bleibt der
+    # Job hier. Ein Versuch im ubuntu:22.04-Container auf dem 24.04-Runner scheiterte in 2.83 an
+    # setup-python (der Pfad des Werkzeug-Caches fehlt im Container); er wird über einen manuellen
+    # Lauf (workflow_dispatch, ohne Tag) erprobt, bevor er ins Release kommt.
+    runs-on: ubuntu-22.04
     steps:
-      # Im nackten Container fehlen die Werkzeuge, die das Runner-Image mitbringt (sudo, curl, git,
-      # binutils für PyInstaller, ca-certificates).
-      # noninteractive: Im nackten Container fragt debconf sonst (zum Beispiel tzdata nach der Zeitzone) und
-      # wartet für immer auf eine Eingabe.
-      - run: apt-get update && apt-get install -y sudo curl git ca-certificates binutils libportaudio2 libtk8.6
-        env:
-          DEBIAN_FRONTEND: noninteractive
-          TZ: Etc/UTC
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y libportaudio2 libtk8.6
       - run: pip install -r requirements.txt -c packaging/constraints.txt pyinstaller
       - name: appimagetool
         run: |

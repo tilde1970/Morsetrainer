@@ -57,10 +57,10 @@
   `--selftest`, `--version` and `--help` in the console it was started from.
 - **Callsigns:** As guest prefix for Portugal, CT7, CT8 and CT9 appear instead
   of CT and CT3, as the Portuguese administration has regulated since 2009.
-- **Development:** The AppImage build runs in an Ubuntu 22.04 container (the
-  runner image is shut down in April 2027), and a separate job checks the
-  finished AppImage against a PulseAudio server. A test for the electric-fence
-  interference failed at random and is now stable.
+- **Development:** A separate job checks the finished AppImage against a
+  PulseAudio server. Two tests (electric-fence interference, participant with
+  paper) occasionally failed at random on the test machines and are now
+  stable.
 
 ## 2.82
 

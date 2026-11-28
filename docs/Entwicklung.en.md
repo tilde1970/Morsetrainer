@@ -139,9 +139,10 @@ exe and Mac app (ZIP, Apple silicon only, unsigned) with the pinned
 versions from `packaging/constraints.txt` and checks each built program
 with `--selftest`; the AppImage additionally in an environment without
 `/usr/lib/ssl` (as on Fedora, Arch, openSUSE), so that it finds the system
-certificates. The AppImage is built in an Ubuntu 22.04 container (glibc
-2.35, so that it runs on older systems; the runner image `ubuntu-22.04` is
-shut down on 17 April 2027). A separate job checks the finished AppImage
+certificates. The AppImage is built on the `ubuntu-22.04` runner image (glibc
+2.35, so that it runs on older systems); the image is shut down on 17 April
+2027, after which the job needs another way (an Ubuntu 22.04 container failed
+in 2.83 at `setup-python`). A separate job checks the finished AppImage
 against a PulseAudio server for the output path “PulseAudio direkt”; it does
 not block the release yet. Only if that and the tests succeed does it write
 `SHA256SUMS.txt` and create the release with the version's section from
