@@ -13,6 +13,13 @@ sudo apt install python3-venv python3-tk libportaudio2   # Debian, Ubuntu, Mint
 sudo dnf install python3-tkinter portaudio               # Fedora
 ```
 
+Unter Linux muss das Tk des Pythons mit Xft gebaut sein, sonst zeigt das
+Fenster nur die alten X11-Bitmap-Schriften und Sonderzeichen sehen schlecht
+aus. Das Python der Verteilung (`python3-tk`) passt. Python von uv, pyenv
+oder python-build-standalone hat oft ein Tk ohne Xft; der Morsetrainer
+warnt dann beim Start auf der Konsole. `python main.py --selftest datei.mp3`
+nennt das Schriftsystem (gewünscht: `xft`).
+
 Unter Linux spielt der Ton direkt über PulseAudio (auch über
 `pipewire-pulse`, Bibliothek `libpulse-simple`) und fällt auf PortAudio
 zurück; PortAudio muss deshalb trotzdem installiert sein.

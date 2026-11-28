@@ -7,6 +7,8 @@ gepackten Programm vorhanden sind.
 
 Schreibt eine kurze Übung (Morsezeichen plus Ansage) als MP3 und endet mit
 Code 0, sonst mit 1 und dem Grund auf stderr."""
+import os
+import platform
 import ssl
 import sys
 from pathlib import Path
@@ -29,8 +31,31 @@ def _libraries() -> str:
     except Exception as exc:
         return f"Tcl/Tk fehlt: {exc}"
     from morsetrainer.core import audio
-    print(f"{portaudio}, Tcl/Tk {tk_version}; Tonausgabe: {audio.backend_description()}")
+    print(f"Python {platform.python_version()}, {portaudio}, Tcl/Tk {tk_version}; "
+          f"Tonausgabe: {audio.backend_description()}")
     return ""
+
+
+def _fonts() -> None:
+    """Nennt das Schriftsystem von Tk (nur Information, kein Fehler). Dafür braucht es einen
+    Bildschirm; ohne (Release-Build, CI) entfällt die Zeile. Unter Linux wäre „x11“ statt
+    „xft“ ein Tk ohne Xft mit schlechter Schrift."""
+    if sys.platform.startswith("linux") and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+        return
+    try:
+        import tkinter
+        from morsetrainer.widgets import tkcompat
+        root = tkinter.Tk()
+    except Exception:  # kein Bildschirm: nichts zu melden
+        return
+    try:
+        system = tkcompat.font_system(root) or "unbekannt"
+        print(f"Schriftsystem: {system}")
+        hint = tkcompat.bitmap_fonts_hint(root)
+        if hint:
+            print(hint, file=sys.stderr)
+    finally:
+        root.destroy()
 
 
 def _certificates() -> str:
@@ -52,6 +77,8 @@ def run(path: str) -> int:
     """Prüft PortAudio und Tcl/Tk und erzeugt mit beiden Stimmen eine kurze
     Übung als MP3 nach `path`; 0 bei Erfolg, sonst 1 (Grund auf stderr)."""
     missing = _libraries() or _certificates()
+    if not missing:
+        _fonts()
     if missing:
         print(missing, file=sys.stderr)
         return 1

@@ -45,6 +45,7 @@ from morsetrainer.widgets.updater import DECLINED, HINT, STARTED, Updater
 from morsetrainer.widgets import announcer, dialog, theme
 from morsetrainer.widgets.ui_widgets import (
     RangedIntVar, ScrollableFrame, focus_keeper, one_tab_stop, settle_on_leave, wrap_pair)
+from morsetrainer.widgets import tkcompat
 from morsetrainer.widgets.tkcompat import is_enabled, set_enabled
 
 __author__ = "DL4YM"
@@ -3015,6 +3016,9 @@ def main():
         errorlog.record(*sys.exc_info(), version=__version__)
         _fatal(tr("Der Morsetrainer kann kein Fenster öffnen: {error}").format(error=exc))
         sys.exit(1)
+    hint = tkcompat.bitmap_fonts_hint(root)
+    if hint and sys.stderr is not None:
+        print(hint, file=sys.stderr)
     app = MorseTrainerApp(root)
     root.report_callback_exception = app.report_callback_exception
     threading.excepthook = app.thread_exception

@@ -3,6 +3,7 @@ der ttk-Widgets baut: Sperren, Zustand und Ansage gehen weiter."""
 import tkinter as tk
 import unittest
 from tkinter import ttk
+from unittest import mock
 
 import tests  # Pfad und sounddevice-Attrappe
 from morsetrainer.widgets import announcer, tkcompat
@@ -80,6 +81,29 @@ class TkCompatTest(unittest.TestCase):
         spin = ttk.Spinbox(row, from_=3, to=39)
         spin.pack(side="left")
         self.assertTrue(announcer.describe(spin).startswith("Farnsworth, effektiv, Zahlenfeld"))
+
+
+class BitmapFontsHintTest(unittest.TestCase):
+    """Warnung vor Tk ohne Xft (Schriftsystem „x11“ unter X11)."""
+
+    @staticmethod
+    def fake_root(windowing, fonts):
+        def call(*args):
+            if args[0] == "tk":
+                return windowing
+            if fonts is None:
+                raise tk.TclError("unknown option")
+            return fonts
+        return mock.Mock(tk=mock.Mock(call=call))
+
+    def test_x11_without_xft_warns(self):
+        hint = tkcompat.bitmap_fonts_hint(self.fake_root("x11", "x11"))
+        self.assertIn("Xft", hint)
+
+    def test_xft_and_other_systems_are_quiet(self):
+        for windowing, fonts in (("x11", "xft"), ("win32", "win32"), ("aqua", "aqua"), ("x11", None)):
+            with self.subTest(windowing=windowing, fonts=fonts):
+                self.assertEqual(tkcompat.bitmap_fonts_hint(self.fake_root(windowing, fonts)), "")
 
 
 if __name__ == "__main__":

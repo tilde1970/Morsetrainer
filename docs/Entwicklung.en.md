@@ -13,6 +13,13 @@ sudo apt install python3-venv python3-tk libportaudio2   # Debian, Ubuntu, Mint
 sudo dnf install python3-tkinter portaudio               # Fedora
 ```
 
+On Linux the Tk of your Python must be built with Xft; otherwise the window
+shows only the old X11 bitmap fonts and special characters look bad. The
+distribution's Python (`python3-tk`) is fine. Python from uv, pyenv or
+python-build-standalone often has a Tk without Xft; the Morsetrainer then
+warns on the console at start. `python main.py --selftest file.mp3` names
+the font system (wanted: `xft`).
+
 On Linux the sound plays directly through PulseAudio (also through
 `pipewire-pulse`, library `libpulse-simple`) and falls back to PortAudio;
 PortAudio must therefore be installed anyway.

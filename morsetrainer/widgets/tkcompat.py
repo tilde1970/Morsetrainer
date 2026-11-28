@@ -51,3 +51,24 @@ def is_selected(widget) -> bool:
         return False
     wanted = widget.cget("onvalue") if widget.winfo_class() == "Checkbutton" else widget.cget("value")
     return current == str(wanted)
+
+
+BITMAP_FONTS_HINT = """Dieses Python hat Tk ohne Xft (Schriftsystem „x11“): Das Fenster zeigt nur die alten
+X11-Bitmap-Schriften, Schrift und Sonderzeichen sehen schlecht aus. Üblich bei Python von uv, pyenv
+oder python-build-standalone. Besser: das Python der Linux-Verteilung mit python3-tk oder das AppImage."""
+
+
+def font_system(root) -> str:
+    """Schriftsystem von Tk: „xft“ (Fontconfig, gewünscht unter Linux), „x11“ (alte
+    Bitmap-Schriften), „win32“, „aqua“; leer, wenn Tk es nicht nennt (Tk 8.5 und älter)."""
+    try:
+        return str(root.tk.call("::tk::pkgconfig", "get", "fontsystem"))
+    except tk.TclError:
+        return ""
+
+
+def bitmap_fonts_hint(root) -> str:
+    """Hinweis, wenn unter X11 ein Tk ohne Xft läuft, sonst leer."""
+    if str(root.tk.call("tk", "windowingsystem")) == "x11" and font_system(root) == "x11":
+        return BITMAP_FONTS_HINT
+    return ""
