@@ -582,6 +582,7 @@ EN.update({
 EN.update({
     "▶ Tagesübung ({minutes} Min, {key})": "▶ Daily practice ({minutes} min, {key})",
     "Start-Lektion und „Wiedereinsteiger“ stehen in der Kopfleiste unter „▸ Weitere Optionen“.": "Start lesson and “Returning to CW” are in the header under “▸ More options”.",
+    "Tagesübung nicht begonnen.": "Daily practice not started.",
     "Tagesübung beenden (zweimal Esc)": "End daily practice (Esc twice)",
     "Block überspringen ({key})": "Skip block ({key})",
     "QSO übersprungen. Stattdessen Rufzeichen.": "QSO skipped. Callsigns instead.",

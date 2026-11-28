@@ -614,17 +614,20 @@ class DailyRunner:
         if self.mode is not None and self.mode.running:
             self.mode.stop()  # führt über on_block_end zu _finish
         else:
-            self._finish(completed=False)
+            # Noch kein Block gestartet (Esc, Esc auf der Startkarte): nichts geübt, keine Bilanz.
+            self._finish(completed=False, not_started=self.index < 0 and not self.extra)
 
-    def _finish(self, completed: bool, no_sound: bool = False) -> None:
+    def _finish(self, completed: bool, no_sound: bool = False, not_started: bool = False) -> None:
         """Beendet die Tagesübung (fertig oder abgebrochen): Reiter-Einstellungen
         zurück, Tag mit Sternen speichern, Ende ansagen und die Abendbilanz
         zeigen (nach einer Zugabe nur neue Siegel; beim stillen Abbruch, etwa
         am Programmende, nichts davon). Mit `no_sound` (die Tonausgabe versagte
         schon beim Start des Blocks) gibt es weder Bilanz noch einen Eintrag für
-        den Tag, nur den Hinweis, dass nichts zählt."""
+        den Tag, nur den Hinweis, dass nichts zählt; mit `not_started` (abgebrochen,
+        bevor ein Block lief) ebenso, nur mit dem Hinweis, dass die Übung nicht begann."""
         if not self.active:
             return
+        skipped = no_sound or not_started
         self.active = False
         self.card_open = False
         self.bar.set_skippable(False)
@@ -636,7 +639,7 @@ class DailyRunner:
             self.mode = None
         self._release_band()
         review.focus = set()
-        if not no_sound:
+        if not skipped:
             daily.finish_day(self.state, self.today, completed)
             daily.save(self.state)
         if self.saved_shared is not None:
@@ -652,6 +655,8 @@ class DailyRunner:
         stars = daily.stars_on(self.state, self.today)
         if no_sound:
             note = tr("Kein Ton: Die Tagesübung wurde nicht gestartet, es zählt nichts.")
+        elif not_started:
+            note = tr("Tagesübung nicht begonnen.")
         elif self.extra:
             note = tr("Zugabe geschafft.") if completed else tr("Zugabe beendet.")
         else:
@@ -661,7 +666,7 @@ class DailyRunner:
             announcer.say(note)
         self.refresh_week(state=self.state)
         self.app.finish_daily()
-        if no_sound or (self.aborting and self.quiet):
+        if skipped or (self.aborting and self.quiet):
             return
         if self.extra:
             self.app.show_pending_seals()

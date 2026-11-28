@@ -280,6 +280,24 @@ class DailyRunnerTest(AppTestCase):
         self.assertIsNone(self.runner.summary.extra_button)
         self.runner.summary.close()
 
+    def test_aborting_on_the_start_card_shows_no_evening_summary(self):
+        self.app.charset_var.set("KMR")
+        self.runner.start(ready_card=True)  # Karte „Gleich geht es los“, noch kein Block gelaufen
+        self.assertTrue(self.runner.card_open)
+        self.assertEqual(self.runner.index, -1)
+        self.runner.abort()
+        self.assertFalse(self.runner.active)
+        self.assertIsNone(self.runner.summary)  # keine Bilanz mit „kein Stern“
+        self.assertEqual(self.app.daily_bar.note_var.get(), "Tagesübung nicht begonnen.")
+        self.assertEqual((self.app.charset_var.get(), self.app.weighted_var.get()), ("KMR", False))
+        self.assertEqual(daily.stars_on(daily.load(), date.today()), [])
+        self.assertEqual(str(self.app.daily_bar.start_button["state"]), "normal")
+        self.runner.start()  # danach lässt sich die Tagesübung ganz normal starten
+        self.assertTrue(self.runner.active)
+        self.runner.abort()
+        self.assertIsNotNone(self.runner.summary)  # nach einem gelaufenen Block gibt es die Bilanz
+        self.runner.summary.close()
+
     def test_full_run_shows_summary_and_quiet_abort_does_not(self):
         with mock.patch.object(daily, "plan", short_plan):
             self.runner.start()

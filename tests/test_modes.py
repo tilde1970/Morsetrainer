@@ -2812,6 +2812,23 @@ class AccessibilityFixesTest(AppTestCase):
         headings = [("h2", "3. Die Reiter"), ("h3", "Tagesübung abbrechen"), ("h2", "4. Tagesübung")]
         self.assertEqual(help_window.find_heading(headings, "Tagesübung"), 2)
 
+    def test_the_time_limit_is_shown_before_the_first_start_and_follows_the_tempo(self):
+        from morsetrainer.core import tempo
+        single = self.mode("Einzelzeichen")
+        self.app.charset_var.set("KMUR")
+        self.app.farnsworth_enabled_var.set(False)  # sonst gilt das effektive Tempo, nicht das der Zeichen
+        self.app.wpm_var.set(20)
+        expected = tempo.char_limit(20, self.app.farnsworth_wpm(), 4)
+        self.assertEqual(single.limit_var.get(), f"{expected:.2f}".replace(".", ",") + " s")
+        self.assertNotEqual(single.limit_var.get(), "0,00 s")
+        self.app.wpm_var.set(10)  # langsamer: mehr Zeit
+        slower = tempo.char_limit(10, self.app.farnsworth_wpm(), 4)
+        self.assertGreater(slower, expected)
+        self.assertEqual(single.limit_var.get(), f"{slower:.2f}".replace(".", ",") + " s")
+        single.icr_var.set(False)
+        single._on_icr_toggle()
+        self.assertEqual(single.limit_var.get(), "")
+
     def test_ctrl_shift_q_also_quits(self):
         self.assertTrue(self.root.bind_all("<Control-Q>"))
 

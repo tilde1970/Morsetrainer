@@ -179,6 +179,9 @@ class SingleModeFrame(DailyModeMixin):
         self.sound_var = tk.BooleanVar(value=False)
         ttk.Checkbutton(options, text=tr("Quittungston"), variable=self.sound_var).pack(anchor="w")
         self._show_limit()
+        # Ändert sich das Tempo oder der Zeichensatz, ändert sich das Limit mit.
+        for variable in (self.wpm_var, self.charset_var):
+            variable.trace_add("write", lambda *_: self._show_limit())
 
         # Start über den Optionen, und Tab kommt auch zuerst dorthin (statt nach 12 Stopps).
         controls = ttk.Frame(parent)
@@ -220,7 +223,16 @@ class SingleModeFrame(DailyModeMixin):
         self._show_limit()
 
     def _show_limit(self):
-        self.limit_var.set(f"{number(self.limit, 2)} s" if self.icr_var.get() else "")
+        """Das Limit neben dem Haken: im Durchgang das des Zeichens, sonst das für Tempo und
+        Zeichensatz von jetzt (sonst stünde bis zum Start „0,00 s“ oder ein altes Limit da)."""
+        if not self.icr_var.get():
+            self.limit_var.set("")
+            return
+        try:
+            limit = self.limit if getattr(self, "running", False) else self._current_limit()
+        except (tk.TclError, ValueError, ZeroDivisionError):
+            limit = self.limit  # Feld gerade leer oder unsinnig getippt
+        self.limit_var.set(f"{number(limit, 2)} s")
 
     def _current_limit(self) -> float:
         """Das feste Limit für Tempo und Zeichensatz von jetzt (ungültiges Feld: letzter Wert)."""
