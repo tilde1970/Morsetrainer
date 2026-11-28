@@ -27,7 +27,12 @@ jobs:
     steps:
       # Im nackten Container fehlen die Werkzeuge, die das Runner-Image mitbringt (sudo, curl, git,
       # binutils für PyInstaller, ca-certificates).
+      # noninteractive: Im nackten Container fragt debconf sonst (zum Beispiel tzdata nach der Zeitzone) und
+      # wartet für immer auf eine Eingabe.
       - run: apt-get update && apt-get install -y sudo curl git ca-certificates binutils libportaudio2 libtk8.6
+        env:
+          DEBIAN_FRONTEND: noninteractive
+          TZ: Etc/UTC
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
