@@ -45,6 +45,24 @@ def missing_library(exc):
     return None
 
 
+def attach_console() -> bool:
+    """Windows-exe ohne Konsole (gebaut mit --windowed): stdout und stderr fehlen, `--version`,
+    `--help` und `--selftest` zeigten nichts. Aus cmd oder PowerShell gestartet, hängt sich das
+    Programm an deren Konsole an und schreibt dorthin. Ein Doppelklick hat keine Konsole: dann
+    bleibt alles still. True, wenn die Ausgabe jetzt sichtbar ist."""
+    if sys.platform != "win32" or (sys.stdout is not None and sys.stderr is not None):
+        return False
+    try:
+        import ctypes
+        if not ctypes.windll.kernel32.AttachConsole(-1):  # ATTACH_PARENT_PROCESS
+            return False
+        console = open("CONOUT$", "w", encoding="utf-8", buffering=1)
+    except (AttributeError, OSError, ImportError):
+        return False
+    sys.stdout = sys.stderr = console
+    return True
+
+
 def import_app():
     try:
         import morsetrainer.app as app
@@ -59,6 +77,8 @@ def import_app():
 
 
 if __name__ == "__main__":
+    if len(sys.argv) >= 2 and sys.argv[1] in ("-h", "--help", "--version", "--selftest"):
+        attach_console()  # die Windows-exe hat sonst keine Ausgabe
     message = old_python()
     if message is not None:
         print(message, file=sys.stderr)

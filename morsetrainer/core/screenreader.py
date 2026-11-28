@@ -8,6 +8,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from morsetrainer.core import storage
+
 TIMEOUT_S = 1.0
 
 
@@ -55,12 +57,5 @@ def _orca_process() -> bool:
 
 
 def _system_env() -> dict:
-    """Umgebung für Programme des Systems: Als AppImage/PyInstaller zeigt
-    LD_LIBRARY_PATH auf die mitgelieferten Bibliotheken, mit denen z. B.
-    gsettings nicht startet."""
-    env = dict(os.environ)
-    if "LD_LIBRARY_PATH_ORIG" in env:
-        env["LD_LIBRARY_PATH"] = env["LD_LIBRARY_PATH_ORIG"]
-    elif getattr(sys, "frozen", False):
-        env.pop("LD_LIBRARY_PATH", None)
-    return env
+    """Umgebung für Programme des Systems, etwa gsettings (siehe storage.system_env)."""
+    return storage.system_env()

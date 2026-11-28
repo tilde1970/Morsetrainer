@@ -62,9 +62,10 @@ Einstellungen eine andere.
 vorhanden sind und HTTPS Zertifikate findet (nötig für Rufzeichenliste und
 Update), schreibt eine kurze Probe als MP3 und endet mit Code 0
 (sonst 1 und dem Grund). Er nennt auch den Ausgabeweg (`Tonausgabe: …`).
-Sichtbar ist das nur, wenn du aus dem Quelltext im Terminal startest; die
-Windows-exe hat keine Konsole und zeigt weder Selbsttest noch `--version`
-an (der Exit-Code gilt trotzdem).
+Sichtbar ist das im Terminal. Die Windows-exe hat keine eigene Konsole: Aus
+cmd oder PowerShell gestartet, hängt sie sich an deren Konsole an und zeigt
+`--selftest`, `--version` und `--help` dort an (bei einem Doppelklick gibt es
+nichts zu sehen; der Exit-Code gilt immer).
 
 ## Tests
 

@@ -60,10 +60,11 @@ settings.
 `--selftest` checks that PortAudio, Tcl/Tk, both voices and the MP3 export
 are present and HTTPS finds certificates (needed for the callsign list and
 update), writes a short sample as MP3 and exits with code 0 (otherwise
-1 and the reason). It also names the output path (`Tonausgabe: …`). You only
-see this when you start from source in a terminal; the Windows exe has no
-console and shows neither the self-test nor `--version` (the exit code
-still applies).
+1 and the reason). It also names the output path (`Tonausgabe: …`). You see
+this in a terminal. The Windows exe has no console of its own: started from
+cmd or PowerShell it attaches to that console and shows `--selftest`,
+`--version` and `--help` there (a double click has nothing to show; the exit
+code always applies).
 
 ## Tests
 

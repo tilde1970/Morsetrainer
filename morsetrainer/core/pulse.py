@@ -18,6 +18,8 @@ import time
 
 import numpy as np
 
+from morsetrainer.core import storage
+
 _FLOAT32LE = 5
 _PLAYBACK = 1
 _UNSET = 0xFFFFFFFF
@@ -141,7 +143,10 @@ def default_sink():
     if pactl is None:
         return None
     try:
-        out = subprocess.run([pactl, "get-default-sink"], capture_output=True, text=True, timeout=2)
+        # Mit der Umgebung des Systems: Im AppImage zeigt LD_LIBRARY_PATH sonst auf die mitgelieferten
+        # Bibliotheken, mit denen pactl nicht immer startet (dann folgte der Ton keinem neuen Gerät).
+        out = subprocess.run([pactl, "get-default-sink"], capture_output=True, text=True, timeout=2,
+                             env=storage.system_env())
     except (OSError, subprocess.SubprocessError):
         return None
     return out.stdout.strip() or None if out.returncode == 0 else None

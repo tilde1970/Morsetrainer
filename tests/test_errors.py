@@ -440,6 +440,37 @@ class StartupHintTest(unittest.TestCase):
         self.assertIn("libportaudio2", pa)
         self.assertIsNone(launcher.missing_library(ImportError("No module named 'numpy'")))
 
+    def test_the_windows_exe_without_console_attaches_to_the_calling_console(self):
+        import io
+        import main as launcher
+        kernel = mock.Mock()
+        kernel.AttachConsole.return_value = 1
+        windll = mock.Mock(kernel32=kernel)
+        console = io.StringIO()
+        with mock.patch.object(launcher.sys, "platform", "win32"), \
+                mock.patch.object(launcher.sys, "stdout", None), mock.patch.object(launcher.sys, "stderr", None), \
+                mock.patch("ctypes.windll", windll, create=True), \
+                mock.patch("builtins.open", return_value=console) as opened:
+            self.assertTrue(launcher.attach_console())
+            self.assertIs(launcher.sys.stdout, console)
+            self.assertIs(launcher.sys.stderr, console)
+        opened.assert_called_once()
+        self.assertEqual(opened.call_args.args[0], "CONOUT$")
+        kernel.AttachConsole.assert_called_once_with(-1)
+
+    def test_attaching_to_a_console_does_nothing_where_there_is_output_or_no_console(self):
+        import main as launcher
+        self.assertFalse(launcher.attach_console())  # hier gibt es stdout (und es ist nicht Windows)
+        kernel = mock.Mock()
+        kernel.AttachConsole.return_value = 0  # Doppelklick: keine Konsole, die sich anhängen ließe
+        with mock.patch.object(launcher.sys, "platform", "win32"), \
+                mock.patch.object(launcher.sys, "stdout", None), mock.patch.object(launcher.sys, "stderr", None), \
+                mock.patch("ctypes.windll", mock.Mock(kernel32=kernel), create=True):
+            self.assertFalse(launcher.attach_console())
+            self.assertIsNone(launcher.sys.stdout)
+        with mock.patch.object(launcher.sys, "platform", "win32"):  # Ausgabe ist da: nichts umlenken
+            self.assertFalse(launcher.attach_console())
+
     def test_too_old_python_gets_a_hint_instead_of_a_traceback(self):
         import main as launcher
         hint = launcher.old_python((3, 8, 10))

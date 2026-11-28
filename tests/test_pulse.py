@@ -160,6 +160,17 @@ class SinkChangeTest(unittest.TestCase):
             finally:
                 player.close()
 
+    def test_pactl_runs_with_the_system_libraries(self):
+        # Im AppImage zeigt LD_LIBRARY_PATH auf die mitgelieferten Bibliotheken; pactl bekommt den ursprünglichen Wert.
+        env = {"LD_LIBRARY_PATH": "/tmp/_MEI/lib", "LD_LIBRARY_PATH_ORIG": "/usr/lib", "HOME": "/home/x"}
+        done = mock.Mock(returncode=0, stdout="alsa_output.x\n")
+        with mock.patch.dict("os.environ", env, clear=True), \
+                mock.patch.object(pulse.shutil, "which", return_value="/usr/bin/pactl"), \
+                mock.patch.object(pulse.subprocess, "run", return_value=done) as run:
+            self.assertEqual(pulse.default_sink(), "alsa_output.x")
+        self.assertEqual(run.call_args.kwargs["env"]["LD_LIBRARY_PATH"], "/usr/lib")
+        self.assertEqual(run.call_args.kwargs["env"]["HOME"], "/home/x")
+
     def test_without_pactl_no_sink(self):
         with mock.patch.object(pulse.shutil, "which", return_value=None):
             self.assertIsNone(pulse.default_sink())

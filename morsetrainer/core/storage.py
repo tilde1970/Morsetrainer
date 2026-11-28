@@ -78,6 +78,19 @@ def _set_aside(path: Path) -> None:
         pass
 
 
+def system_env() -> dict:
+    """Umgebung für Programme des Systems (xdg-open, gsettings, pactl): Als AppImage/PyInstaller
+    zeigt LD_LIBRARY_PATH auf die mitgelieferten Bibliotheken, mit denen ein Programm des Systems
+    womöglich nicht startet oder abstürzt. Den ursprünglichen Wert hat der PyInstaller-Starter
+    aufbewahrt."""
+    env = dict(os.environ)
+    if "LD_LIBRARY_PATH_ORIG" in env:
+        env["LD_LIBRARY_PATH"] = env["LD_LIBRARY_PATH_ORIG"]
+    elif getattr(sys, "frozen", False):
+        env.pop("LD_LIBRARY_PATH", None)
+    return env
+
+
 def open_with_system(path) -> None:
     """Öffnet `path` mit dem Standardprogramm des Systems (Editor, Browser,
     bei einem Ordner der Dateimanager). Wirft OSError, wenn das nicht geht."""
@@ -85,12 +98,4 @@ def open_with_system(path) -> None:
         os.startfile(path)
         return
     command = ["open" if sys.platform == "darwin" else "xdg-open", str(path)]
-    env = dict(os.environ)
-    # Als AppImage/PyInstaller zeigt LD_LIBRARY_PATH auf die mitgelieferten
-    # Bibliotheken; damit stürzt ein Editor des Systems womöglich ab. Den
-    # ursprünglichen Wert hat der PyInstaller-Starter aufbewahrt.
-    if "LD_LIBRARY_PATH_ORIG" in env:
-        env["LD_LIBRARY_PATH"] = env["LD_LIBRARY_PATH_ORIG"]
-    elif getattr(sys, "frozen", False):
-        env.pop("LD_LIBRARY_PATH", None)
-    subprocess.Popen(command, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.Popen(command, env=system_env(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
