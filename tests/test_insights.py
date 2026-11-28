@@ -416,7 +416,8 @@ class InsightsLimitsTest(unittest.TestCase):
         big = 100000  # so genau, dass nur die Mindestdifferenz entscheidet
         self.assertEqual(insights.rate_verdict(10.0, 13.0, big, big), insights.MORE)
         self.assertEqual(insights.rate_verdict(13.0, 10.0, big, big), insights.LESS)
-        self.assertEqual(insights.rate_verdict(10.0, 12.9, big, big), insights.SAME)
+        self.assertEqual(insights.rate_verdict(10.0, 12.5, big, big), insights.SAME)
+        self.assertEqual(insights.rate_verdict(10.0, 12.9, big, big), insights.UNSURE)  # Intervall reicht über 3
 
     def test_a_rate_change_must_exceed_the_noise_twice(self):
         # 5 Punkte Unterschied: bei 224 Fällen je Seite 1,6 Standardfehler, bei 504 Fällen 2,4
@@ -430,6 +431,17 @@ class InsightsLimitsTest(unittest.TestCase):
     def test_unchanged_needs_a_narrow_interval(self):
         self.assertEqual(insights.rate_verdict(10.0, 10.0, 2400, 2400), insights.SAME)    # Breite 1,7 Punkte
         self.assertEqual(insights.rate_verdict(10.0, 10.0, 1100, 1100), insights.UNSURE)  # Breite 2,5 Punkte
+
+    def test_unchanged_needs_the_whole_interval_below_the_threshold(self):
+        # 2,0 Punkte Unterschied, Halbbreite 0,8: Intervall 1,2 bis 2,8, ganz unter 3 -> unverändert
+        self.assertEqual(insights.rate_verdict(10.0, 12.0, 20000, 20000), insights.SAME)
+        # 2,5 Punkte, Halbbreite 1,0 bei 5000 Fällen je Seite (Rate 11 %): bis 3,5, über der Schwelle
+        self.assertEqual(insights.rate_verdict(10.0, 12.5, 5000, 5000), insights.UNSURE)
+        # Durchgänge: Intervall 1,8 Punkte breit (schmal genug), aber bei 2,2 Punkten Unterschied
+        # reicht es bis 4,0 und damit über die Schwelle; früher stand dort „unverändert“.
+        narrow = [(9, 90), (10, 90), (11, 90)]
+        self.assertEqual(insights.cluster_verdict(narrow, [(11, 90), (12, 90), (13, 90)]), insights.UNSURE)
+        self.assertEqual(insights.cluster_verdict(narrow, [(10, 90), (11, 90), (12, 90)]), insights.SAME)  # 1,1 ± 1,8
 
     def test_a_character_needs_enough_sessions_on_each_side(self):
         before, recent = [(14, 20)], [(6, 20)]

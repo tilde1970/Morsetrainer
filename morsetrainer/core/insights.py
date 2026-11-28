@@ -33,6 +33,7 @@ PAIR_CHANGE_PCT = 3     # kleinster Unterschied in Prozentpunkten, der überhaup
 PAIR_NOISE_FACTOR = 2.0  # und mindestens so viele Standardfehler des Unterschieds
 PAIR_MIN_EXPECTED = 5   # und so viele erwartete Fälle auf jeder Seite (sonst trägt die Näherung nicht)
 SAME_MARGIN_PCT = 2.0   # „unverändert“ nur, wenn das 95-%-Intervall des Unterschieds höchstens so breit ist
+# und liegt ganz unterhalb von PAIR_CHANGE_PCT (|Unterschied| + halbe Breite).
 CHAR_MIN_CASES = 40     # so viele Antworten je Seite, damit ein Zeichen verglichen wird
 CLUSTER_MIN_SESSIONS = 3  # so viele Durchgänge je Seite, damit ein Urteil über ein Zeichen möglich ist
 CHARS_SHOWN = 6
@@ -244,13 +245,22 @@ def fatigue_drop(data: dict):
     return mean, mean - error, mean + error
 
 
+def _same_or_unsure(change: float, margin: float) -> str:
+    """SAME, wenn das Intervall `change` ± `margin` (Prozentpunkte) schmal ist und ganz
+    unterhalb der Schwelle liegt, ab der ein Unterschied zählt; sonst UNSURE. Ein
+    schmales Intervall allein reicht nicht: 2,9 ± 1,4 liegt von 1,5 bis 4,3 und ist
+    nicht „unverändert“."""
+    return SAME if margin <= SAME_MARGIN_PCT and abs(change) + margin <= PAIR_CHANGE_PCT else UNSURE
+
+
 def rate_verdict(before: float, recent: float, n_before: int, n_recent: int) -> str:
     """LESS, MORE, SAME oder UNSURE für eine Rate (Prozent) zuletzt gegen davor: Ein
     Unterschied zählt erst ab PAIR_CHANGE_PCT Prozentpunkten, mindestens
     PAIR_NOISE_FACTOR Standardfehlern des Unterschieds (aus den Fallzahlen) und
     PAIR_MIN_EXPECTED erwarteten Fällen je Seite. „Unverändert“ (SAME) gibt es nur,
     wenn die Daten so genau sind, dass das 95-%-Intervall des Unterschieds höchstens
-    SAME_MARGIN_PCT breit ist; sonst ist nichts sicher (UNSURE)."""
+    SAME_MARGIN_PCT breit ist und ganz unter PAIR_CHANGE_PCT liegt; sonst ist nichts
+    sicher (UNSURE)."""
     change = recent - before
     pooled = (before * n_before + recent * n_recent) / (n_before + n_recent) / 100
     noise = math.sqrt(pooled * (1 - pooled) * (1 / n_before + 1 / n_recent)) * 100
@@ -258,7 +268,7 @@ def rate_verdict(before: float, recent: float, n_before: int, n_recent: int) -> 
     if (expected >= PAIR_MIN_EXPECTED - 1e-9 and abs(change) >= PAIR_CHANGE_PCT
             and abs(change) >= PAIR_NOISE_FACTOR * noise):
         return LESS if change < 0 else MORE
-    return SAME if 1.96 * noise <= SAME_MARGIN_PCT else UNSURE
+    return _same_or_unsure(change, 1.96 * noise)
 
 
 def cluster_verdict(before: list, recent: list) -> str:
@@ -269,7 +279,8 @@ def cluster_verdict(before: list, recent: list) -> str:
     kommt aus der Streuung der Durchgangsraten (Verhältnisschätzer). Ein Unterschied zählt
     ab PAIR_CHANGE_PCT Prozentpunkten und nur, wenn das 95-%-Intervall die Null nicht
     einschließt; je Seite braucht es CLUSTER_MIN_SESSIONS Durchgänge. „Unverändert“ (SAME)
-    nur bei einem Intervall von höchstens SAME_MARGIN_PCT Breite, sonst UNSURE."""
+    nur bei einem Intervall von höchstens SAME_MARGIN_PCT Breite, das ganz unter PAIR_CHANGE_PCT
+    liegt, sonst UNSURE."""
     if min(len(before), len(recent)) < CLUSTER_MIN_SESSIONS:
         return UNSURE
     variance, rates = 0.0, []
@@ -285,7 +296,7 @@ def cluster_verdict(before: list, recent: list) -> str:
     margin = 1.96 * math.sqrt(variance) * 100
     if abs(change) >= PAIR_CHANGE_PCT and abs(change) > margin:
         return LESS if change < 0 else MORE
-    return SAME if margin <= SAME_MARGIN_PCT else UNSURE
+    return _same_or_unsure(change, margin)
 
 
 def pair_verdict(row: dict) -> str:
