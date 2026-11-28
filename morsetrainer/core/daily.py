@@ -27,6 +27,7 @@ Regeln, die das Hören-Lernen schützen:
 Gespeichert in der Datenbank unter "daily" (bleibt beim Zurücksetzen der
 Gesamtstatistik stehen):
 {"lesson", "lesson_since", "lesson_from" (Lektion vor dem letzten Aufstieg),
+ "pause_from" (letzter Übungstag vor der Pause, für die das Tempo schon gesenkt wurde),
  "pending_lesson", "pending_since",
  "tempo": {"wpm", "effective"}, "pending_tempo", "pending_tempo_since",
  "tempo_best" (höchstes effektives Tagestempo), "plateau_hint" (Tag des
@@ -912,6 +913,37 @@ def days_since_practice(state: dict, today: date):
         return (today - date.fromisoformat(max(last))).days if last else None
     except ValueError:
         return None
+
+
+# Nach einer Pause von WELCOME_BACK_DAYS Tagen beginnt die Tagesübung langsamer: je angefangene
+# Pause dieser Länge PAUSE_TEMPO_STEP weniger vom effektiven Tempo, höchstens PAUSE_TEMPO_MAX_STEPS
+# Stufen, aber nie unter PAUSE_TEMPO_MIN. Sonst ginge das Tempo nur um 1 WPM je Tag herunter (next_tempo).
+PAUSE_TEMPO_STEP = 0.10
+PAUSE_TEMPO_MAX_STEPS = 3
+PAUSE_TEMPO_MIN = 10  # effektiv nie darunter (wer langsamer ist, bleibt, wo er ist)
+
+
+def tempo_after_pause(state: dict, today: date):
+    """Senkt das Tagestempo einmal je Pause: (Tempo davor, Tempo jetzt, Tage Pause), sonst None
+    (keine Pause von WELCOME_BACK_DAYS Tagen, schon für diese Pause gesenkt, oder das Tempo
+    liegt schon bei oder unter PAUSE_TEMPO_MIN). `state["tempo"]` muss gültig sein (current_tempo)."""
+    gap = days_since_practice(state, today)
+    if gap is None or gap < WELCOME_BACK_DAYS:
+        return None
+    last = max(day for day, entry in state.get("days", {}).items()
+               if isinstance(entry, dict) and entry.get("blocks") and day < today.isoformat())
+    if state.get("pause_from") == last:
+        return None  # nach einem abgebrochenen Start nicht noch einmal
+    state["pause_from"] = last
+    current = state["tempo"]
+    steps = min(gap // WELCOME_BACK_DAYS, PAUSE_TEMPO_MAX_STEPS)
+    target = max(round(current["effective"] * (1 - PAUSE_TEMPO_STEP * steps)), PAUSE_TEMPO_MIN)
+    if target >= current["effective"]:
+        return None
+    fw = current["effective"] if current["effective"] < current["wpm"] else None
+    wpm, fw = tempo.step(current["wpm"], fw, target - current["effective"])
+    state["tempo"] = {"wpm": wpm, "effective": tempo.effective(wpm, fw)}
+    return dict(current), dict(state["tempo"]), gap
 
 
 # Nach einer Pause zählen Zeichen ab diesem Fach als früher sicher; das

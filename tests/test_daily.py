@@ -459,6 +459,39 @@ class StarsTest(unittest.TestCase):
         self.day(1, 80)
         self.assertFalse(daily.slower_tomorrow(self.state, TODAY + timedelta(days=1)))
 
+    def _paused_state(self, last_day, tempo):
+        return {"days": {last_day: {"blocks": [{"kind": daily.MAIN}]}}, "tempo": dict(tempo)}
+
+    def test_tempo_drops_once_after_a_long_pause(self):
+        today = date(2026, 10, 5)
+        state = self._paused_state("2026-09-01", {"wpm": 20, "effective": 20})  # 34 Tage: zwei Stufen
+        before, now, gap = daily.tempo_after_pause(state, today)
+        self.assertEqual((before, gap), ({"wpm": 20, "effective": 20}, 34))
+        self.assertEqual(now, {"wpm": 20, "effective": 16})  # 20 % weniger; die Zeichen bleiben schnell (Pausen wachsen)
+        self.assertEqual(state["tempo"], now)
+        self.assertIsNone(daily.tempo_after_pause(state, today))  # nach einem abgebrochenen Start nicht noch einmal
+        self.assertIsNone(daily.tempo_after_pause(state, today + timedelta(days=1)))  # auch am nächsten Tag nicht
+        self.assertEqual(state["tempo"], now)
+
+    def test_pause_tempo_steps_and_limits(self):
+        today = date(2026, 10, 5)
+        short = self._paused_state("2026-09-23", {"wpm": 20, "effective": 20})  # 12 Tage: keine Pause
+        self.assertIsNone(daily.tempo_after_pause(short, today))
+        self.assertNotIn("pause_from", short)
+        one = self._paused_state("2026-09-21", {"wpm": 20, "effective": 20})  # genau 14 Tage: eine Stufe
+        self.assertEqual(daily.tempo_after_pause(one, today)[1], {"wpm": 18, "effective": 18})
+        long = self._paused_state("2026-01-01", {"wpm": 20, "effective": 20})  # Monate: höchstens 30 %
+        self.assertEqual(daily.tempo_after_pause(long, today)[1], {"wpm": 20, "effective": 14})
+        farnsworth = self._paused_state("2026-09-07", {"wpm": 20, "effective": 12})  # 28 Tage, Zeichen bleiben schnell
+        self.assertEqual(daily.tempo_after_pause(farnsworth, today)[1], {"wpm": 20, "effective": 10})
+        near = self._paused_state("2026-01-01", {"wpm": 12, "effective": 12})  # 30 % wären 8: bei 10 Schluss
+        self.assertEqual(daily.tempo_after_pause(near, today)[1], {"wpm": 12, "effective": 10})
+        for slow in (10, 8, 5):  # wer schon bei oder unter 10 ist, bleibt, wo er ist
+            lowest = self._paused_state("2026-01-01", {"wpm": slow, "effective": slow})
+            self.assertIsNone(daily.tempo_after_pause(lowest, today))
+            self.assertEqual(lowest["tempo"], {"wpm": slow, "effective": slow})
+        self.assertIsNone(daily.tempo_after_pause({"days": {}, "tempo": {"wpm": 20, "effective": 20}}, today))
+
     def test_sure_before_pause_and_pause_check(self):
         boxes = {"K": {"box": 4}, "M": {"box": 2}, "R": {"box": 3}, "S": "kaputt", "T": {"box": None}}
         self.assertEqual(daily.sure_before_pause(boxes, "KMRST"), "KR")

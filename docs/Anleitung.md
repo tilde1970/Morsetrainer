@@ -548,7 +548,9 @@ beim Abbrechen.
   oder Wörter. Nach Lektion 41 weist sie einmal auf die Betriebszeichen hin;
   **Lektion 42 einstellen** stellt sie oben ein.
 - **Nach einer Pause** von mindestens 14 Tagen begrüßt dich die Leiste. Sterne
-  und Zahlen bleiben; das Tempo gleicht sich an.
+  und Zahlen bleiben. Das Tempo startet etwas langsamer: je angefangene 14
+  Tage Pause 10 % weniger (höchstens 30 %, nie unter 10 WPM), einmal je Pause. Die Startkarte
+  nennt das neue Tempo; danach wächst es wieder mit.
 - **Woche:** Neben dem Knopf steht der Wochenstreifen ab Montag, z. B.
   „Mo ★★★  Di ★★  Mi ✓  Do ○  Fr ·“ (✓ = ohne Tagesübung frei geübt, mit
   erreichtem Tagesziel; – = nicht geübt; ○ = heute noch offen), daneben der Stand zum

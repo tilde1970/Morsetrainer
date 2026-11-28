@@ -280,6 +280,24 @@ class DailyRunnerTest(AppTestCase):
         self.assertIsNone(self.runner.summary.extra_button)
         self.runner.summary.close()
 
+    def test_start_card_names_the_lower_tempo_after_a_long_pause(self):
+        long_ago = date.fromordinal(date.today().toordinal() - 30).isoformat()
+        daily.save({"lesson": 12, "tempo": {"wpm": 20, "effective": 20},
+                    "days": {long_ago: {"blocks": [{"kind": daily.MAIN}], "stars": [], "progress": [],
+                                        "minutes": 10.0, "lesson": 12}}})
+        with mock.patch.object(self.runner, "_show_card") as card:
+            self.runner.start(ready_card=True)
+        lines = card.call_args.args[1]
+        self.assertTrue(any("Nach 30 Tagen Pause startest du etwas langsamer: 16 statt 20 WPM" in line
+                            for line in lines), lines)
+        self.assertEqual(daily.load()["tempo"], {"wpm": 20, "effective": 16})
+        self.runner.abort()
+        with mock.patch.object(self.runner, "_show_card") as again:  # zweiter Start am selben Tag: nicht noch einmal
+            self.runner.start(ready_card=True)
+        self.assertFalse(any("Pause" in line for line in again.call_args.args[1]))
+        self.assertEqual(daily.load()["tempo"], {"wpm": 20, "effective": 16})
+        self.runner.abort()
+
     def test_start_card_names_every_new_character_after_a_multi_lesson_advance(self):
         yesterday = date.fromordinal(date.today().toordinal() - 1).isoformat()
         daily.save({"lesson": 5, "pending_lesson": 8, "pending_since": yesterday, "days": {}})

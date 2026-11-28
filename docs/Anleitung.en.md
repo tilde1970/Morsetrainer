@@ -553,7 +553,9 @@ early.
   run or words. After lesson 41 it points out the prosigns once; **Set
   lesson 42** sets them at the top.
 - **After a break** of at least 14 days the bar welcomes you back. Stars and
-  numbers stay; the speed adjusts.
+  numbers stay. The speed starts a little slower: 10 % less for each started
+  14 days of break (at most 30 %, never below 10 WPM), once per break. The start card names the
+  new speed; after that it grows again.
 - **Week:** next to the button is the week strip from Monday, e.g. “Mon
   ★★★  Tue ★★  Wed ✓  Thu ○  Fri ·” (✓ = practised freely without daily
   practice, daily goal reached; – = no practice; ○ = today still open), and next to it where you

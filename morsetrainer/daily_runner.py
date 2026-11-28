@@ -102,6 +102,7 @@ class DailyRunner:
         self.card_text = ""  # zuletzt gezeigte Karte als Ansage
         self.extra = False
         self.pause_sure = ""
+        self.pause_tempo = None  # (Tempo davor, jetzt, Tage Pause), wenn heute nach einer Pause gesenkt wurde
         self.summary = None
         self.idle_note = ""  # Hinweis der Leiste im Ruhezustand, für F11
         self.refresh_idle()
@@ -218,6 +219,7 @@ class DailyRunner:
         except Exception:
             wpm = koch.RECOMMENDED_WPM
         self.state["tempo"] = daily.current_tempo(self.state, wpm, app.farnsworth_wpm(), self._refresh())
+        self.pause_tempo = daily.tempo_after_pause(self.state, self.today)
         daily.save(self.state)
 
         charset = daily.lesson_charset(lesson, review.boxed_chars())
@@ -251,13 +253,22 @@ class DailyRunner:
             title = (tr("Neue Zeichen: {char}") if len(chars) > 1 else tr("Neues Zeichen: {char}"))
             shown = tr(" und ").join(chars)
             self._show_card(title.format(char=shown),
-                            [preview_line(self.blocks[0], lesson, self._block_tempo(self.blocks[0]))],
+                            [preview_line(self.blocks[0], lesson, self._block_tempo(self.blocks[0]))] + self._pause_lines(),
                             then=lambda: self.card_open and self.active and app._play_new_char(chars),
                             spoken_title=title.format(char=tr(" und ").join(announcer.spell(ch) for ch in chars)))
         elif ready_card:
-            self._show_card(tr("Gleich geht es los"), [preview_line(self.blocks[0], lesson, self._block_tempo(self.blocks[0]))])
+            self._show_card(tr("Gleich geht es los"),
+                            [preview_line(self.blocks[0], lesson, self._block_tempo(self.blocks[0]))] + self._pause_lines())
         else:
             self._next_block()
+
+    def _pause_lines(self) -> list:
+        """Zeile für die Startkarte, wenn das Tempo nach einer Pause gesenkt wurde."""
+        if self.pause_tempo is None:
+            return []
+        before, now, days = self.pause_tempo
+        return [tr("Nach {days} Tagen Pause startest du etwas langsamer: {now} statt {before} WPM (effektiv). "
+                   "Es wächst wieder mit.").format(days=days, now=now["effective"], before=before["effective"])]
 
     def start_extra(self, offer) -> None:
         """„Noch 5 Min“ aus der Abendbilanz: ein Block, einmal am Tag."""
@@ -274,6 +285,7 @@ class DailyRunner:
         self.state["tempo"] = tempo
         self.due = ""
         self.pause_sure = ""
+        self.pause_tempo = None
         if kind == daily.CONFUSIONS:
             block = daily.Block(daily.EXTRA, "single", daily.EXTRA_MINUTES)
             charset = chars

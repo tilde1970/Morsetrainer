@@ -588,6 +588,7 @@ EN.update({
 EN.update({
     "▶ Tagesübung ({minutes} Min, {key})": "▶ Daily practice ({minutes} min, {key})",
     "Start-Lektion und „Wiedereinsteiger“ stehen in der Kopfleiste unter „▸ Weitere Optionen“.": "Start lesson and “Returning to CW” are in the header under “▸ More options”.",
+    "Nach {days} Tagen Pause startest du etwas langsamer: {now} statt {before} WPM (effektiv). Es wächst wieder mit.": "After {days} days off you start a little slower: {now} instead of {before} WPM (effective). It grows again as you go.",
     "Tagesübung nicht begonnen.": "Daily practice not started.",
     "Tagesübung beenden (zweimal Esc)": "End daily practice (Esc twice)",
     "Block überspringen ({key})": "Skip block ({key})",
