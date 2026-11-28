@@ -472,6 +472,19 @@ class ConnectionTest(unittest.TestCase):
         for thread in threads:
             thread.join(2)
 
+    def test_discovery_answers_are_limited_per_sender(self):
+        from morsetrainer.net import server as server_module
+        server = self.server
+        per_second = server_module.DISCOVERY_PER_SECOND
+        answers = [server._discovery_allowed("192.0.2.1", 100.0 + i * 0.01) for i in range(per_second + 3)]
+        self.assertEqual(answers, [True] * per_second + [False] * 3)
+        self.assertTrue(server._discovery_allowed("192.0.2.2", 100.1))  # ein anderer Absender ist unberührt
+        self.assertTrue(server._discovery_allowed("192.0.2.1", 101.5))  # nach einer Sekunde wieder
+        with mock.patch.object(server_module, "DISCOVERY_MAX_SENDERS", 3):
+            for n in range(10):
+                server._discovery_allowed(f"198.51.100.{n}", 200.0)
+            self.assertLessEqual(len(server._discovery_seen), 3)
+
     def test_wrong_protocol_version_is_rejected(self):
         with socket.create_connection(("127.0.0.1", self.server.port)) as sock:
             sock.sendall(protocol.encode({"type": "hello", "proto": 99, "name": "DL4YM", "pin": "4711"}))

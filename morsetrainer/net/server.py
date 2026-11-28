@@ -48,6 +48,10 @@ PIN_LOCK_S = 60.0
 PIN_FAIL_DELAY_S = 0.5
 MAX_CONNECTIONS = 100
 MAX_PENDING_PER_HOST = 10
+# Suchanfragen (UDP): so viele Antworten je Absender und Sekunde, damit ein gefälschter Absender den
+# Trainer nicht als Verstärker benutzt (die Antwort ist etwas größer als die Anfrage).
+DISCOVERY_PER_SECOND = 5
+DISCOVERY_MAX_SENDERS = 256
 MESSAGE_BURST = 2000
 MESSAGE_RATE = 200.0
 
@@ -101,6 +105,7 @@ class TrainerServer:
         self.pending = {}      # Adresse -> Verbindungen noch ohne Anmeldung
         self.listener = None
         self.discovery = None
+        self._discovery_seen = {}  # Absender -> Zeiten der letzten Antworten (nur im Suchthread benutzt)
         self.running = False
         self.stopped = threading.Event()
         self.port = None
@@ -203,11 +208,25 @@ class TrainerServer:
                 continue
             except OSError:
                 return
-            if data.strip() == protocol.DISCOVER_QUERY:
+            if data.strip() == protocol.DISCOVER_QUERY and self._discovery_allowed(addr[0], time.monotonic()):
                 try:
                     sock.sendto(reply, addr)
                 except OSError:
                     pass
+
+    def _discovery_allowed(self, host: str, now: float) -> bool:
+        """Darf `host` jetzt eine Antwort bekommen? Höchstens DISCOVERY_PER_SECOND je Sekunde; die
+        gemerkten Absender sind begrenzt (bei Überlauf wird neu angefangen)."""
+        seen = self._discovery_seen
+        if host not in seen and len(seen) >= DISCOVERY_MAX_SENDERS:
+            seen.clear()
+        recent = [t for t in seen.get(host, ()) if now - t < 1.0]
+        if len(recent) >= DISCOVERY_PER_SECOND:
+            seen[host] = recent
+            return False
+        recent.append(now)
+        seen[host] = recent
+        return True
 
     def _serve(self, sock, host=None) -> None:
         """Thread je Verbindung: prüft die Anmeldung (Name, PIN, Sperren), meldet
