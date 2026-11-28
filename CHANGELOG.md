@@ -1,5 +1,12 @@
 # Änderungen
 
+## 2.85
+
+- **Statistik, Auswertungen:** Die Fehlerarten je Woche stehen wieder als
+  einfache Liste mit einer Zeile je Woche über alle Übungsarten, wie vor
+  2.81. Die Tabelle je Übungsart aus 2.84 und die Rechnung je Übungsart
+  entfallen, sie war zu ausführlich.
+
 ## 2.84
 
 - **Statistik, Auswertungen:** Die Fehlerarten je Woche stehen in einer

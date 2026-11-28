@@ -1,5 +1,12 @@
 # Changes
 
+## 2.85
+
+- **Statistics, evaluations:** The error types per week are again a simple
+  list with one line per week across all kinds of practice, as before 2.81.
+  The table per kind of practice from 2.84 and the calculation per kind of
+  practice are gone; it was too detailed.
+
 ## 2.84
 
 - **Statistics, evaluations:** The error types per week are in a table with
