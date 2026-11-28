@@ -426,8 +426,10 @@ class MorseTrainerApp:
                 self.root.bind_all(f"<Command-Shift-{key}>", lambda e, a=action: a() or "break")
 
     def open_help(self):
-        """Hilfe beim Abschnitt des aktuellen Reiters (Knopf, F1)."""
-        HelpWindow.show(self.root, self.notebook.tab("current", "text"))
+        """Hilfe beim Abschnitt des aktuellen Reiters (Knopf, F1); während der
+        Tagesübung bei ihrem Kapitel, denn sie hat keinen eigenen Reiter."""
+        topic = tr("Tagesübung") if self.daily.active else self.notebook.tab("current", "text")
+        HelpWindow.show(self.root, topic)
 
     def _set_icon(self):
         """Fenstericon, auch für das Hilfefenster (default=True). Fehlt die

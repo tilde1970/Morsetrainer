@@ -11,8 +11,8 @@ darin. Mit Sprachansage liest Pfeil runter den nächsten Absatz vor.
 auch ein Screenreader gut liest. Im Reiter Contest sendet F1 CQ, dort
 öffnet Strg+F1 die Hilfe.
 
-Die Tagesübung hat keinen eigenen Reiter, deshalb öffnet F1 ihr Kapitel
-nie. So kommst du hin: In der Hilfe Strg+F drücken, „4. Tagesübung“ tippen
+Die Tagesübung hat keinen eigenen Reiter. Läuft sie, öffnet F1 ihr Kapitel.
+Sonst kommst du so hin: In der Hilfe Strg+F drücken, „4. Tagesübung“ tippen
 und Umschalt+Enter drücken. Das springt zum letzten Treffer, der
 Überschrift des Kapitels.
 

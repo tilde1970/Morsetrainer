@@ -12,8 +12,8 @@ in it. With announcements on, the down arrow reads the next paragraph.
 which a screen reader reads well. In the Contest tab F1 sends CQ; there
 Ctrl+F1 opens the help.
 
-Daily practice has no tab of its own, so F1 never opens its chapter. To get
-there: in the help press Ctrl+F, type “4. Daily practice” and press
+Daily practice has no tab of its own. While it runs, F1 opens its chapter.
+Otherwise: in the help press Ctrl+F, type “4. Daily practice” and press
 Shift+Enter. That jumps to the last match, the heading of the chapter.
 
 **Language:** the program starts in German. Switch to English with

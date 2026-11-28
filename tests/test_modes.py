@@ -2766,6 +2766,19 @@ class AccessibilityFixesTest(AppTestCase):
             self.app._dispatch_key(mock.Mock(keysym="F1", char="", state=0x4))
         opened.assert_called_once()
 
+    def test_f1_opens_the_chapter_of_the_daily_practice_while_it_runs(self):
+        with mock.patch.object(app_module.HelpWindow, "show") as show:
+            self.app.open_help()
+            self.assertEqual(show.call_args.args[1], self.app.notebook.tab("current", "text"))
+            with mock.patch.object(self.app.daily, "active", True):
+                self.app.open_help()
+            self.assertEqual(show.call_args.args[1], "Tagesübung")
+
+    def test_the_daily_practice_topic_finds_its_chapter(self):
+        from morsetrainer.widgets import help_window
+        headings = [("h2", "3. Die Reiter"), ("h3", "Tagesübung abbrechen"), ("h2", "4. Tagesübung")]
+        self.assertEqual(help_window.find_heading(headings, "Tagesübung"), 2)
+
     def test_ctrl_shift_q_also_quits(self):
         self.assertTrue(self.root.bind_all("<Control-Q>"))
 
