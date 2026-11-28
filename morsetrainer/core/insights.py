@@ -125,13 +125,12 @@ def _kind(obj: dict):
     return SWAPPED if cause == SWAPPED else UNRECOGNISED
 
 
-def causes_by_week(data=None, now=None, mode=None) -> list:
+def causes_by_week(data=None, now=None) -> list:
     """Fehler der letzten WEEKS_SHOWN Wochen nach Art (stats.HEARD, SWAPPED,
     UNRECOGNISED): [{"first": Montag, "counts": {Art: Anzahl}, "chars": Zeichen
     der Woche, "unrecognised": Counter der nicht erkannten Zeichen, "current":
     die Woche läuft noch, "partial": die Daten beginnen mitten in der Woche}],
-    älteste Woche zuerst, Wochen ohne Fehler ausgelassen. Mit `mode` zählen nur die
-    Durchgänge dieses Modus (sonst alle).
+    älteste Woche zuerst, Wochen ohne Fehler ausgelassen.
     Nur grobe Arten, weil die feineren Ursachen (zu langsam, erst nach
     Wiederholung) erst seit Oktober 2026 aufgezeichnet werden; früher stand dort
     nur „verpasst“."""
@@ -143,8 +142,6 @@ def causes_by_week(data=None, now=None, mode=None) -> list:
     sessions = load(now, days=(now.date() - first).days + 1) if data is None else data
     earliest = min((start.date() for start, _config, _chars in sessions), default=None)
     for start, config, chars in sessions:
-        if mode is not None and (config.get("mode") if isinstance(config.get("mode"), str) else "") != mode:
-            continue
         week = weeks.get(start.date() - timedelta(days=start.weekday()))
         if week is None:
             continue
@@ -160,24 +157,6 @@ def causes_by_week(data=None, now=None, mode=None) -> list:
     return [{"first": day, "current": day == monday,
              "partial": earliest is not None and day < earliest < day + timedelta(days=7), **week}
             for day, week in weeks.items() if week["counts"]]
-
-
-def causes_by_mode(data=None, now=None) -> dict:
-    """causes_by_week() je Übungsmodus, der Fehler hat, die meisten Fehler zuerst:
-    {Modus: Wochen}. Ein gemeinsamer Schnitt zeigt nur den Modus-Mix: Einzeln sinkt die
-    Rate schnell, am Stück oder bei Rufzeichen bleibt sie lange gleich."""
-    now = now or datetime.now()
-    monday = now.date() - timedelta(days=now.weekday())
-    first = monday - timedelta(weeks=WEEKS_SHOWN - 1)
-    data = load(now, days=(now.date() - first).days + 1) if data is None else data
-    modes = {config.get("mode") if isinstance(config.get("mode"), str) else "" for _s, config, _c in data}
-    result = {}
-    for mode in modes:
-        weeks = causes_by_week(data, now, mode=mode)
-        if weeks:
-            result[mode] = weeks
-    return dict(sorted(result.items(),
-                       key=lambda item: (-sum(sum(w["counts"].values()) for w in item[1]), item[0])))
 
 
 def weak_chars(data=None, now=None) -> list:

@@ -16,7 +16,6 @@ from morsetrainer.widgets import announcer, theme
 from morsetrainer.widgets.help_window import HelpWindow
 from morsetrainer.widgets.stats_widget import MODE_NAMES
 
-CAUSES_MAX_ROWS = 14  # höher wird die Tabelle nicht, der Rest rollt
 CAUSE_NAMES = {stats.HEARD: N_("verwechselt"), insights.SWAPPED: N_("vertauscht"),
                insights.UNRECOGNISED: N_("nicht erkannt")}
 VERDICT_WORDS = {insights.LESS: N_("seltener"), insights.MORE: N_("häufiger"), insights.SAME: N_("unverändert"),
@@ -93,43 +92,6 @@ def causes_text(weeks: list) -> str:
     """Eine Zeile je Woche: „Woche ab 12.10.: 7,5 Fehler je 100 Zeichen, davon nicht erkannt
     86 %, verwechselt 14 % (273 Fehler); nicht erkannt vor allem: 6, X“."""
     return "\n".join(_week_line(week) for week in weeks)
-
-
-# Spalten der Tabelle „Fehlerarten je Woche“: Schlüssel, Überschrift, Breite bei 100 %.
-CAUSES_COLUMNS = (
-    ("mode", N_("Übung"), 110), ("week", N_("Woche ab"), 70), ("rate", N_("Fehler je 100 Zeichen"), 90),
-    (insights.UNRECOGNISED, CAUSE_NAMES[insights.UNRECOGNISED], 85), (stats.HEARD, CAUSE_NAMES[stats.HEARD], 80),
-    (insights.SWAPPED, CAUSE_NAMES[insights.SWAPPED], 80), ("errors", N_("Fehler"), 60),
-    ("chars", N_("Vor allem nicht erkannt"), 110), ("note", N_("Hinweis"), 120),
-)
-
-
-def causes_rows(by_mode: dict) -> list:
-    """Eine Tabellenzeile je Modus und Woche (Modus mit den meisten Fehlern zuerst, älteste
-    Woche zuerst), Zellen in der Reihenfolge von CAUSES_COLUMNS. Bei zu wenigen Fehlern für eine
-    Aufteilung stehen „–“ statt Rate und Anteilen."""
-    rows = []
-    for mode, weeks in by_mode.items():
-        for week in weeks:
-            counts = week["counts"]
-            total = sum(counts.values())
-            notes = []
-            if week["current"]:
-                notes.append(tr("läuft noch"))
-            if week.get("partial"):
-                notes.append(tr("Woche unvollständig"))
-            if total < insights.MIN_WEEK_ERRORS:
-                notes.append(tr("zu wenige Fehler"))
-                rate, shares, top = "–", ["–"] * 3, []
-            else:
-                rate = number(total / week["chars"] * 100 if week["chars"] else 0, 1)
-                shares = [f"{_pct(counts.get(kind, 0) / total * 100)} %"
-                          for kind in (insights.UNRECOGNISED, stats.HEARD, insights.SWAPPED)]
-                top = [ch for ch, n in week["unrecognised"].most_common(insights.WEEK_CHARS_SHOWN)
-                       if n >= insights.MIN_WEEK_CHAR_ERRORS]
-            rows.append((mode_label(mode), _week_label(week["first"]), rate, *shares, str(total),
-                         ", ".join(display_text(ch) for ch in top), ", ".join(notes)))
-    return rows
 
 
 def fatigue_text(data: dict) -> str:
@@ -279,8 +241,7 @@ class InsightsPanel:
                 "Verwechselt: ein anderes Zeichen getippt. Vertauscht: zwei Zeichen in falscher Reihenfolge. Nicht "
                 "erkannt: nichts getippt, zu spät oder erst nach Wiederholung. Viel „nicht erkannt“ ist am Anfang "
                 "normal; sinkt die Rate je 100 Zeichen, erkennst du mehr. Ein Wechsel der Übungsart (freie Übung, "
-                "Tagesübung mit schwachen Zeichen), des Tempos oder der Lektion verändert die Rate. Je Übungsmodus "
-                "gerechnet, denn einzeln sinkt die Rate meist schneller als am Stück oder bei Rufzeichen. Die erste "
+                "Tagesübung mit schwachen Zeichen), der Modi, des Tempos oder der Lektion verändert die Rate. Die erste "
                 "Woche ist oft unvollständig. Wenn aus Aussetzern Verwechslungen werden, hörst du die Zeichen schon, "
                 "trennst sie aber noch nicht sicher."),
              tr("Noch keine Fehler in den letzten Wochen.")),
@@ -327,10 +288,7 @@ class InsightsPanel:
             self.vars[key] = (var, empty)
             numbers = theme.fit_wrap(ttk.Label(box, textvariable=var, justify="left"), 560)
             numbers.pack(anchor="w", pady=(2, 0))
-            anchor = numbers
-            if key == "causes":
-                anchor = self._causes_table(box, numbers)
-            self.explanations.append((theme.hint(box, wrap=560, text=explanation), anchor))
+            self.explanations.append((theme.hint(box, wrap=560, text=explanation), numbers))
             if key in ("causes", "pairs") and on_drill is not None:
                 drill = "weak" if key == "causes" else "pairs"
                 button = ttk.Button(box, command=lambda drill=drill: self._start_drill(drill))
@@ -338,41 +296,6 @@ class InsightsPanel:
                 self.buttons[drill] = button
         self._show_help()
         self.card = box
-
-    def _causes_table(self, box, numbers):
-        """Tabelle der Fehlerarten je Woche (eine Zeile je Modus und Woche) unter dem Hinweistext
-        `numbers`; ohne Fehler bleibt sie verborgen und der Hinweistext steht da. Gibt den Rahmen
-        zurück, hinter dem die Erklärung steht."""
-        frame = ttk.Frame(box)
-        frame.pack(anchor="w", fill="x")
-        self.numbers_causes = numbers
-        self.causes_frame = frame
-        self.causes_tree = tree = ttk.Treeview(frame, columns=[key for key, _h, _w in CAUSES_COLUMNS],
-                                               show="headings", height=theme.MIN_TREE_ROWS)
-        announcer.name(tree, tr("Fehlerarten je Woche"))
-        for key, heading, _width in CAUSES_COLUMNS:
-            tree.heading(key, text=tr(heading))
-            tree.column(key, anchor="w" if key in ("mode", "chars", "note") else "center")
-        theme.fit_columns(tree, {key: width for key, _heading, width in CAUSES_COLUMNS})
-        return frame
-
-    def _fill_causes(self, rows: list) -> None:
-        """Tabelle füllen und zeigen; ohne Zeilen verbergen, der Hinweistext darüber erscheint."""
-        tree = self.causes_tree
-        for item in tree.get_children():
-            tree.delete(item)
-        for row in rows:
-            tree.insert("", "end", values=row)
-        if rows:
-            theme.set_tree_rows(tree, min(max(len(rows), theme.MIN_TREE_ROWS), CAUSES_MAX_ROWS))
-            if not tree.winfo_manager():
-                tree.pack(fill="x")
-                theme.show_xbar(tree)
-            self.numbers_causes.pack_forget()
-        else:
-            tree.pack_forget()
-            if not self.numbers_causes.winfo_manager():
-                self.numbers_causes.pack(anchor="w", pady=(2, 0), before=self.causes_frame)
 
     def _show_help(self) -> None:
         """Erklärtexte ein- oder ausblenden, Beschriftung des Schalters nachführen."""
@@ -430,7 +353,7 @@ class InsightsPanel:
         if data is None:
             return {key: None for key in self.vars}
         pairs = []
-        weeks = {}
+        weeks = []
         char_rows = []
         guarded("lag", lambda: lag_text(insights.lag_chars(data)))
         fatigue = []
@@ -441,8 +364,8 @@ class InsightsPanel:
         guarded("fatigue", make_fatigue)
 
         def make_causes():
-            weeks.update(insights.causes_by_mode(data))
-            return ""  # die Zahlen stehen in der Tabelle; leer zeigt den Hinweis „Noch keine Fehler“
+            weeks.extend(insights.causes_by_week(data))
+            return causes_text(weeks)
 
         def make_pairs():
             pairs.extend(insights.confusion_trend(data))
@@ -475,7 +398,6 @@ class InsightsPanel:
         for key, (var, empty) in self.vars.items():
             text = texts.get(key)
             var.set(failed if text is None else text or texts.get("_" + key + "_empty", empty))
-        self._fill_causes(causes_rows(texts.get("_weeks") or {}) if texts.get("causes") is not None else [])
         self.drill["pairs"] = pair_chars(texts.get("_pairs", []))
         self.drill["weak"] = texts.get("_weak", "")
         self._label_buttons()
@@ -487,8 +409,9 @@ class InsightsPanel:
         parts = []
         if texts.get("lag"):
             parts.append(texts["lag"])
-        for mode, weeks in (texts.get("_weeks") or {}).items():
-            parts.append(f"{mode_label(mode)}: " + _week_line(weeks[-1], spoken=True))
+        weeks = texts.get("_weeks") or []
+        if weeks:
+            parts.append(_week_line(weeks[-1], spoken=True))
         for mode, text in texts.get("_fatigue") or []:
             parts.append(f"{mode_label(mode)}: " + text.split("\n")[-1])
         if texts.get("_pairs"):
