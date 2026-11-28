@@ -1420,6 +1420,8 @@ class NetworkTabTest(unittest.TestCase):
         self.assertNotIn(2, self.trainer.board.answers["DL4YM"])  # leer = verpasst
         values = self.trainer.tree.item(self.trainer.tree.get_children()[0])["values"]
         self.assertEqual(str(values[4]), "Papier")
+        # Die Ergebnisse kommen erst mit der Nachricht des Trainers beim Teilnehmer an.
+        self.assertTrue(wait_for(lambda: "1 von 2" in self.trainee.trainee_status_var.get(), pump=self.pump))
         tree = self.trainee.results_tree
         self.assertEqual([tree.item(row)["values"][1:] for row in tree.get_children()],
                          [["KM", "KM", "✓ ↻"], ["UR", "–", "✗"]])
