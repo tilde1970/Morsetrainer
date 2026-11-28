@@ -39,6 +39,7 @@ CLUSTER_MIN_SESSIONS = 3  # so viele Durchgänge je Seite, damit ein Urteil übe
 CHARS_SHOWN = 6
 WEAK_CHARS_SHOWN = 5
 MIN_WEAK_ERRORS = 5     # so oft nicht erkannt, damit ein Zeichen als schwach gilt
+MIN_WEAK_SHARE = 0.05   # und in so vielen Antworten (sonst fällt ein häufiges Zeichen nur durch seine Menge auf)
 WOBBLY_MIN_BOX = 2      # früher mindestens Fach 3 (Wiederholung nach 4 Tagen) erreicht
 WOBBLY_DROP = 2         # und um so viele Fächer zurückgestuft
 WOBBLY_DAYS = 2         # an so vielen verschiedenen Tagen seit dem besten Fach nicht sicher (ein Tag kann Zufall sein)
@@ -180,14 +181,22 @@ def causes_by_mode(data=None, now=None) -> dict:
 
 
 def weak_chars(data=None, now=None) -> list:
-    """[(Zeichen, Anzahl)] der am häufigsten nicht erkannten Zeichen der letzten
-    INSIGHT_DAYS Tage, ab MIN_WEAK_ERRORS, höchstens WEAK_CHARS_SHOWN."""
-    counts = Counter()
+    """[(Zeichen, Anzahl)] der am schwächsten erkannten Zeichen der letzten INSIGHT_DAYS Tage:
+    mindestens MIN_WEAK_ERRORS nicht erkannte Antworten und mindestens MIN_WEAK_SHARE der Antworten
+    auf das Zeichen, höchstens WEAK_CHARS_SHOWN. Nach der Quote (geglättet wie in der Zeichentabelle)
+    sortiert, nicht nach der Anzahl: Ein häufiges Zeichen hat sonst nur durch seine Menge mehr Fehler."""
+    errors, answers = Counter(), Counter()
     for _start, _config, chars in load(now) if data is None else data:
         for obj in chars:
-            if obj.get("correct") is False and not obj.get("untimed") and _kind(obj) == UNRECOGNISED:
-                counts[obj["char"]] += 1
-    return [(char, n) for char, n in counts.most_common(WEAK_CHARS_SHOWN) if n >= MIN_WEAK_ERRORS]
+            if obj.get("untimed"):
+                continue
+            answers[obj["char"]] += 1
+            if obj.get("correct") is False and _kind(obj) == UNRECOGNISED:
+                errors[obj["char"]] += 1
+    weak = [(char, n) for char, n in errors.items()
+            if n >= MIN_WEAK_ERRORS and n / answers[char] >= MIN_WEAK_SHARE]
+    weak.sort(key=lambda item: (-(item[1] + 1) / (answers[item[0]] + 2), -item[1], item[0]))
+    return weak[:WEAK_CHARS_SHOWN]
 
 
 def fatigue(data=None, now=None, mode=None) -> dict:

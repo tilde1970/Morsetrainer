@@ -52,7 +52,9 @@ def lag_text(lag: dict) -> str:
                 text += ", " + tr("{pct} % richtig").format(pct=_pct(accuracy))
             untyped = lag.get("untyped", {}).get(key)
             if untyped is not None:
-                text += ", " + tr("{pct} % nicht getippt").format(pct=number(untyped, 0))
+                # Nie „0 %“, solange es welche gab, und nie „100 %“ (wie bei der Trefferquote).
+                text += ", " + (tr("unter 1 % nicht getippt") if 0 < untyped < 0.5
+                                else tr("{pct} % nicht getippt").format(pct=_pct(untyped)))
             parts.append(text + " " + tr("(aus {n} Durchgängen)").format(n=len(values)))
     if not parts:
         return ""

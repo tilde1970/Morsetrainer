@@ -392,6 +392,24 @@ class InsightsLimitsTest(unittest.TestCase):
         self.assertEqual(list(insights.fatigue_by_mode(runs[:-1], NOW)), [])
         self.assertEqual(list(insights.fatigue_by_mode(runs, NOW)), ["single"])
 
+    def test_untyped_share_is_never_rounded_to_zero_or_a_hundred(self):
+        def text(untyped):
+            return panel.lag_text({"recent": [1.0] * 5, "before": [], "accuracy": {"recent": 90.0, "before": None},
+                                   "untyped": {"recent": untyped, "before": None}})
+        self.assertIn(", 0 % nicht getippt", text(0.0))
+        self.assertIn(", unter 1 % nicht getippt", text(0.4))
+        self.assertIn(", 1 % nicht getippt", text(0.5))
+        self.assertIn(", 99 % nicht getippt", text(99.7))
+
+    def test_weak_characters_are_ranked_by_their_share_not_by_their_count(self):
+        # E kommt oft vor und hat die meisten Fehler, aber nur 3 %; X hat weniger Fehler, aber 25 %.
+        rows = ([("E", "", {})] * 6 + [("E", "E", {})] * 194 + [("X", "", {})] * 5 + [("X", "X", {})] * 15
+                + [("R", "", {})] * 10 + [("R", "R", {})] * 30)
+        self.assertEqual(insights.weak_chars([_session(1, rows)], NOW), [("X", 5), ("R", 10)])  # E: 3 % zu wenig
+        # Hat E dagegen eine hohe Quote (9 Fehler bei 16 Antworten), steht es vorn.
+        often = [_session(1, rows[:6] + rows[200:]), _session(2, [("E", "", {})] * 3 + [("E", "E", {})] * 7)]
+        self.assertEqual(insights.weak_chars(often, NOW)[0], ("E", 9))
+
     def test_weak_characters_are_limited(self):
         data = [_session(1, [(char, "", {}) for char in "ABCDEF" * 5])]
         self.assertEqual(len(insights.weak_chars(data, NOW)), 5)
