@@ -432,7 +432,7 @@ class ConnectionTest(unittest.TestCase):
             conn.close()  # der „Trainer“ legt gleich wieder auf
             events = []
             self.assertTrue(wait_for(lambda: events.extend(closing.poll()) or events))
-            self.assertEqual(events[0], ("error", "closed", ""))
+            self.assertEqual(events[0][:2], ("error", "closed"))  # sauber beendet oder zurückgesetzt
         finally:
             listener.close()
 
@@ -442,7 +442,35 @@ class ConnectionTest(unittest.TestCase):
         self.assertEqual(net_client.error_reason(TimeoutError()), "timeout")
         self.assertEqual(net_client.error_reason(OSError(errno.EHOSTUNREACH, "x")), "unreachable")
         self.assertEqual(net_client.error_reason(protocol.ProtocolError("x")), "protocol")
+        for closed in (ConnectionResetError(), ConnectionAbortedError(), BrokenPipeError()):
+            self.assertEqual(net_client.error_reason(closed), "closed")
         self.assertEqual(net_client.error_reason(OSError(errno.EPERM, "x")), "other")
+
+    def test_welcome_comes_before_a_broadcast_that_arrives_right_after_joining(self):
+        # Ein Broadcast aus einem anderen Thread, der gleich nach dem Eintragen an die Reihe kommt,
+        # darf nicht vor dem welcome beim Teilnehmer ankommen.
+        import threading
+        server = self.server
+        threads = []
+
+        class Spy(dict):
+            def __setitem__(self, key, conn):
+                super().__setitem__(key, conn)
+                thread = threading.Thread(target=server.broadcast, args=({"type": "item", "n": 1, "text": "KMR"},))
+                thread.start()  # wartet auf die Sperre des Servers, die der Anmelde-Thread gerade hält
+                threads.append(thread)
+
+        server.connections = Spy(server.connections)
+        client = net_client.TraineeClient()
+        client.connect("127.0.0.1", server.port, "DL4YM", "4711")
+        self.clients.append(client)
+        events = []
+        self.assertTrue(wait_for(lambda: events.extend(client.poll()) or len(events) >= 2))
+        self.assertEqual(events[0][0], "welcome")  # nicht ("error", "item")
+        self.assertEqual(events[1][0], "message")
+        self.assertEqual(events[1][1]["text"], "KMR")
+        for thread in threads:
+            thread.join(2)
 
     def test_wrong_protocol_version_is_rejected(self):
         with socket.create_connection(("127.0.0.1", self.server.port)) as sock:

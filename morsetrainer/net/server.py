@@ -243,14 +243,18 @@ class TrainerServer:
                         # Derselbe Name vom selben Rechner: Die alte Verbindung ist
                         # abgerissen, ohne dass es schon auffiel (WLAN kurz weg).
                         replaced = old
-                        conn = self.connections[name] = Connection(sock, heartbeat)
+                        conn = Connection(sock, heartbeat)
+                        # Zuerst in die Sendeliste, dann erst in die Teilnehmerliste: Ein Broadcast oder
+                        # Lebenszeichen von einem anderen Thread darf nicht vor dem welcome ankommen
+                        # (der Teilnehmer läse „ping“ statt welcome und meldete einen Fehler).
+                        conn.send({"type": "welcome", "session": self.session, "version": self.version,
+                                   "heartbeat": heartbeat})
+                        self.connections[name] = conn
             if replaced is not None:
                 replaced.close()  # ihr Lese-Thread meldet kein "leave", der Name ist ja wieder da
             if reason is not None:
                 sock.sendall(protocol.encode({"type": "reject", "reason": reason, "version": self.version}))
                 return
-            conn.send({"type": "welcome", "session": self.session, "version": self.version,
-                       "heartbeat": heartbeat})
             self.events.put(("join", name))
             tokens, last = float(MESSAGE_BURST), time.monotonic()
             while self.running:

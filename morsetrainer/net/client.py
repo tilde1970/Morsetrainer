@@ -25,11 +25,13 @@ DISCOVER_TIMEOUT_S = 1.0
 
 def error_reason(exc) -> str:
     """Kurzer Grund eines gescheiterten Verbindens: "refused", "timeout", "dns",
-    "unreachable", "protocol" oder "other"."""
+    "unreachable", "closed", "protocol" oder "other"."""
     if isinstance(exc, protocol.ProtocolError):
         return "protocol"
     if isinstance(exc, ConnectionRefusedError):
         return "refused"
+    if isinstance(exc, (ConnectionResetError, ConnectionAbortedError, BrokenPipeError)):
+        return "closed"  # der Trainer hat aufgelegt, je nach Zeitpunkt sauber oder mit Abbruch
     if isinstance(exc, (TimeoutError, socket.timeout)):
         return "timeout"
     if isinstance(exc, socket.gaierror):

@@ -27,7 +27,7 @@ from pathlib import Path
 REPO = "tilde1970/Morsetrainer"
 WINDOWS_ASSET = "Morsetrainer.exe"
 APPIMAGE_ASSET = "Morsetrainer-x86_64.AppImage"
-VERSION_RE = re.compile(r"\d{1,3}(\.\d{1,3}){1,2}")
+VERSION_RE = re.compile(r"\d{1,3}(\.\d{1,3}){1,2}", re.ASCII)  # ASCII: \d träfe sonst auch „٢“ oder „２“
 TIMEOUT_S = 30
 # Die Prüfung beim Start soll ohne Internet nicht lange hängen.
 CHECK_TIMEOUT_S = 5

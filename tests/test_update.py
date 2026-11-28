@@ -47,7 +47,7 @@ class VersionTest(unittest.TestCase):
     def test_parse_and_compare(self):
         self.assertEqual(update.parse_version("2.15"), (2, 15))
         self.assertEqual(update.parse_version("2.15.1"), (2, 15, 1))
-        for bad in ("", "v2.15", "2", "2.x", None, 215, "2.15; rm -rf"):
+        for bad in ("", "v2.15", "2", "2.x", None, 215, "2.15; rm -rf", "٢.١٥", "２.１５"):  # auch keine fremden Ziffern
             self.assertIsNone(update.parse_version(bad))
         self.assertTrue(update.is_newer("2.16", "2.15"))
         self.assertTrue(update.is_newer("2.15.1", "2.15"))

@@ -312,6 +312,7 @@ def _check_database(database: Path) -> None:
     try:
         conn = sqlite3.connect(database)
         try:
+            conn.execute("PRAGMA trusted_schema = OFF")  # fremde Datei: ihr Schema ruft nichts auf
             ok = conn.execute("PRAGMA quick_check").fetchone()[0] == "ok"
             version = conn.execute("PRAGMA user_version").fetchone()[0]
         finally:

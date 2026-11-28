@@ -149,7 +149,7 @@ def default_sink():
                              env=storage.system_env())
     except (OSError, subprocess.SubprocessError):
         return None
-    return out.stdout.strip() or None if out.returncode == 0 else None
+    return (out.stdout.strip() or None) if out.returncode == 0 else None
 
 
 class Player:

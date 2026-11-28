@@ -10,6 +10,9 @@ Windows nutzt ohnehin den Zertifikatsspeicher des Systems."""
 import os
 import ssl
 import sys
+import urllib.error
+import urllib.parse
+import urllib.request
 
 # Übliche Orte der Zertifikate: macOS, Arch und Alpine; Debian und Ubuntu;
 # Fedora und RHEL; openSUSE.
@@ -40,3 +43,20 @@ def use_system_certificates(candidates=SYSTEM_CA_FILES) -> str | None:
             os.environ["SSL_CERT_FILE"] = path
             return path
     return None
+
+
+class HttpsOnlyRedirects(urllib.request.HTTPRedirectHandler):
+    """Folgt Weiterleitungen nur auf https (GitHub leitet Downloads auf einen anderen Server um).
+    Eine Weiterleitung auf http oder ftp führte sonst die Prüfsumme und die Datei über eine
+    unverschlüsselte Verbindung."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if urllib.parse.urlsplit(newurl).scheme.lower() != "https":
+            raise urllib.error.HTTPError(req.full_url, code, f"Weiterleitung auf {newurl[:60]} (nicht https)",
+                                         headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def use_https_only_redirects() -> None:
+    """Beim Start: urlopen folgt Weiterleitungen nur noch auf https (siehe HttpsOnlyRedirects)."""
+    urllib.request.install_opener(urllib.request.build_opener(HttpsOnlyRedirects()))

@@ -688,6 +688,12 @@ class DbTest(unittest.TestCase):
         proc.wait.assert_not_called()
 
 
+    def test_a_foreign_schema_may_not_call_functions(self):
+        db.save_state("x", {"a": 1})
+        with db._lock:
+            conn = db._connection()
+            self.assertEqual(conn.execute("PRAGMA trusted_schema").fetchone()[0], 0)
+
     # --- Zwischenspeicher der Zeilen -------------------------------------------
 
     def _finished(self, start, chars="KM", finish=True):

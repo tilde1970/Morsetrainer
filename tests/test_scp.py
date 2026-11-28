@@ -275,5 +275,32 @@ class CertificatesTest(unittest.TestCase):
             self.assertIsNone(certs.use_system_certificates([str(self.bundle)]))
 
 
+class RedirectTest(unittest.TestCase):
+    def _follow(self, url):
+        import urllib.request
+        handler = certs.HttpsOnlyRedirects()
+        request = urllib.request.Request("https://github.com/x/releases/download/v1/file")
+        return handler.redirect_request(request, None, 302, "Found", {}, url)
+
+    def test_redirects_go_to_https_only(self):
+        import urllib.error
+        followed = self._follow("https://objects.githubusercontent.com/file?sig=1")
+        self.assertEqual(followed.full_url, "https://objects.githubusercontent.com/file?sig=1")
+        for bad in ("http://example.org/file", "ftp://example.org/file", "file:///etc/passwd", "HTTP://example.org/x"):
+            with self.subTest(url=bad), self.assertRaises(urllib.error.HTTPError):
+                self._follow(bad)
+
+    def test_the_opener_is_installed_for_urlopen(self):
+        import urllib.request
+        before = urllib.request._opener
+        try:
+            certs.use_https_only_redirects()
+            handlers = urllib.request._opener.handlers
+            self.assertTrue(any(isinstance(h, certs.HttpsOnlyRedirects) for h in handlers))
+            self.assertFalse(any(type(h) is urllib.request.HTTPRedirectHandler for h in handlers))
+        finally:
+            urllib.request._opener = before
+
+
 if __name__ == "__main__":
     unittest.main()

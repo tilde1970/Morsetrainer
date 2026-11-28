@@ -201,6 +201,8 @@ def _open(file: Path) -> sqlite3.Connection:
     conn = sqlite3.connect(file, timeout=BUSY_TIMEOUT_MS / 1000, check_same_thread=False,
                            isolation_level=None)
     try:
+        # Eine fremde Datei (eingelesene Sicherung) darf mit ihrem Schema keine Funktionen aufrufen.
+        conn.execute("PRAGMA trusted_schema = OFF")
         # Eine Datei, die keine Datenbank ist, fällt erst beim ersten Befehl auf.
         if conn.execute("PRAGMA quick_check").fetchone()[0] != "ok":
             raise sqlite3.DatabaseError("quick_check")

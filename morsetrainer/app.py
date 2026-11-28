@@ -2993,6 +2993,7 @@ def main():
     # Vor jedem HTTPS-Abruf (Update-Prüfung, Rufzeichenliste): Mac-App und
     # AppImage fänden sonst auf vielen Systemen keine Zertifikate.
     certs.use_system_certificates()
+    certs.use_https_only_redirects()
     update.cleanup()
     # Übungsdaten aus alten JSON-Dateien in die Datenbank übernehmen
     # (core/migration.py). Scheitert das, bleiben die Dateien liegen und es
