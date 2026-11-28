@@ -92,6 +92,12 @@ def causes_text(weeks: list) -> str:
     return "\n".join(_week_line(week) for week in weeks)
 
 
+def causes_text_by_mode(by_mode: dict) -> str:
+    """Je Modus eine Überschrift mit seinen Wochenzeilen darunter; "" ohne Fehler."""
+    return "\n".join(f"{mode_label(mode)}:\n" + "\n".join("    " + _week_line(week) for week in weeks)
+                     for mode, weeks in by_mode.items())
+
+
 def fatigue_text(data: dict) -> str:
     """Erstes, mittleres und letztes Drittel samt Urteil; "" bei zu wenigen Durchgängen."""
     if data["sessions"] < insights.FATIGUE_MIN_SESSIONS:
@@ -232,7 +238,8 @@ class InsightsPanel:
                 "Verwechselt: ein anderes Zeichen getippt. Vertauscht: zwei Zeichen in falscher Reihenfolge. Nicht "
                 "erkannt: nichts getippt, zu spät oder erst nach Wiederholung. Viel „nicht erkannt“ ist am Anfang "
                 "normal; sinkt die Rate je 100 Zeichen, erkennst du mehr. Ein Wechsel der Übungsart (freie Übung, "
-                "Tagesübung mit schwachen Zeichen), der Modi, des Tempos oder der Lektion verändert die Rate. Die erste "
+                "Tagesübung mit schwachen Zeichen), des Tempos oder der Lektion verändert die Rate. Je Übungsmodus "
+                "gerechnet, denn einzeln sinkt die Rate meist schneller als am Stück oder bei Rufzeichen. Die erste "
                 "Woche ist oft unvollständig. Wenn aus Aussetzern Verwechslungen werden, hörst du die Zeichen schon, "
                 "trennst sie aber noch nicht sicher."),
              tr("Noch keine Fehler in den letzten Wochen.")),
@@ -327,7 +334,7 @@ class InsightsPanel:
         if data is None:
             return {key: None for key in self.vars}
         pairs = []
-        weeks = []
+        weeks = {}
         char_rows = []
         guarded("lag", lambda: lag_text(insights.lag_chars(data)))
         fatigue = []
@@ -338,8 +345,8 @@ class InsightsPanel:
         guarded("fatigue", make_fatigue)
 
         def make_causes():
-            weeks.extend(insights.causes_by_week(data))
-            return causes_text(weeks)
+            weeks.update(insights.causes_by_mode(data))
+            return causes_text_by_mode(weeks)
 
         def make_pairs():
             pairs.extend(insights.confusion_trend(data))
@@ -383,9 +390,8 @@ class InsightsPanel:
         parts = []
         if texts.get("lag"):
             parts.append(texts["lag"])
-        weeks = texts.get("_weeks") or []
-        if weeks:
-            parts.append(_week_line(weeks[-1], spoken=True))
+        for mode, weeks in (texts.get("_weeks") or {}).items():
+            parts.append(f"{mode_label(mode)}: " + _week_line(weeks[-1], spoken=True))
         for mode, text in texts.get("_fatigue") or []:
             parts.append(f"{mode_label(mode)}: " + text.split("\n")[-1])
         if texts.get("_pairs"):

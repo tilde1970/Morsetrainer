@@ -63,6 +63,20 @@ class InsightsTest(unittest.TestCase):
         self.assertTrue(lines[1].endswith("61,5 Fehler je 100 Zeichen, davon verwechselt 75 %, nicht erkannt 25 % "
                                           "(8 Fehler); nicht erkannt vor allem: R"))
 
+    def test_causes_are_calculated_per_mode(self):
+        self.write(1, [("K", "M", {})] * 6 + [("K", "K", {})] * 14, mode="single")
+        self.write(2, [("R", "", {})] * 12 + [("R", "R", {})] * 8, mode="continuous")
+        by_mode = insights.causes_by_mode()
+        self.assertEqual(list(by_mode), ["continuous", "single"])  # die meisten Fehler zuerst
+        self.assertEqual(by_mode["single"][0]["counts"], {"heard": 6})
+        self.assertEqual(by_mode["single"][0]["chars"], 20)
+        self.assertEqual(by_mode["continuous"][0]["counts"], {"unrecognised": 12})
+        text = panel.causes_text_by_mode(by_mode)
+        self.assertIn("Am Stück:\n    Woche ab", text)
+        self.assertIn("Einzeln:\n    Woche ab", text)
+        self.assertEqual(insights.causes_by_week(mode="single")[0]["chars"], 20)  # nur dieser Modus
+        self.assertEqual(insights.causes_by_week()[0]["chars"], 40)
+
     def test_the_running_week_is_marked(self):
         self.write(0, [("K", "", {})] * 6)
         self.assertIn("(läuft noch)", panel.causes_text(insights.causes_by_week()))
