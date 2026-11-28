@@ -413,7 +413,9 @@ liest eine Übersicht vor.
   F11 lesen alle Zeilen vor. Jede Zeile nennt, was noch fehlt; am Anfang
   sind mehrere leer. Die Erklärungen zu den Zahlen stehen zugeklappt; der
   Schalter **▸ Was die Zahlen bedeuten** zeigt sie. Es gibt: **Rückstand beim Mitschreiben** (wie weit du in
-  Am Stück hinter dem Ton herschreibst), **Fehlerarten je Woche** (letzte 6 Wochen; der Knopf
+  Am Stück hinter dem Ton herschreibst), **Fehlerarten je Woche** (letzte 6 Wochen, eine Tabelle mit einer Zeile je
+  Übungsmodus und Woche: Fehler je 100 Zeichen und ihre Anteile an nicht erkannt, verwechselt und
+  vertauscht; bei zu wenigen Fehlern steht „–“; der Knopf
   **Nicht erkannte Zeichen gezielt üben** übt die nicht erkannten),
   **Ermüdung im Durchgang** (Trefferquote im ersten, mittleren und letzten
   Drittel langer Durchgänge, je Übungsmodus), **Verwechslungspaare im Verlauf** (der Knopf
