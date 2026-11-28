@@ -688,5 +688,56 @@ class DbTest(unittest.TestCase):
         proc.wait.assert_not_called()
 
 
+    # --- Zwischenspeicher der Zeilen -------------------------------------------
+
+    def _finished(self, start, chars="KM", finish=True):
+        with db.transaction():
+            session_id = db.start_session(_config(start))
+            for ch in chars:
+                db.add_event(session_id, {"type": "char", "char": ch, "correct": True})
+            if finish:
+                db.finish_session(session_id, {"type": "summary"})
+        return session_id
+
+    def test_events_of_finished_sessions_are_read_once(self):
+        first = self._finished("2026-11-01T10:00:00")
+        self._finished("2026-11-02T10:00:00", "R", finish=False)  # nicht abgeschlossen: nie zwischengespeichert
+        with mock.patch.object(db, "events_by_session", wraps=db.events_by_session) as read:
+            sessions = db.sessions(events=True)
+            self.assertEqual([[e["char"] for e in s.events] for s in sessions], [["K", "M"], ["R"]])
+            self.assertEqual(read.call_args.args[0], [first, first + 1])
+            read.reset_mock()
+            again = db.sessions(events=True)
+            self.assertEqual(read.call_args.args[0], [first + 1])  # nur der offene wird neu gelesen
+            self.assertEqual([[e["char"] for e in s.events] for s in again], [["K", "M"], ["R"]])
+            read.reset_mock()
+            self.assertEqual(len(db.sessions(since="2026-11-01", events=True)[0].events), 2)
+
+    def test_cached_events_are_dropped_with_the_session_and_with_the_file(self):
+        first = self._finished("2026-11-01T10:00:00")
+        db.sessions(events=True)
+        self.assertIn(first, db._events_cache)
+        db.delete_session(first)
+        self.assertNotIn(first, db._events_cache)
+        self.assertEqual(db._events_cached[0], 0)
+        second = self._finished("2026-11-03T10:00:00", "A")
+        db.sessions(events=True)
+        db.use(self.dir / "other" / "morsetrainer.db")  # andere Datei: dieselbe id meint einen anderen Durchgang
+        other = self._finished("2026-11-04T10:00:00", "Z")
+        self.assertEqual(other, second)
+        self.assertEqual([e["char"] for e in db.sessions(events=True)[0].events], ["Z"])
+
+    def test_the_events_cache_stops_growing_at_its_limit(self):
+        self._finished("2026-11-01T10:00:00", "KMR")
+        with mock.patch.object(db, "EVENTS_CACHE_MAX", 4):
+            db.sessions(events=True)
+            self.assertEqual(db._events_cached[0], 3)
+            second = self._finished("2026-11-02T10:00:00", "AB")
+            sessions = db.sessions(events=True)
+            self.assertEqual(db._events_cached[0], 3)  # 3 + 2 > 4: der zweite kommt nicht hinein
+            self.assertNotIn(second, db._events_cache)
+            self.assertEqual(len(sessions[1].events), 2)  # wird aber trotzdem geliefert
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -122,6 +122,22 @@ _checkpoint_due = False  # Abgleich der WAL steht aus, bis die äußerste transa
 # JSON lesen. Gilt nur für die Datei der Generation in _heads_generation.
 _heads = {}
 _heads_generation = [None]
+# Ebenso die Zeilen abgeschlossener Durchgänge, {id: [Zeilen]}: Die Auswertungen nach einem
+# Durchgang lesen dieselben Durchgänge mehrfach (14, 37 und 90 Tage), und das JSON-Lesen ist
+# der Hauptteil ihrer Zeit. Begrenzt auf EVENTS_CACHE_MAX Zeilen insgesamt (danach wird nichts
+# mehr aufgenommen, bis die Datei wechselt); gilt wie _heads nur für die Datei der Generation.
+EVENTS_CACHE_MAX = 50000
+_events_cache = {}
+_events_cached = [0]  # Zeilen im Zwischenspeicher
+
+
+def _forget_events(session_id=None) -> None:
+    """Zwischenspeicher der Zeilen leeren, oder nur den Durchgang `session_id` entfernen."""
+    if session_id is None:
+        _events_cache.clear()
+        _events_cached[0] = 0
+    else:
+        _events_cached[0] -= len(_events_cache.pop(session_id, ()))
 
 
 @dataclass
@@ -506,6 +522,7 @@ def transaction():
             if _depth == 0 and conn.in_transaction:
                 conn.execute("ROLLBACK")
                 _heads.clear()  # könnte Verworfenes enthalten
+                _forget_events()
                 _checkpoint_due = False
             raise
         _depth -= 1
@@ -516,6 +533,7 @@ def transaction():
                 if conn.in_transaction:
                     conn.execute("ROLLBACK")
                 _heads.clear()
+                _forget_events()
                 _checkpoint_due = False
                 raise
             if _checkpoint_due:
@@ -624,6 +642,7 @@ def add_event(session_id: int, entry: dict) -> None:
 def finish_session(session_id: int, summary: dict) -> None:
     """Schließt den Durchgang `session_id` mit seiner Zusammenfassung ab."""
     _heads.pop(session_id, None)
+    _forget_events(session_id)
     _write("UPDATE sessions SET summary = ? WHERE id = ?", (_dump(summary), session_id))
     _request_checkpoint()
 
@@ -675,6 +694,7 @@ def is_finished(session_id: int) -> bool:
 def delete_session(session_id: int) -> None:
     """Durchgang samt Zeilen entfernen (z. B. ohne ein einziges Zeichen)."""
     _heads.pop(session_id, None)  # SQLite kann die Nummer neu vergeben
+    _forget_events(session_id)
     _write("DELETE FROM sessions WHERE id = ?", (session_id,))
 
 
@@ -688,7 +708,8 @@ def sessions(since=None, until=None, mode=None, events=False) -> list:
     bis zu dem (einschließlich); `mode`: nur dieser Modus. `events=True`
     liest die Zeilen dazwischen mit. Unlesbare Zeilen fallen weg.
     config und summary abgeschlossener Durchgänge kommen aus einem
-    Zwischenspeicher und werden von allen Aufrufern geteilt: nicht ändern."""
+    Zwischenspeicher und werden von allen Aufrufern geteilt: nicht ändern. Das gilt auch für
+    die Zeilen (`events`) abgeschlossener Durchgänge."""
     where, params = [], []
     if since is not None:
         where.append("start_time >= ?")
@@ -706,6 +727,7 @@ def sessions(since=None, until=None, mode=None, events=False) -> list:
     gen = generation  # erst nach _read: das Öffnen kann sie hochzählen
     if _heads_generation[0] != gen:
         _heads.clear()
+        _forget_events()
         _heads_generation[0] = gen
     missing = [session_id for session_id, finished in rows if not finished or session_id not in _heads]
     fetched = {}
@@ -725,9 +747,17 @@ def sessions(since=None, until=None, mode=None, events=False) -> list:
         if config is not None:
             out.append(Session(session_id, config, summary, None))
     if events and out:
-        by_id = events_by_session([s.id for s in out])
+        finished_ids = {session_id for session_id, finished in rows if finished}
+        todo = [s.id for s in out if s.id not in _events_cache or s.id not in finished_ids]
+        by_id = events_by_session(todo) if todo else {}
         for s in out:
-            s.events = by_id[s.id]
+            if s.id in by_id:
+                s.events = by_id[s.id]
+                if s.id in finished_ids and _events_cached[0] + len(s.events) <= EVENTS_CACHE_MAX:
+                    _events_cache[s.id] = s.events
+                    _events_cached[0] += len(s.events)
+            else:
+                s.events = _events_cache[s.id]
     return out
 
 
