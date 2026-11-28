@@ -241,7 +241,7 @@ class DailyRunner:
         if lesson == 1 and turn == 0 and not self.state.get("days", {}).get(self.today.isoformat(), {}).get("blocks"):
             chars = koch.lesson_charset(1)
         elif daily.is_new_lesson(self.state, self.today) and 1 < lesson < daily.POST_KOCH:
-            chars = koch.newest_char(lesson)
+            chars = daily.new_chars_since_advance(self.state, lesson)
         else:
             chars = ""
         if chars:

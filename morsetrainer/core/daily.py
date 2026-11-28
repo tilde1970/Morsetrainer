@@ -26,7 +26,8 @@ Regeln, die das Hören-Lernen schützen:
 
 Gespeichert in der Datenbank unter "daily" (bleibt beim Zurücksetzen der
 Gesamtstatistik stehen):
-{"lesson", "lesson_since", "pending_lesson", "pending_since",
+{"lesson", "lesson_since", "lesson_from" (Lektion vor dem letzten Aufstieg),
+ "pending_lesson", "pending_since",
  "tempo": {"wpm", "effective"}, "pending_tempo", "pending_tempo_since",
  "tempo_best" (höchstes effektives Tagestempo), "plateau_hint" (Tag des
  letzten Stillstand-Hinweises),
@@ -357,9 +358,23 @@ def apply_pending_lesson(state: dict, today: date) -> bool:
     pending, since = state.get("pending_lesson"), state.get("pending_since")
     if not isinstance(pending, int) or not isinstance(since, str) or since >= today.isoformat():
         return False
+    previous = state.get("lesson")
     state.update(lesson=min(pending, POST_KOCH), lesson_since=today.isoformat(), pending_lesson=None,
                  pending_since=None)
+    if isinstance(previous, int) and not isinstance(previous, bool):
+        state["lesson_from"] = previous
     return True
+
+
+def new_chars_since_advance(state: dict, lesson: int) -> str:
+    """Die Zeichen, die der letzte Aufstieg gebracht hat: alle seit der Lektion davor
+    (ein Wiedereinsteiger steigt um bis zu drei Lektionen auf), sonst das neueste Zeichen
+    der Lektion. In Lektion 41 und danach keins (sie bringen keine Zeichen)."""
+    start = state.get("lesson_from")
+    if isinstance(start, int) and not isinstance(start, bool) and 1 <= start < lesson < koch.FINAL_LESSON:
+        known = koch.lesson_charset(start)
+        return "".join(ch for ch in koch.lesson_charset(lesson) if ch not in known)
+    return koch.newest_char(lesson)
 
 
 def apply_pending_tempo(state: dict, today: date) -> bool:

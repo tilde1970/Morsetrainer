@@ -277,6 +277,24 @@ class LessonTest(unittest.TestCase):
         self.assertTrue(daily.is_new_lesson(state, tomorrow + timedelta(days=2)))
         self.assertFalse(daily.is_new_lesson(state, tomorrow + timedelta(days=3)))
 
+    def test_all_new_characters_of_a_multi_lesson_advance_are_named(self):
+        # Wiedereinsteiger steigen um bis zu drei Lektionen auf: Die Karte nennt alle neuen Zeichen.
+        state = {"days": {}, "lesson": 5, "pending_lesson": 8, "pending_since": TODAY.isoformat()}
+        self.assertEqual(daily.new_chars_since_advance(state, 5), koch.newest_char(5))  # noch kein Aufstieg
+        self.assertTrue(daily.apply_pending_lesson(state, TODAY + timedelta(days=1)))
+        self.assertEqual(state["lesson_from"], 5)
+        expected = koch.lesson_charset(8)[len(koch.lesson_charset(5)):]
+        self.assertEqual(len(expected), 3)
+        self.assertEqual(daily.new_chars_since_advance(state, 8), expected)
+        # Ein Aufstieg um eine Lektion bringt ein Zeichen wie bisher.
+        state.update(lesson=9, pending_lesson=None)
+        state["lesson_from"] = 8
+        self.assertEqual(daily.new_chars_since_advance(state, 9), koch.newest_char(9))
+        # Unsinnige oder fehlende Angaben, Lektion 41: das neueste Zeichen bzw. keins.
+        self.assertEqual(daily.new_chars_since_advance({"lesson_from": "x"}, 9), koch.newest_char(9))
+        self.assertEqual(daily.new_chars_since_advance({"lesson_from": 12}, 9), koch.newest_char(9))
+        self.assertEqual(daily.new_chars_since_advance({"lesson_from": 38}, koch.FINAL_LESSON), "")
+
     def test_no_advance_with_slow_chars_or_after_koch(self):
         state = {"days": {}, "lesson": 12}
         daily.finish_block(state, TODAY, main_block(), main_result(100, 100, wpm=koch.SLOW_CHAR_WPM - 1))

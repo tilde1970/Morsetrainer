@@ -280,6 +280,18 @@ class DailyRunnerTest(AppTestCase):
         self.assertIsNone(self.runner.summary.extra_button)
         self.runner.summary.close()
 
+    def test_start_card_names_every_new_character_after_a_multi_lesson_advance(self):
+        yesterday = date.fromordinal(date.today().toordinal() - 1).isoformat()
+        daily.save({"lesson": 5, "pending_lesson": 8, "pending_since": yesterday, "days": {}})
+        with mock.patch.object(self.runner, "_show_card") as card:
+            self.runner.start(ready_card=True)
+        title = card.call_args.args[0]
+        new = koch.lesson_charset(8)[len(koch.lesson_charset(5)):]
+        self.assertTrue(title.startswith("Neue Zeichen: "), title)
+        self.assertEqual(title.count(" und "), len(new) - 1)
+        self.assertEqual(self.runner.state["lesson"], 8)
+        self.runner.abort()
+
     def test_aborting_on_the_start_card_shows_no_evening_summary(self):
         self.app.charset_var.set("KMR")
         self.runner.start(ready_card=True)  # Karte „Gleich geht es los“, noch kein Block gelaufen
