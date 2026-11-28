@@ -411,6 +411,39 @@ class ConnectionTest(unittest.TestCase):
         self.assertTrue(wait_for(lambda: events.extend(new.poll()) or events))
         self.assertEqual(events[0][1]["text"], "KMR")
 
+    def test_a_failed_connection_names_its_reason(self):
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1", 0))
+            port = sock.getsockname()[1]  # nichts hört mehr zu
+        client = net_client.TraineeClient()
+        client.connect("127.0.0.1", port, "DL4YM", "4711")
+        self.clients.append(client)
+        events = []
+        self.assertTrue(wait_for(lambda: events.extend(client.poll()) or events))
+        self.assertEqual(events[0][:2], ("error", "refused"))
+        listener = socket.socket()
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(1)
+        try:
+            closing = net_client.TraineeClient()
+            closing.connect("127.0.0.1", listener.getsockname()[1], "DL4YM", "4711")
+            self.clients.append(closing)
+            conn, _ = listener.accept()
+            conn.close()  # der „Trainer“ legt gleich wieder auf
+            events = []
+            self.assertTrue(wait_for(lambda: events.extend(closing.poll()) or events))
+            self.assertEqual(events[0], ("error", "closed", ""))
+        finally:
+            listener.close()
+
+    def test_error_reason_sorts_system_errors(self):
+        import errno
+        self.assertEqual(net_client.error_reason(socket.gaierror(-2, "x")), "dns")
+        self.assertEqual(net_client.error_reason(TimeoutError()), "timeout")
+        self.assertEqual(net_client.error_reason(OSError(errno.EHOSTUNREACH, "x")), "unreachable")
+        self.assertEqual(net_client.error_reason(protocol.ProtocolError("x")), "protocol")
+        self.assertEqual(net_client.error_reason(OSError(errno.EPERM, "x")), "other")
+
     def test_wrong_protocol_version_is_rejected(self):
         with socket.create_connection(("127.0.0.1", self.server.port)) as sock:
             sock.sendall(protocol.encode({"type": "hello", "proto": 99, "name": "DL4YM", "pin": "4711"}))

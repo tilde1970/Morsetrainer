@@ -86,6 +86,15 @@ REJECTED = {
     "pin": N_("Abgelehnt: PIN falsch."),
     "name": N_("Abgelehnt: Name fehlt oder ist schon vergeben."),
 }
+# Warum das Verbinden scheiterte (net.client.error_reason); sonst steht die Meldung des Systems da.
+CONNECT_ERRORS = {
+    "refused": N_("Der Trainer nimmt keine Verbindung an. Läuft er, und stimmen Adresse und Port?"),
+    "timeout": N_("Der Trainer antwortet nicht. Stimmen Adresse und Netzwerk?"),
+    "dns": N_("Die Adresse ist nicht auffindbar. Ist sie richtig geschrieben?"),
+    "unreachable": N_("Der Trainer ist im Netzwerk nicht erreichbar."),
+    "closed": N_("Der Trainer hat die Verbindung sofort wieder beendet."),
+    "protocol": N_("Der Trainer antwortet unverständlich. Nutzen beide dieselbe Programmversion?"),
+}
 # Eingänge aus dem Netz so oft abholen.
 POLL_MS = 100
 # Nach dem Schließen einer Sequenz bis zur nächsten (Lösung lesen).
@@ -1759,7 +1768,9 @@ class NetworkModeFrame:
             self.disconnect(tr(REJECTED[event[1]] if is_key(event[1], REJECTED) else REJECTED["name"]))
             self._check_version(event[2])
         elif kind == "error":
-            self.disconnect(tr("Keine Verbindung zum Trainer: {error}").format(error=event[1]))
+            reason, detail = event[1], event[2]
+            error = tr(CONNECT_ERRORS[reason]) if is_key(reason, CONNECT_ERRORS) else detail
+            self.disconnect(tr("Keine Verbindung zum Trainer: {error}").format(error=error))
         elif kind == "closed":
             self.disconnect(tr("Verbindung zum Trainer beendet."))
         elif kind == "message":

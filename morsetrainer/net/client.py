@@ -4,11 +4,12 @@ Verbindungsaufbau, Lesen und Senden laufen in eigenen Threads; die
 Oberfläche holt die Ereignisse mit poll() ab:
     ("welcome", session, version)  angenommen; version: die des Trainers (oder None)
     ("reject", reason, version)    abgelehnt (protocol.REJECT_REASONS)
-    ("error", text)        Verbindung kam nicht zustande
+    ("error", grund, text) Verbindung kam nicht zustande; `grund` siehe error_reason(), `text` die Meldung des Systems
     ("message", message, t)  Nachricht vom Trainer (start, item, replay, close,
                            end); t = Eingang (time.time()), unabhängig davon,
                            wann die Oberfläche abholt
     ("closed",)            Verbindung beendet (vom Trainer oder abgerissen)"""
+import errno
 import json
 import queue
 import socket
@@ -20,6 +21,22 @@ from morsetrainer.net import protocol
 CONNECT_TIMEOUT_S = 5.0
 # So lange wird auf Antworten auf die Suche gewartet.
 DISCOVER_TIMEOUT_S = 1.0
+
+
+def error_reason(exc) -> str:
+    """Kurzer Grund eines gescheiterten Verbindens: "refused", "timeout", "dns",
+    "unreachable", "protocol" oder "other"."""
+    if isinstance(exc, protocol.ProtocolError):
+        return "protocol"
+    if isinstance(exc, ConnectionRefusedError):
+        return "refused"
+    if isinstance(exc, (TimeoutError, socket.timeout)):
+        return "timeout"
+    if isinstance(exc, socket.gaierror):
+        return "dns"
+    if isinstance(exc, OSError) and exc.errno in (errno.ENETUNREACH, errno.EHOSTUNREACH, errno.ENETDOWN):
+        return "unreachable"
+    return "other"
 
 
 class TraineeClient:
@@ -44,7 +61,7 @@ class TraineeClient:
         try:
             sock = socket.create_connection((host, port), timeout=CONNECT_TIMEOUT_S)
         except OSError as exc:
-            self.events.put(("error", str(exc)))
+            self.events.put(("error", error_reason(exc), str(exc)))
             return
         # Erst merken, dann prüfen: close() setzt `closing` vor dem Blick auf
         # `sock`, so sieht mindestens eine Seite die andere und schließt.
@@ -60,13 +77,13 @@ class TraineeClient:
                                           "name": name, "pin": pin, "version": version, "heartbeat": True}))
             reply = reader.read()
             if reply is None:
-                self.events.put(("error", "closed"))
+                self.events.put(("error", "closed", ""))
                 return
             if reply["type"] == "reject":
                 self.events.put(("reject", reply.get("reason"), _version(reply)))
                 return
             if reply["type"] != "welcome":
-                self.events.put(("error", reply["type"]))
+                self.events.put(("error", "protocol", str(reply["type"])))
                 return
             # Trainer mit Lebenszeichen: kommt so lange gar nichts, ist er weg.
             heartbeat = reply.get("heartbeat") is True
@@ -84,7 +101,7 @@ class TraineeClient:
                     self.events.put(("message", message, time.time()))
         except (OSError, protocol.ProtocolError) as exc:
             if not welcomed:
-                self.events.put(("error", str(exc)))
+                self.events.put(("error", error_reason(exc), str(exc)))
         finally:
             self.stopped.set()
             self.outbox.put(None)
