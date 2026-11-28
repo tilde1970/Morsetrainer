@@ -23,7 +23,8 @@ PLAIN_TEXT = {"words", "plain", "phrases", "qso", "custom", "numbers"}
 
 # Zahlen: so viele Ziffern müssen gelernt sein, damit es genug Auswahl gibt.
 MIN_NUMBER_DIGITS = 4
-# Telegrafieteile der Kurzwellenbänder in kHz (IARU-Region-1-Bandplan, Stand Juni 2016).
+# Telegrafieteile der Kurzwellenbänder in kHz (IARU-Region-1-Bandplan, gültig seit 16. Oktober 2020,
+# Novi Sad; die CW-Grenzen sind gegenüber 2016 unverändert).
 BAND_RANGES_KHZ = ((3500, 3570), (7000, 7040), (10100, 10130), (14000, 14070), (18068, 18095),
                    (21000, 21070), (24890, 24915), (28000, 28070))
 WATTS = (5, 10, 20, 50, 100, 200, 400, 750, 1000)

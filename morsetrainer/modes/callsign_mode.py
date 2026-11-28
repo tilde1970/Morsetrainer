@@ -101,10 +101,11 @@ AFFIX_PROBABILITY = 0.08
 # und /AM (aeronautical mobile) sind rar.
 SUFFIXES = {"/P": 60, "/M": 25, "/MM": 4, "/AM": 1}
 
-# Gast-Präfixe beim Funken im Ausland (CEPT), z. B. OE/DL4YM.
+# Gast-Präfixe beim Funken im Ausland (CEPT), z. B. OE/DL4YM. Portugal: CT7 (Festland), CT8 (Azoren) und
+# CT9 (Madeira) nach den Regeln von ICP-ANACOM (2009); CT und CT3 gelten dafür nicht mehr.
 GUEST_PREFIXES = [
     "OE", "HB9", "PA", "ON", "F", "LX", "OZ", "SM", "LA", "OH", "G", "GM", "GW",
-    "EI", "EA", "EA8", "CT", "CT3", "I", "IS0", "SV", "SV9", "9A", "S5", "OK",
+    "EI", "EA", "EA8", "CT7", "CT8", "CT9", "I", "IS0", "SV", "SV9", "9A", "S5", "OK",
     "OM", "SP", "HA", "YO", "LZ", "TF", "9H", "5B",
 ]
 

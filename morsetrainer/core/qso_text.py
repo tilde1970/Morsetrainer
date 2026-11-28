@@ -733,7 +733,9 @@ def cq_zone(call: str, country: Country) -> int:
         # Zone 4 umfasst auch W8 (außer West Virginia, dem kleineren Teil).
         return {"6": 3, "7": 3, "5": 4, "8": 4, "9": 4, "0": 4}.get(district, 5)
     if country.key == "UA":
-        # Ziffer 2 ist Kaliningrad.
+        # Ziffer 2 ist Kaliningrad. Näherung nach der Ziffer: Die Zone hängt eigentlich am ersten Buchstaben
+        # des Suffixes (WAZ-Liste, CQ WW); UA8/9 mit H, I, O, P, U, V, Y, Z liegen in 18, UA9 mit S, T, W in 16,
+        # und UA0 mit C, D, F, I, J, K, L, Q, X, Z (Ostsibirien) in 19.
         return {"2": 15, "8": 17, "9": 17, "0": 18}.get(district, 16)
     if country.key == "VE":
         if call.startswith("VY"):
