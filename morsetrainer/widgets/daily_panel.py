@@ -30,6 +30,21 @@ def star_text(stars) -> str:
     return " ".join(FULL_STAR if s in stars else EMPTY_STAR for s in daily.STAR_ORDER)
 
 
+def open_star_lines(stars, spoken: bool = False) -> list:
+    """Wofür es die noch nicht erreichten Sterne gibt, eine Zeile je Stern („★ Sauber: im
+    Hauptteil mindestens 50 Zeichen, davon 90 % beim ersten Versuch richtig“); ohne ★, wenn
+    gesprochen. Die Zahlen kommen aus core/daily."""
+    texts = {
+        daily.DABEI: tr("alle Blöcke zu Ende und {minutes} Minuten geübt").format(minutes=daily.TOTAL_MINUTES),
+        daily.SAUBER: tr("im Hauptteil mindestens {n} Zeichen, davon {pct} % beim ersten Versuch richtig").format(
+            n=daily.CLEAN_MIN_CHARS, pct=round(daily.CLEAN_SHARE * 100)),
+        daily.WEITER: tr("ein Schritt nach vorn: neue Lektion, ein Zeichen in Fach 3, ein neues Tagestempo "
+                         "oder erstmals Band „mittel“"),
+    }
+    return [f"{'' if spoken else FULL_STAR + ' '}{tr(STAR_NAMES[s])}: {texts[s]}"
+            for s in daily.STAR_ORDER if s not in stars]
+
+
 def week_text(days: list) -> str:
     """Wochenstreifen: „Mo ★★★  Di ★★  Mi ✓  Do –  Fr ·“ (✓ frei geübt,
     – nicht geübt, · noch nicht dran)."""
@@ -515,6 +530,10 @@ class EveningSummary:
             ttk.Label(frame, text=stars_named(stars)).pack(anchor="w")
         if week_stars is not None:
             ttk.Label(frame, text=week_goal_text(week_stars)).pack(anchor="w", pady=(4, 0))
+        self.open_stars = open_star_lines(stars)
+        if self.open_stars:
+            ttk.Label(frame, text=tr("Noch offen:") + "\n" + "\n".join(self.open_stars),
+                      wraplength=theme.scaled(460), justify="left").pack(anchor="w", pady=(6, 0))
 
         box = theme.card(frame, tr("Besser geworden (gegenüber der Vorwoche)"), padx=0, pady=(12, 0))
         lines = [better_line(item) for item in comparison.get("better", [])]
@@ -600,6 +619,9 @@ class EveningSummary:
                          else (tr("1 Stern diese Woche, Ziel {goal}") if week_stars == 1
                                else tr("{stars} Sterne diese Woche, Ziel {goal}")).format(
                                    stars=week_stars, goal=week.WEEK_GOAL))
+        missing = open_star_lines(stars, spoken=True)
+        if missing:
+            parts.append(tr("Noch offen:") + " " + "; ".join(missing))
         better = comparison.get("better", [])
         if better:
             parts.append(tr("Besser geworden: ") + "; ".join(_spoken_better(item) for item in better))

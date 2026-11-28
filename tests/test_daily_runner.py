@@ -715,6 +715,27 @@ class DailyRunnerTest(AppTestCase):
         self.assertEqual(self.runner.pause_sure, "")
         self.runner.abort(quiet=True)
 
+    def test_evening_summary_says_what_the_missing_stars_are_for(self):
+        from morsetrainer.widgets.daily_panel import EveningSummary, open_star_lines
+        self.assertEqual(open_star_lines([daily.DABEI]), [
+            "★ Sauber: im Hauptteil mindestens 50 Zeichen, davon 90 % beim ersten Versuch richtig",
+            "★ Weiter: ein Schritt nach vorn: neue Lektion, ein Zeichen in Fach 3, ein neues Tagestempo "
+            "oder erstmals Band „mittel“"])
+        self.assertEqual(open_star_lines([daily.DABEI, daily.SAUBER, daily.WEITER]), [])
+        self.assertEqual(open_star_lines([daily.SAUBER, daily.WEITER], spoken=True),
+                         ["Dabei: alle Blöcke zu Ende und 10 Minuten geübt"])
+        summary = EveningSummary(self.app.root, [daily.DABEI], {"status": daily.FEW, "better": []})
+        try:
+            self.assertIn("Noch offen: Sauber: im Hauptteil mindestens 50 Zeichen", summary.spoken)
+            self.assertEqual(len(summary.open_stars), 2)
+        finally:
+            summary.close(follow=False)
+        full = EveningSummary(self.app.root, list(daily.STAR_ORDER), {"status": daily.FEW, "better": []})
+        try:
+            self.assertNotIn("Noch offen", full.spoken)
+        finally:
+            full.close(follow=False)
+
     def test_evening_summary_fits_a_small_screen_with_its_button(self):
         from morsetrainer.widgets.daily_panel import EveningSummary
         summary = EveningSummary(self.app.root, [daily.DABEI], {"status": daily.FEW, "better": []},
