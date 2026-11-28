@@ -2116,6 +2116,27 @@ class DecimalTest(AppTestCase):
         self.assertEqual(review.focus, set())
         self.assertEqual(app.charset_var.get(), "KMRSUAPT")
 
+    def test_the_explanations_of_the_insights_are_collapsed_until_asked_for(self):
+        from morsetrainer.widgets import announcer
+        panel = self.app.insights_panel
+        self.assertFalse(panel.help_open)
+        self.assertEqual(panel.help_button.cget("text"), "▸ Was die Zahlen bedeuten")
+        self.assertTrue(panel.explanations)
+        self.assertTrue(all(label.winfo_manager() == "" for label, _ in panel.explanations))
+        said = []
+        with mock.patch.object(announcer, "say", side_effect=lambda text, *a, **k: said.append(text)):
+            panel.help_button.invoke()
+        self.assertEqual(said, ["Erklärungen aufgeklappt."])
+        self.assertEqual(panel.help_button.cget("text"), "▾ Was die Zahlen bedeuten")
+        self.assertTrue(all(label.winfo_manager() == "pack" for label, _ in panel.explanations))
+        for label, numbers in panel.explanations:  # jede Erklärung steht wieder unter ihrer Zahlenzeile
+            slaves = numbers.master.pack_slaves()
+            self.assertEqual(slaves.index(label), slaves.index(numbers) + 1)
+        with mock.patch.object(announcer, "say", side_effect=lambda text, *a, **k: said.append(text)):
+            panel.help_button.invoke()
+        self.assertEqual(said[-1], "Erklärungen zugeklappt.")
+        self.assertTrue(all(label.winfo_manager() == "" for label, _ in panel.explanations))
+
     def test_drill_buttons_are_locked_while_a_run_is_going(self):
         self._write_pair_sessions()
         self.app._refresh_all_time(with_awards=False)

@@ -112,7 +112,7 @@ class InsightsTest(unittest.TestCase):
         text = panel.fatigue_text(insights.fatigue())
         self.assertIn("Erstes Drittel: 100 % richtig", text)
         self.assertIn("Letztes Drittel: 60 % richtig", text)
-        self.assertIn("Erstes minus letztes Drittel: 40,0 Punkte (zwischen +40 und +40)", text)
+        self.assertIn("Erstes minus letztes Drittel: 40,0 Prozentpunkte (zwischen +40 und +40)", text)
         self.assertTrue(text.endswith("Für ein Urteil zum Nachlassen sind es noch zu wenige Durchgänge (ab 30)."))
         self._fatigue_sessions(30)
         text = panel.fatigue_text(insights.fatigue())
@@ -121,7 +121,7 @@ class InsightsTest(unittest.TestCase):
     def test_fatigue_with_mixed_runs_has_no_reliable_verdict(self):
         self._fatigue_sessions(30, drop_every=2)  # jeder zweite Lauf umgekehrt: Mittel 0, große Streuung
         text = panel.fatigue_text(insights.fatigue())
-        self.assertIn("Erstes minus letztes Drittel: 0,0 Punkte", text)
+        self.assertIn("Erstes minus letztes Drittel: 0,0 Prozentpunkte", text)
         self.assertTrue(text.endswith("Kein sicheres Nachlassen erkennbar."))
 
     def test_spoken_week_line_spells_the_characters(self):

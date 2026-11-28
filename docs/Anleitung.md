@@ -411,7 +411,8 @@ liest eine Übersicht vor.
   „Noch zu wenige Verwechslungen zum gezielten Üben.“
 - **Auswertungen (letzte 90 Tage):** Der Knopf **Auswertungen vorlesen** und
   F11 lesen alle Zeilen vor. Jede Zeile nennt, was noch fehlt; am Anfang
-  sind mehrere leer. Es gibt: **Rückstand beim Mitschreiben** (wie weit du in
+  sind mehrere leer. Die Erklärungen zu den Zahlen stehen zugeklappt; der
+  Schalter **▸ Was die Zahlen bedeuten** zeigt sie. Es gibt: **Rückstand beim Mitschreiben** (wie weit du in
   Am Stück hinter dem Ton herschreibst), **Fehlerarten je Woche** (letzte 6 Wochen; der Knopf
   **Nicht erkannte Zeichen gezielt üben** übt die nicht erkannten),
   **Ermüdung im Durchgang** (Trefferquote im ersten, mittleren und letzten

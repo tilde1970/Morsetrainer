@@ -117,7 +117,7 @@ def fatigue_text(data: dict) -> str:
     if drop is None:
         return "\n".join(lines)
     mean, low, high = drop
-    lines.append(tr("Erstes minus letztes Drittel: {mean} Punkte (zwischen {low} und {high})").format(
+    lines.append(tr("Erstes minus letztes Drittel: {mean} Prozentpunkte (zwischen {low} und {high})").format(
         mean=("−" if mean < -0.05 else "") + number(abs(mean), 1), low=_signed(low), high=_signed(high)))
     if data["sessions"] < insights.FATIGUE_VERDICT_SESSIONS:
         verdict = tr("Für ein Urteil zum Nachlassen sind es noch zu wenige Durchgänge (ab {n}).").format(
@@ -148,7 +148,7 @@ def fatigue_text_by_mode(blocks: list) -> str:
 
 
 def _signed(value: float) -> str:
-    """„+6“ oder „−2“ (ganze Punkte)."""
+    """„+6“ oder „−2“ (ganze Prozentpunkte)."""
     rounded = round(value)
     return ("+" if rounded >= 0 else "−") + str(abs(rounded))
 
@@ -223,6 +223,13 @@ class InsightsPanel:
         theme.hint(box, wrap=560, text=tr(
             "Die Auswertungen füllen sich mit dem Üben; was noch fehlt, steht jeweils dabei.")).pack(
             anchor="w", pady=(2, 0))
+        # Die Erklärtexte (zusammen über 3000 Zeichen) stehen zugeklappt; ein Schalter zeigt alle.
+        self.help_open = False
+        self.help_button = ttk.Button(box, style="Flat.TButton", command=self._toggle_help)
+        self.help_button.pack(anchor="w", pady=(2, 0))
+        announcer.name(self.help_button, tr("Erklärungen zu den Auswertungen"),
+                       value=lambda: tr("aufgeklappt") if self.help_open else tr("zugeklappt"))
+        self.explanations = []  # (Text, Zahlenzeile davor): Erklärung steht direkt darunter
         self.vars = {}
         self.buttons = {}
         self.drill = {"pairs": "", "weak": ""}
@@ -284,15 +291,32 @@ class InsightsPanel:
             ttk.Label(box, text=heading, font=theme.HEADING).pack(anchor="w", pady=(6, 0))
             var = tk.StringVar(value="")
             self.vars[key] = (var, empty)
-            theme.fit_wrap(ttk.Label(box, textvariable=var, justify="left"), 560).pack(anchor="w", pady=(2, 0))
-            theme.hint(box, wrap=560, text=explanation).pack(anchor="w", pady=(2, 0))
+            numbers = theme.fit_wrap(ttk.Label(box, textvariable=var, justify="left"), 560)
+            numbers.pack(anchor="w", pady=(2, 0))
+            self.explanations.append((theme.hint(box, wrap=560, text=explanation), numbers))
             if key in ("causes", "pairs") and on_drill is not None:
                 drill = "weak" if key == "causes" else "pairs"
                 button = ttk.Button(box, command=lambda drill=drill: self._start_drill(drill))
                 button.pack(anchor="w", pady=(4, 0))
                 self.buttons[drill] = button
-        self._label_buttons()
+        self._show_help()
         self.card = box
+
+    def _show_help(self) -> None:
+        """Erklärtexte ein- oder ausblenden, Beschriftung des Schalters nachführen."""
+        self.help_button.config(text=tr("▾ Was die Zahlen bedeuten") if self.help_open
+                                else tr("▸ Was die Zahlen bedeuten"))
+        for label, numbers in self.explanations:
+            if self.help_open:
+                label.pack(anchor="w", pady=(2, 0), after=numbers)
+            else:
+                label.pack_forget()
+        self._label_buttons()
+
+    def _toggle_help(self) -> None:
+        self.help_open = not self.help_open
+        self._show_help()
+        announcer.say(tr("Erklärungen aufgeklappt.") if self.help_open else tr("Erklärungen zugeklappt."))
 
     def _label_buttons(self) -> None:
         labels = {"pairs": tr("Diese Zeichen gezielt üben: {chars}"),
