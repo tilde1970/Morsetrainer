@@ -319,6 +319,8 @@ class DailyBar:
     Ziel; während der Übung Block, Restzeit und die Zwischenkarte."""
     def __init__(self, parent, on_start, on_continue, on_end=None, on_skip=None):
         self.frame = ttk.Frame(parent, padding=(10, 6, 10, 2))
+        self.squeezed = False  # ganz ausgeblendet (squeeze)
+        self.before = None  # das Element, vor dem die Leiste wieder erscheint
         self.frame.columnconfigure(1, weight=1)
         self.idle = ttk.Frame(self.frame)
         top = ttk.Frame(self.idle)
@@ -393,8 +395,27 @@ class DailyBar:
         """Packt die Leiste in voller Breite."""
         self.frame.pack(fill="x", **options)
 
+    def squeeze(self, tight: bool, before=None) -> None:
+        """Die ganze Leiste im Ruhezustand weg (`tight`) bzw. wieder da (vor `before`, dem Notizbuch):
+        macht Platz für die Reiter, solange die Kopfleiste im Kompaktmodus offen ist. Während einer
+        Übung bleibt die Leiste, wie sie ist. (Nur die Abschnitte auszublenden ließe die Leiste
+        auf ihrer alten Höhe stehen: Tk verkleinert einen Rahmen ohne Inhalt nicht.)"""
+        if tight:
+            if self.idle.winfo_manager() and self.frame.winfo_manager():
+                self.frame.pack_forget()
+                self.squeezed = True
+                self.before = before
+        elif self.squeezed:
+            self._unsqueeze()
+
+    def _unsqueeze(self) -> None:
+        self.squeezed = False
+        self.frame.pack(fill="x", **({"before": self.before} if self.before is not None else {}))
+
     def show_idle(self, note: str = "") -> None:
         """Ruhezustand: Startknopf und Wochenstreifen, darunter `note`."""
+        if self.squeezed:
+            self._unsqueeze()
         self.hide_card()
         self.active.pack_forget()
         self.idle.pack(fill="x")
@@ -430,6 +451,8 @@ class DailyBar:
 
     def show_active(self) -> None:
         """Während der Übung: Block und Fortschritt statt des Startknopfs."""
+        if self.squeezed:
+            self._unsqueeze()
         self.idle.pack_forget()
         self.notice_var.set("")
         self.active.pack(fill="x")

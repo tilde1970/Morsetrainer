@@ -126,6 +126,39 @@ class CompactByHeightTest(AppTestCase):
             self.assertFalse(app.header_open)
         app._update_compact()
 
+    def test_open_header_makes_the_daily_bar_step_back_when_the_tabs_get_too_little_room(self):
+        app = self.app
+        app.font_scale_var.set(100)
+        with mock.patch.object(app.root, "winfo_screenheight", return_value=600):
+            app._update_compact()
+            self.assertTrue(app.compact)
+            self.assertEqual(app.daily_bar.frame.winfo_manager(), "pack")
+            with mock.patch.object(app.root, "winfo_height", return_value=400):  # nach der Kopfleiste bleibt kaum Platz
+                app._toggle_header()
+            self.assertTrue(app.header_open)
+            self.assertEqual(app.daily_bar.frame.winfo_manager(), "")  # Platz für die Reiter
+            self.assertTrue(app.daily_bar.squeezed)
+            app._toggle_header()  # Kopfleiste zu: die Leiste kommt vor den Reitern zurück
+            self.assertFalse(app.header_open)
+            self.assertEqual(app.daily_bar.frame.winfo_manager(), "pack")
+            order = app.root.pack_slaves()
+            self.assertLess(order.index(app.daily_bar.frame), order.index(app.notebook))
+            with mock.patch.object(app.root, "winfo_height", return_value=2000):  # genug Platz: bleibt stehen
+                app._toggle_header()
+            self.assertEqual(app.daily_bar.frame.winfo_manager(), "pack")
+        app._update_compact()
+
+    def test_a_squeezed_daily_bar_comes_back_when_the_practice_starts(self):
+        app = self.app
+        app.daily_bar.squeeze(True, before=app.notebook)
+        self.assertEqual(app.daily_bar.frame.winfo_manager(), "")
+        app.daily_bar.show_active()
+        self.assertEqual(app.daily_bar.frame.winfo_manager(), "pack")
+        self.assertFalse(app.daily_bar.squeezed)
+        app.daily_bar.squeeze(True, before=app.notebook)  # während der Übung bleibt die Leiste
+        self.assertEqual(app.daily_bar.frame.winfo_manager(), "pack")
+        app.daily_bar.show_idle()
+
     def test_initial_geometry_is_capped_to_the_screen(self):
         app = self.app
         with mock.patch.object(app.root, "winfo_screenheight", return_value=600), \

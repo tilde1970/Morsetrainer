@@ -67,6 +67,8 @@ SETTINGS_MAX_SCREEN_SHARE = 0.85
 COMPACT_ZOOM = 200
 # Höchstens so viel der Bildschirmhöhe darf die aufgeklappte Kopfleiste beim Start einnehmen.
 HEADER_MAX_SCREEN_SHARE = 0.35
+# Offene Kopfleiste im Kompaktmodus: So viel der Bildschirmhöhe sollen die Reiter mindestens behalten.
+TABS_MIN_SCREEN_SHARE = 0.4
 # Platz, den Fensterrahmen, Leisten und Taskleiste vom Bildschirm nehmen: Was
 # ausgeklappt höher ist als Bildschirm minus dies, wird zusammengeklappt.
 SCREEN_MARGIN = 80
@@ -1524,7 +1526,21 @@ class MorseTrainerApp:
 
     def _toggle_header(self) -> None:
         self._place_header(open_=not self.header_open)
+        self._make_room_for_tabs()
         announcer.say(tr("Kopfleiste aufgeklappt.") if self.header_open else tr("Kopfleiste zugeklappt."))
+
+    def _make_room_for_tabs(self) -> None:
+        """Offene Kopfleiste im Kompaktmodus: Bleibt den Reitern weniger als TABS_MIN_SCREEN_SHARE
+        der Bildschirmhöhe, tritt die Tagesübungsleiste im Ruhezustand zurück, bis die
+        Kopfleiste wieder zu ist (bei 200 % auf 1024×600 verschwanden sonst die Reiter)."""
+        self.daily_bar.squeeze(False, before=self.notebook)
+        if not (self.compact and self.header_open):
+            return
+        self.root.update_idletasks()
+        others = sum(child.winfo_reqheight() for child in self.root.pack_slaves() if child is not self.notebook)
+        room = self.root.winfo_height() - others  # was dem Notizbuch bleibt (die Höhe selbst folgt erst später)
+        if room < self.root.winfo_screenheight() * TABS_MIN_SCREEN_SHARE:
+            self.daily_bar.squeeze(True, before=self.notebook)
 
     def _toggle_more(self):
         self.more_var.set(not self.more_var.get())
