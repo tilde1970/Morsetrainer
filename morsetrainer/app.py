@@ -175,6 +175,10 @@ TAB_NAMES = {"Kontinuierlich": N_("Am Stück")}
 # Änderungen, bei denen man sonst etwas Gewohntes nicht wiederfindet oder
 # Gewohntes sich ohne Erklärung anders anfühlt.
 WHATS_NEW = {
+    "2.83": N_("Im Reiter Statistik stehen die Erklärungen zu den Auswertungen jetzt zugeklappt hinter „Was die "
+               "Zahlen bedeuten“. Im Wochenstreifen der Tagesübung zeigt „○“ den heutigen Tag, solange du noch nicht "
+               "geübt hast („–“ ist ein verpasster Tag). Nach mindestens 14 Tagen Pause beginnt die Tagesübung etwas "
+               "langsamer. Alles Weitere steht unter Hilfe, Änderungen."),
     "2.68": N_("In den Übungsreitern steht der Verlauf jetzt über der Statistik, und beim Öffnen des Antwortfelds "
                "rollt die Ansicht so, dass Antwortfeld, Rückmeldung und Verlauf zusammen zu sehen sind. Im Reiter "
                "Statistik steht „Nach oben“ jetzt oben in jedem Abschnitt. Alles Weitere steht unter Hilfe, "

@@ -1,5 +1,70 @@
 # Änderungen
 
+## 2.83
+
+- **Tagesübung, nach einer Pause:** Nach mindestens 14 Tagen ohne Tagesübung
+  startet das Tempo einmal etwas langsamer: 10 % weniger je angefangene 14
+  Tage Pause, höchstens 30 % und nie unter 10 WPM. Die Startkarte nennt das
+  neue Tempo. Vorher ging das Tempo nur um 1 WPM je Tag herunter.
+- **Tagesübung, Startkarte:** Nach einem Aufstieg um mehrere Lektionen (als
+  Wiedereinsteiger) nennt und spielt die Karte alle neuen Zeichen, nicht nur
+  das neueste. Bricht man auf der Startkarte ab, bevor ein Block lief,
+  erscheint keine Abendbilanz mehr mit „kein Stern“, sondern „Tagesübung
+  nicht begonnen.“
+- **Tagesübung, Abendbilanz:** Unter „Noch offen“ steht, wofür die fehlenden
+  Sterne sind (zum Beispiel mindestens 50 Zeichen im Hauptteil, davon 90 %
+  beim ersten Versuch richtig). Bei großer Schrift auf kleinem Bildschirm
+  rollt der Inhalt, und „Fertig“ bleibt sichtbar. Der Knopf heißt jetzt
+  „Tagesübung beenden (zweimal Esc)“, wie es wirkt. Im Wochenstreifen steht
+  heute ohne Übung „○“ (noch offen) statt „–“ (verpasst).
+- **Hilfe:** F1 öffnet während der Tagesübung ihr Kapitel.
+- **Kompaktmodus:** Bei offener Kopfleiste auf kleinem Bildschirm treten
+  Startknopf und Wochenstreifen zurück, damit die Reiter nicht verschwinden.
+- **Statistik, Auswertungen:** Die Fehlerarten je Woche werden je Übungsart
+  gezeigt, denn einzeln sinkt die Fehlerrate meist schneller als am Stück.
+  „Unverändert“ steht nur, wenn das ganze Unsicherheitsintervall unter der
+  Schwelle bleibt. Die Vergleichszeile nennt ab drei Durchgängen je Zeitraum
+  ein Urteil zur Fehlerquote. „Wieder wackelig“ braucht zwei schwache Tage,
+  ein einzelner schlechter Tag reicht nicht. Verwechslungspaare und
+  schwache Zeichen stehen nach ihrer Quote, nicht nach der Anzahl, sonst
+  fielen häufige Zeichen nur durch ihre Menge auf. Ein kleiner Anteil „nicht
+  getippt“ heißt „unter 1 %“ statt „0 %“. Die Ergebniszahl heißt „x / y
+  richtig (z %)“, und die Ermüdungszeile nennt „Prozentpunkte“. Die
+  Erklärungen zu den Zahlen stehen zugeklappt hinter „Was die Zahlen
+  bedeuten“.
+- **Gezielte Übung:** Verwechslungen und nicht erkannte Zeichen werden auf
+  mindestens fünf Zeichen aufgefüllt, mit den schwächsten Zeichen des
+  Zeichensatzes. Bei zwei bis vier Zeichen war jede Antwort ein Raten, und
+  falsche Zeichen kamen nicht mit Abstand wieder.
+- **Rückblick nach dem Durchgang:** Ein Tippfehler-Paar wie „E für 7“ wird
+  nicht mehr als Verwechslung genannt, und der Tipp „gezielt üben“ erscheint
+  nur noch bei klangähnlichen Paaren.
+- **Zeitlimit:** Neben dem Haken steht schon vor dem ersten Start der Wert
+  für das Tempo, nicht „0,00 s“, und er folgt Änderungen.
+- **Geschwindigkeit:** Die Auswertung nach jedem Durchgang liest bereits
+  gelesene Durchgänge nicht mehr neu aus der Datenbank. Bei einem Jahr
+  Übung braucht das Lesen nach einem weiteren Durchgang einen Bruchteil der
+  Zeit.
+- **Netzwerk:** Scheitert das Verbinden, nennt die Meldung den Grund auf
+  Deutsch mit einem Hinweis (zum Beispiel „Der Trainer nimmt keine Verbindung
+  an. Läuft er, und stimmen Adresse und Port?“). Ein Teilnehmer, der sich
+  gerade anmeldet, bekam zufällig ein Lebenszeichen vor der Begrüßung und
+  meldete einen Fehler; das ist behoben. Der Trainer beantwortet
+  Suchanfragen im Netz höchstens fünfmal je Sekunde und Absender.
+- **Sicherheit:** Update und Rufzeichenliste folgen Weiterleitungen nur noch
+  auf https. Versionsnummern nehmen nur ASCII-Ziffern. Eine eingelesene
+  Sicherung darf mit ihrem Datenbankschema keine Funktionen aufrufen.
+- **Linux, Windows:** Das AppImage fragt die Standardausgabe (Gerätewechsel,
+  zum Beispiel Kopfhörer) mit den Bibliotheken des Systems ab. Die
+  Windows-exe zeigt `--selftest`, `--version` und `--help` in der Konsole,
+  aus der sie gestartet wurde.
+- **Rufzeichen:** Als Gast-Präfix für Portugal erscheinen CT7, CT8 und CT9
+  statt CT und CT3, wie es die portugiesische Verwaltung seit 2009 regelt.
+- **Entwicklung:** Der AppImage-Build läuft in einem Ubuntu-22.04-Container
+  (das Runner-Image wird im April 2027 abgeschaltet), und ein eigener Job
+  prüft das fertige AppImage mit einem PulseAudio-Server. Ein Test für die
+  Weidezaun-Störung schlug zufällig fehl und ist stabil.
+
 ## 2.82
 
 - **Tagesübung, Start-Lektion:** Die Lektion, ab der die Tagesübung beginnt,

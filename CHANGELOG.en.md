@@ -1,5 +1,67 @@
 # Changes
 
+## 2.83
+
+- **Daily practice, after a break:** After at least 14 days without daily
+  practice the tempo starts a little slower, once: 10 % less for each started
+  14 days of break, at most 30 % and never below 10 WPM. The start card names
+  the new tempo. Before, the tempo only came down by 1 WPM per day.
+- **Daily practice, start card:** After advancing several lessons at once (as a
+  returning learner) the card names and plays all new characters, not only the
+  newest. If you cancel on the start card before any block ran, there is no
+  longer an evening summary saying "no star"; the bar says "Daily practice
+  not started."
+- **Daily practice, evening summary:** Under "Still open" it says what the
+  missing stars are for (for example at least 50 characters in the main part,
+  90 % of them right on the first try). With a large font on a small screen
+  the content scrolls and "Done" stays visible. The button now reads "End
+  daily practice (Esc twice)", as it works. In the week strip, today without
+  practice shows "○" (still open) instead of "–" (missed).
+- **Help:** F1 opens the chapter on daily practice while it runs.
+- **Compact mode:** With the header open on a small screen the start button and
+  the week strip step back so that the tabs do not disappear.
+- **Statistics, evaluations:** The error types per week are shown per kind of
+  practice, because One by one usually improves faster than Continuous.
+  "Unchanged" appears only when the whole uncertainty interval stays below the
+  threshold. The comparison line gives a verdict on the error rate from three
+  runs per period. "Shaky again" needs two weak days; a single bad day is not
+  enough. Confusion pairs and weak characters are ranked by their rate, not
+  their count, otherwise frequent characters would stand out only because of
+  their number. A small share "not typed" reads "under 1 %" instead of "0 %".
+  The result figure reads "x / y correct (z %)", and the fatigue line says
+  "percentage points". The explanations of the figures are collapsed behind
+  "What the numbers mean".
+- **Targeted practice:** Confusions and unrecognised characters are filled up
+  to at least five characters with the weakest characters of the set. With two
+  to four characters every answer was a guess, and wrong characters did not
+  come back after a gap.
+- **Review after a run:** A typing slip such as "E for 7" is no longer named as
+  a confusion, and the tip "practise these" appears only for similar-sounding
+  pairs.
+- **Time limit:** Next to the tick the value for the tempo is shown before the
+  first start, not "0.00 s", and it follows changes.
+- **Speed:** The evaluation after each run no longer re-reads runs it has
+  already read from the database. With a year of practice, reading after one
+  more run takes a fraction of the time.
+- **Network:** If connecting fails, the message gives the reason in plain words
+  with a hint (for example "The trainer is not accepting connections. Is it
+  running, and are the address and port right?"). A participant who was just
+  joining could get a heartbeat before the greeting and report an error; that
+  is fixed. The trainer answers search requests on the network at most five
+  times per second and sender.
+- **Security:** Update and callsign list follow redirects only to https.
+  Version numbers accept only ASCII digits. An imported backup may not call
+  functions with its database schema.
+- **Linux, Windows:** The AppImage asks for the default output (device change,
+  for example headphones) with the system's libraries. The Windows exe shows
+  `--selftest`, `--version` and `--help` in the console it was started from.
+- **Callsigns:** As guest prefix for Portugal, CT7, CT8 and CT9 appear instead
+  of CT and CT3, as the Portuguese administration has regulated since 2009.
+- **Development:** The AppImage build runs in an Ubuntu 22.04 container (the
+  runner image is shut down in April 2027), and a separate job checks the
+  finished AppImage against a PulseAudio server. A test for the electric-fence
+  interference failed at random and is now stable.
+
 ## 2.82
 
 - **Daily practice, start lesson:** The lesson the daily practice starts from
