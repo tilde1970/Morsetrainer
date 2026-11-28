@@ -32,7 +32,7 @@ def star_text(stars) -> str:
 
 def open_star_lines(stars, spoken: bool = False) -> list:
     """Wofür es die noch nicht erreichten Sterne gibt, eine Zeile je Stern („★ Sauber: im
-    Hauptteil mindestens 50 Zeichen, davon 90 % beim ersten Versuch richtig“); ohne ★, wenn
+    Hauptteil mindestens 50 Zeichen, davon 90 % beim ersten Versuch richtig“, mit ☆ wie in der Sternzeile); ohne Zeichen, wenn
     gesprochen. Die Zahlen kommen aus core/daily."""
     texts = {
         daily.DABEI: tr("alle Blöcke zu Ende und {minutes} Minuten geübt").format(minutes=daily.TOTAL_MINUTES),
@@ -41,17 +41,21 @@ def open_star_lines(stars, spoken: bool = False) -> list:
         daily.WEITER: tr("ein Schritt nach vorn: neue Lektion, ein Zeichen in Fach 3, ein neues Tagestempo "
                          "oder erstmals Band „mittel“"),
     }
-    return [f"{'' if spoken else FULL_STAR + ' '}{tr(STAR_NAMES[s])}: {texts[s]}"
+    return [f"{'' if spoken else EMPTY_STAR + ' '}{tr(STAR_NAMES[s])}: {texts[s]}"
             for s in daily.STAR_ORDER if s not in stars]
 
 
 def week_text(days: list) -> str:
-    """Wochenstreifen: „Mo ★★★  Di ★★  Mi ✓  Do –  Fr ·“ (✓ frei geübt,
-    – nicht geübt, · noch nicht dran)."""
+    """Wochenstreifen: „Mo ★★★  Di ★★  Mi ✓  Do ○  Fr ·“ (✓ frei geübt, – nicht
+    geübt, ○ heute noch offen, · noch nicht dran). Heute ist der letzte Tag, der nicht
+    mehr in der Zukunft liegt: Ein „–“ dort sähe aus wie ein verpasster Tag."""
     parts = []
+    today = [item for item in days if item["status"] != week.FUTURE][-1:]
     for item in days:
         if item["stars"]:
             mark = FULL_STAR * item["stars"]
+        elif item in today and item["status"] != week.PRACTICED:
+            mark = "○"
         else:
             mark = {week.FUTURE: "·", week.PRACTICED: "✓"}.get(item["status"], "–")
         parts.append(f"{tr(WEEKDAYS[item['day'].weekday()])} {mark}")
@@ -75,7 +79,7 @@ def week_spoken(days: list) -> str:
 
 def week_legend() -> str:
     """Erklärung der Zeichen im Wochenstreifen."""
-    return tr("{star} Stern aus der Tagesübung, ✓ frei geübt, – nicht geübt, · noch nicht dran").format(
+    return tr("{star} Stern, ✓ frei geübt, – nicht geübt, ○ heute offen, · noch nicht dran").format(
         star=FULL_STAR)
 
 
@@ -368,7 +372,7 @@ class DailyBar:
         # Eigene Zeile, damit die Abschnitte daneben nicht abgeschnitten werden.
         end_row = ttk.Frame(self.active)
         end_row.grid(row=2, column=0, columnspan=3, sticky="we", pady=(4, 0))
-        self.end_button = ttk.Button(end_row, text=tr("Tagesübung beenden (Esc)"), command=on_end)
+        self.end_button = ttk.Button(end_row, text=tr("Tagesübung beenden (zweimal Esc)"), command=on_end)
         self.end_button.pack(side="right")
         # Nur während eines QSO-Blocks (set_skippable).
         self.skip_button = ttk.Button(end_row, text=tr("Block überspringen ({key})").format(key=skip_key()),

@@ -127,7 +127,7 @@ class StatsPanel:
         box = theme.card(parent, title or tr("Statistik (aktueller Durchgang)"))
         summary = ttk.Frame(box)
         summary.pack(fill="x", pady=(0, 6))
-        self.stats_var = tk.StringVar(value="0 / 0 (0 %)")
+        self.stats_var = tk.StringVar(value=tr("{correct} / {total} richtig ({pct} %)").format(correct=0, total=0, pct=0))
         ttk.Label(summary, textvariable=self.stats_var, style="Score.TLabel").pack(anchor="w")
         self.speed_var = tk.StringVar(value=tr("Ø effektive Geschwindigkeit: –"))
         # Unter dem Ergebnis, damit der Umbruch bei großer Schrift vom linken Rand
@@ -188,7 +188,7 @@ class StatsPanel:
 
     def reset(self):
         """Leert Anzeige und Tabelle (neuer Durchgang)."""
-        self.stats_var.set("0 / 0 (0 %)")
+        self.stats_var.set(tr("{correct} / {total} richtig ({pct} %)").format(correct=0, total=0, pct=0))
         self.speed_var.set(tr("Ø effektive Geschwindigkeit: –"))
         self.compare_var.set("")
         self.save_var.set("")
@@ -199,7 +199,8 @@ class StatsPanel:
         """Zeigt `summary` (wie SessionStats.summary()) und die Zeilen `rows` (wie
         char_rows()) an, mit `compare` dazu `comparison`
         (stats.period_comparison) und `safe` (Zeichen, die sicher sitzen)."""
-        self.stats_var.set(f"{summary['correct']} / {summary['total']} ({summary['accuracy_pct']:.0f} %)")
+        self.stats_var.set(tr("{correct} / {total} richtig ({pct} %)").format(
+            correct=summary["correct"], total=summary["total"], pct=f"{summary['accuracy_pct']:.0f}"))
         if summary["avg_effective_wpm"]:
             speed = tr("Ø effektive Geschwindigkeit: {wpm} WPM").format(wpm=number(summary["avg_effective_wpm"], 1))
         else:

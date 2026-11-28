@@ -54,7 +54,7 @@ class DailyModeMixin:
     def daily_end_button(self) -> None:
         """Der Startknopf beendet die Tagesübung: wie der Knopf in der Leiste
         beschriftet und nicht blau (blau ist der Start)."""
-        self.start_button.config(text=tr("Tagesübung beenden (Esc)"), style="TButton")
+        self.start_button.config(text=tr("Tagesübung beenden (zweimal Esc)"), style="TButton")
 
     def daily_release(self) -> None:
         """Stellt die gemerkten Werte zurück und zeigt die Einstellungskarte wieder."""

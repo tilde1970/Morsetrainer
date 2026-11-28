@@ -172,7 +172,7 @@ class DailyRunnerTest(AppTestCase):
 
     def test_end_buttons_say_they_end_the_daily_practice(self):
         self.runner.start()
-        self.assertEqual(self.runner.mode.start_button.cget("text"), "Tagesübung beenden (Esc)")
+        self.assertEqual(self.runner.mode.start_button.cget("text"), "Tagesübung beenden (zweimal Esc)")
         self.assertNotEqual(str(self.runner.mode.start_button.cget("style")), "Accent.TButton")
         button = self.runner.mode.start_button
         self.app.daily_bar.end_button.invoke()
@@ -718,8 +718,8 @@ class DailyRunnerTest(AppTestCase):
     def test_evening_summary_says_what_the_missing_stars_are_for(self):
         from morsetrainer.widgets.daily_panel import EveningSummary, open_star_lines
         self.assertEqual(open_star_lines([daily.DABEI]), [
-            "★ Sauber: im Hauptteil mindestens 50 Zeichen, davon 90 % beim ersten Versuch richtig",
-            "★ Weiter: ein Schritt nach vorn: neue Lektion, ein Zeichen in Fach 3, ein neues Tagestempo "
+            "☆ Sauber: im Hauptteil mindestens 50 Zeichen, davon 90 % beim ersten Versuch richtig",
+            "☆ Weiter: ein Schritt nach vorn: neue Lektion, ein Zeichen in Fach 3, ein neues Tagestempo "
             "oder erstmals Band „mittel“"])
         self.assertEqual(open_star_lines([daily.DABEI, daily.SAUBER, daily.WEITER]), [])
         self.assertEqual(open_star_lines([daily.SAUBER, daily.WEITER], spoken=True),

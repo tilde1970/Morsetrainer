@@ -746,6 +746,8 @@ class MorseTrainerApp:
         theme.hint(qso.master.master, wrap=420, text=tr(
             "Mit Haken kommt im Ausklang nach Koch an manchen Tagen ein QSO oder Contest-Run mit Log. "
             "Ohne Haken üben die Ausklänge Rufzeichen und Bandbedingungen. Gilt ab der nächsten Tagesübung."))
+        theme.hint(qso.master.master, wrap=420, text=tr(
+            "Start-Lektion und „Wiedereinsteiger“ stehen in der Kopfleiste unter „▸ Weitere Optionen“."))
 
         # Zweisprachig beschriftet, damit man auch nach versehentlichem
         # Umschalten zurückfindet; wirkt ab dem nächsten Start (i18n.py).

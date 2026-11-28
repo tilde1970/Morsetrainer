@@ -539,7 +539,7 @@ early.
   next. With at least 4 mistakes and at least 5 % of the answers it also
   says what caused them (“Of 9 mistakes, 5 were mix-ups, 3 too slow, 1
   missed”). The card stays until you continue with Enter or “Continue”.
-- **Ending:** with the **End daily practice (Esc)** button. Esc and F5 only
+- **Ending:** with the **End daily practice (Esc twice)** button. Esc and F5 only
   end it on the second press within three seconds (“Press Esc again to end
   the daily practice.”), and so do Ctrl+Q (Mac: Cmd+Q) and the window's
   close button. So a slip doesn't cost you the day.
@@ -554,8 +554,8 @@ early.
 - **After a break** of at least 14 days the bar welcomes you back. Stars and
   numbers stay; the speed adjusts.
 - **Week:** next to the button is the week strip from Monday, e.g. “Mon
-  ★★★  Tue ★★  Wed ✓  Thu –  Fri ·” (✓ = practised freely without daily
-  practice, daily goal reached; – = no practice), and next to it where you
+  ★★★  Tue ★★  Wed ✓  Thu ○  Fri ·” (✓ = practised freely without daily
+  practice, daily goal reached; – = no practice; ○ = today still open), and next to it where you
   stand on the **weekly goal of 8 stars**, e.g. “5 ★ this week, goal 8”.
   Five days of practice with one to two stars each get you there. The goal
   is not a limit: up to three stars a day keep counting, all together for

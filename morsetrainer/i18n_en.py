@@ -581,7 +581,8 @@ EN.update({
 # --- daily_runner.py, widgets/daily_panel.py (Tagesübung) ---
 EN.update({
     "▶ Tagesübung ({minutes} Min, {key})": "▶ Daily practice ({minutes} min, {key})",
-    "Tagesübung beenden (Esc)": "End daily practice (Esc)",
+    "Start-Lektion und „Wiedereinsteiger“ stehen in der Kopfleiste unter „▸ Weitere Optionen“.": "Start lesson and “Returning to CW” are in the header under “▸ More options”.",
+    "Tagesübung beenden (zweimal Esc)": "End daily practice (Esc twice)",
     "Block überspringen ({key})": "Skip block ({key})",
     "QSO übersprungen. Stattdessen Rufzeichen.": "QSO skipped. Callsigns instead.",
     "Überspringen mit {key}.": "Skip with {key}.",
@@ -610,8 +611,8 @@ EN.update({
     "Noch einmal {key} beendet die Tagesübung.": "Press {key} again to end the daily practice.",
     "Noch einmal {key} beendet die Tagesübung und das Programm.":
         "Press {key} again to end the daily practice and quit the program.",
-    "{star} Stern aus der Tagesübung, ✓ frei geübt, – nicht geübt, · noch nicht dran":
-        "{star} star from the daily practice, ✓ practised freely, – not practised, · still to come",
+    "{star} Stern, ✓ frei geübt, – nicht geübt, ○ heute offen, · noch nicht dran":
+        "{star} star, ✓ practised freely, – not practised, ○ today open, · still to come",
     "Mo": "Mon", "Di": "Tue", "Mi": "Wed", "Do": "Thu", "Fr": "Fri", "Sa": "Sat", "So": "Sun",
     "Wochenziel erreicht: {stars} {star}": "Weekly goal reached: {stars} {star}",
     "{stars} {star} diese Woche, Ziel {goal}": "{stars} {star} this week, goal {goal}",
@@ -1084,6 +1085,7 @@ EN.update({
     "Abfrage – was hast du mitbekommen?": "Check – what did you copy?",
     "Prüfen (F8)": "Check (F8)",
     "{correct} / {total} richtig": "{correct} / {total} correct",
+    "{correct} / {total} richtig ({pct} %)": "{correct} / {total} correct ({pct} %)",
     "Richtig wäre: ": "Correct would be: ",
 })
 

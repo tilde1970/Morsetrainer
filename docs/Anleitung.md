@@ -533,7 +533,7 @@ beim Abbrechen.
   Antworten steht auch, woran es lag („Von 9 Fehlern waren 5
   Verwechslungen, 3 zu langsam, 1 verpasst“). Die Karte bleibt stehen, bis
   du mit Enter oder „Weiter“ fortfährst.
-- **Beenden:** mit dem Knopf **Tagesübung beenden (Esc)**. Esc und F5
+- **Beenden:** mit dem Knopf **Tagesübung beenden (zweimal Esc)**. Esc und F5
   beenden erst beim zweiten Druck innerhalb von drei Sekunden („Noch einmal
   Esc beendet die Tagesübung.“), ebenso Strg+Q (Mac: Cmd+Q) und das
   Schließkreuz. So kostet ein Fehlgriff nicht den Tag.
@@ -549,8 +549,8 @@ beim Abbrechen.
 - **Nach einer Pause** von mindestens 14 Tagen begrüßt dich die Leiste. Sterne
   und Zahlen bleiben; das Tempo gleicht sich an.
 - **Woche:** Neben dem Knopf steht der Wochenstreifen ab Montag, z. B.
-  „Mo ★★★  Di ★★  Mi ✓  Do –  Fr ·“ (✓ = ohne Tagesübung frei geübt, mit
-  erreichtem Tagesziel; – = nicht geübt), daneben der Stand zum
+  „Mo ★★★  Di ★★  Mi ✓  Do ○  Fr ·“ (✓ = ohne Tagesübung frei geübt, mit
+  erreichtem Tagesziel; – = nicht geübt; ○ = heute noch offen), daneben der Stand zum
   **Wochenziel von 8 Sternen**, z. B. „5 ★ diese Woche, Ziel 8“. Das
   schaffst du mit fünf Übungstagen zu ein bis zwei Sternen. Das Ziel ist
   keine Obergrenze: Bis zu drei Sterne am Tag zählen weiter, alle zusammen
