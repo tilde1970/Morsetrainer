@@ -17,14 +17,21 @@ jobs:
     uses: ./.github/workflows/tests.yml
 
   appimage:
-    # Älteres Ubuntu = ältere glibc, damit läuft das AppImage auf mehr Systemen.
-    runs-on: ubuntu-22.04
+    # Älteres Ubuntu = ältere glibc (2.35), damit läuft das AppImage auf mehr Systemen. Das Runner-Image
+    # ubuntu-22.04 wird am 17.04.2027 abgeschaltet; deshalb baut der Job in einem Ubuntu-22.04-Container
+    # auf dem 24.04-Runner. --privileged: der TLS-Selbsttest unten bindet /usr/lib/ssl mit mount ein.
+    runs-on: ubuntu-24.04
+    container:
+      image: ubuntu:22.04
+      options: --privileged
     steps:
+      # Im nackten Container fehlen die Werkzeuge, die das Runner-Image mitbringt (sudo, curl, git,
+      # binutils für PyInstaller, ca-certificates).
+      - run: apt-get update && apt-get install -y sudo curl git ca-certificates binutils libportaudio2 libtk8.6
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
-      - run: sudo apt-get update && sudo apt-get install -y libportaudio2 libtk8.6
       - run: pip install -r requirements.txt -c packaging/constraints.txt pyinstaller
       - name: appimagetool
         run: |
@@ -56,6 +63,27 @@ jobs:
           path: |
             dist/Morsetrainer-x86_64.AppImage
             dist/Morsetrainer-x86_64.AppImage.zsync
+
+  # Ton über PulseAudio (seit 2.77 der Weg unter Linux): Das fertige AppImage muss mit einem PulseAudio-Server
+  # (Null-Ausgabe) libpulse-simple finden und im Selbsttest „PulseAudio direkt“ melden. Noch nicht
+  # zwingend (continue-on-error, das Release wartet nicht darauf), bis der Job auf den Runnern erprobt ist;
+  # dann in "needs" des Release-Jobs aufnehmen und continue-on-error streichen.
+  pulse:
+    needs: appimage
+    runs-on: ubuntu-24.04
+    continue-on-error: true
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: appimage
+      - run: sudo apt-get update && sudo apt-get install -y pulseaudio
+      - run: |
+          set -o pipefail
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=ci || true
+          chmod +x Morsetrainer-x86_64.AppImage
+          APPIMAGE_EXTRACT_AND_RUN=1 ./Morsetrainer-x86_64.AppImage --selftest /tmp/selftest-pulse.mp3 | tee /tmp/selftest-pulse.log
+          grep -q "Tonausgabe: PulseAudio direkt" /tmp/selftest-pulse.log
 
   windows:
     runs-on: windows-latest
