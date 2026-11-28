@@ -1,5 +1,19 @@
 # Changes
 
+## 2.84
+
+- **Statistics, evaluations:** The error types per week are in a table with
+  one row per kind of practice and week (errors per 100 characters, shares of
+  not recognised, mixed up and swapped, the most frequent unrecognised
+  characters, a note). Since all kinds of practice are in it, the text list
+  was hard to survey. With Tab into the table the speech output reads the
+  chosen row; "Read evaluations aloud" (F11) is unchanged.
+- **Start on Linux:** If the Python has a Tk without Xft (as with Python from
+  uv, pyenv or python-build-standalone), the Morsetrainer warns on the
+  console at start, because font and special characters then look bad.
+  `--selftest` now names the Python version and the font system. Python 3.14
+  works; the notes are in `docs/Entwicklung.en.md`.
+
 ## 2.83
 
 - **Daily practice, after a break:** After at least 14 days without daily

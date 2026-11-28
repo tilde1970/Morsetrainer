@@ -1,5 +1,19 @@
 # Änderungen
 
+## 2.84
+
+- **Statistik, Auswertungen:** Die Fehlerarten je Woche stehen in einer
+  Tabelle mit einer Zeile je Übungsart und Woche (Fehler je 100 Zeichen,
+  Anteile nicht erkannt, verwechselt und vertauscht, häufigste nicht erkannte
+  Zeichen, Hinweis). Seit alle Übungsarten darin stehen, war die Textliste
+  kaum noch zu überblicken. Mit Tab in die Tabelle liest die Sprachausgabe
+  die gewählte Zeile vor; „Auswertungen vorlesen“ (F11) ist unverändert.
+- **Start unter Linux:** Hat das Python ein Tk ohne Xft (so bei Python von
+  uv, pyenv oder python-build-standalone), warnt der Morsetrainer beim Start
+  auf der Konsole, denn Schrift und Sonderzeichen sehen dann schlecht aus.
+  `--selftest` nennt jetzt die Python-Version und das Schriftsystem. Python
+  3.14 läuft; die Hinweise stehen in `docs/Entwicklung.md`.
+
 ## 2.83
 
 - **Tagesübung, nach einer Pause:** Nach mindestens 14 Tagen ohne Tagesübung
