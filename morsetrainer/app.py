@@ -29,7 +29,7 @@ from morsetrainer.modes.listen_mode import ListenModeFrame
 from morsetrainer.modes.network_mode import NetworkModeFrame
 from morsetrainer.modes.qso_mode import QsoModeFrame
 from morsetrainer.modes.run_mode import RunModeFrame
-from morsetrainer.modes.single_mode import SingleModeFrame
+from morsetrainer.modes.single_mode import RETRY_EXCLUDE_MIN, SingleModeFrame
 from morsetrainer.modes.word_mode import WordModeFrame
 from morsetrainer.net import certs, update
 from morsetrainer.widgets.awards_panel import AwardsPanel, DiplomaWindow
@@ -2329,12 +2329,35 @@ class MorseTrainerApp:
         before = self.charset_var.get()
         if self.drill_restore is not None and before == self.drill_restore[1]:
             before = self.drill_restore[0]  # zweimal gedrückt: vom Zeichensatz davor ausgehen
-        self.drill_restore = (before, chars) if chars != before else None
-        self.charset_var.set(chars)
+        filler = self._drill_filler(chars, before)
+        shown = chars + filler
+        self.drill_restore = (before, shown) if shown != before else None
+        self.charset_var.set(shown)
+        review.focus = set(chars) if filler else set()
         self.weighted_var.set(True)
         self.show_mode("Einzelzeichen")
-        announcer.say(tr("Übung mit {chars}, Gewichtung an.").format(
-            chars=", ".join(announcer.spell(ch) for ch in chars)))
+        spelled = ", ".join(announcer.spell(ch) for ch in chars)
+        if filler:
+            announcer.say(tr("Übung mit {chars}, dazu {filler} zum Auseinanderhalten, Gewichtung an.").format(
+                chars=spelled, filler=", ".join(announcer.spell(ch) for ch in filler)))
+        else:
+            announcer.say(tr("Übung mit {chars}, Gewichtung an.").format(chars=spelled))
+
+    @staticmethod
+    def _drill_filler(chars: str, base: str) -> str:
+        """Zeichen aus dem Zeichensatz `base`, mit denen eine Übung mit wenigen
+        Zeichen auf RETRY_EXCLUDE_MIN aufgefüllt wird: bei 2 bis 4 Zeichen wäre jede
+        Antwort ein Raten, und falsche Zeichen kämen nicht mit Abstand wieder.
+        Die schwächsten Zeichen zuerst, dann in der Reihenfolge des Zeichensatzes;
+        leer, wenn nicht genug da sind."""
+        missing = RETRY_EXCLUDE_MIN - len(set(chars))
+        if missing <= 0:
+            return ""
+        pool = [ch for ch in dict.fromkeys(base.upper()) if ch not in chars and ch.strip()]
+        weak = [ch for ch, _ in stats.weakest_chars(stats.recent_char_data(), stats.load_all_time(),
+                                                    limit=len(pool) or 1) if ch in pool]
+        ordered = weak + [ch for ch in pool if ch not in weak]
+        return "".join(ordered[:missing]) if len(ordered) >= missing else ""
 
     def _reset_all_time(self):
         """Gesamtstatistik und Lernkartei nach Rückfrage löschen; Durchgänge,

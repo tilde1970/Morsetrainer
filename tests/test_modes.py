@@ -2061,9 +2061,27 @@ class DecimalTest(AppTestCase):
         self.assertEqual(str(panel.buttons["pairs"].cget("state")), "normal")
         with mock.patch.object(announcer, "say", side_effect=lambda text, *a, **k: said.append(text)):
             panel.buttons["pairs"].invoke()
-        self.assertEqual(self.app.charset_var.get(), "DU")
+        self.assertTrue(self.app.charset_var.get().startswith("DU"))  # dazu Füllzeichen (mindestens 5 Zeichen)
+        self.assertGreaterEqual(len(self.app.charset_var.get()), 5)
         self.assertTrue(self.app.weighted_var.get())
         self.assertIn("Übung mit", said[-1])
+
+    def test_a_drill_with_few_characters_is_filled_up_so_that_guessing_is_not_enough(self):
+        from morsetrainer.core import review
+        app = self.app
+        app.charset_var.set("KMRSUAPT")
+        with mock.patch.object(stats, "weakest_chars", return_value=[("T", 0.4), ("Z", 0.3)]):
+            filler = app._drill_filler("DU", "KMRSUAPT")
+        self.assertEqual(filler, "TKM")  # schwächste zuerst (Z liegt nicht im Zeichensatz), dann in Reihenfolge
+        self.assertEqual(app._drill_filler("DUKMR", "KMRSUAPT"), "")  # schon 5 Zeichen
+        self.assertEqual(app._drill_filler("DU", "KM"), "")  # zu wenig zum Auffüllen
+        with mock.patch.object(stats, "weakest_chars", return_value=[]):
+            app._start_drill("DU", "zu wenige")
+        self.assertEqual(app.charset_var.get(), "DUKMR")
+        self.assertEqual(review.focus, {"D", "U"})
+        app._handle_mode_stop()
+        self.assertEqual(review.focus, set())
+        self.assertEqual(app.charset_var.get(), "KMRSUAPT")
 
     def test_drill_buttons_are_locked_while_a_run_is_going(self):
         self._write_pair_sessions()

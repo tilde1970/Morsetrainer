@@ -317,6 +317,7 @@ EN.update({
     "Die Auswertungen füllen sich mit dem Üben; was noch fehlt, steht jeweils dabei.": "The insights fill up as you practise; what is still missing is stated in each one.",
     "Noch zu wenige lange Durchgänge (ab {n} Durchgängen in einem Modus mit je mindestens {chars} Zeichen).": "Not enough long runs yet (from {n} runs of at least {chars} characters each in one mode).",
     "Übung mit {chars}, Gewichtung an.": "Practice with {chars}, weighting on.",
+    "Übung mit {chars}, dazu {filler} zum Auseinanderhalten, Gewichtung an.": "Practice with {chars}, plus {filler} to tell them apart, weighting on.",
     "kein sicherer Unterschied": "no reliable difference",
     "Nicht auswertbar, Einzelheiten im Fehlerprotokoll.": "Cannot be evaluated, details in the error log.",
     "(läuft noch)": "(still running)",
