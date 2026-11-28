@@ -150,8 +150,18 @@ class StatsTest(unittest.TestCase):
             data[ch] = {"good": 10, "wrong": 0, "confusions": {}}
         chars = MorseTrainerApp._confusion_charset(data)
         # "/ → (" entfällt ("(" nie gesendet), "6 → N" klingt verschieden (Tippfehler?),
-        # "E → B" kam nur einmal vor.
-        self.assertEqual(chars, "6B895H7")
+        # "E → B" kam nur einmal vor. Reihenfolge nach der Quote: 5→H (3 von 20), 8→9, 8→7, dann 6→B (4 von 37).
+        self.assertEqual(chars, "5H8976B")
+
+    def test_confusions_are_ranked_by_their_share_not_by_their_count(self):
+        data = {"S": {"good": 388, "wrong": 12, "confusions": {"H": 12}},   # 3 % von 400
+                "B": {"good": 24, "wrong": 6, "confusions": {"6": 6}},      # 20 % von 30
+                "X": {"good": 24, "wrong": 6, "confusions": {"Q": 6}},      # 20 % von 30
+                "R": {"good": 29, "wrong": 1, "confusions": {"K": 1}}}      # einmal: noch kein Muster
+        order = [(sent, typed) for sent, typed, _, _ in stats.top_confusions(data, min_count=1)]
+        self.assertEqual(order, [("B", "6"), ("X", "Q"), ("S", "H"), ("R", "K")])  # Paare ab 3 Fällen vor selteneren
+        self.assertEqual([p[:2] for p in stats.top_confusions(data, min_count=3)], [("B", "6"), ("X", "Q"), ("S", "H")])
+        self.assertEqual(stats.top_confusions(data, limit=1)[0][:3], ("B", "6", 6))
 
     def test_recent_confusions_forget_old_sessions_and_reset(self):
         from datetime import datetime, timedelta

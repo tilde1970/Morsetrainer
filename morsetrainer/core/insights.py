@@ -314,11 +314,12 @@ def pair_verdict(row: dict) -> str:
 
 
 def confusion_trend(data=None, now=None) -> list:
-    """Die häufigsten Verwechslungspaare (klangähnlich, beide Richtungen
+    """Die schwersten Verwechslungspaare (klangähnlich, beide Richtungen
     zusammen gerechnet) der letzten INSIGHT_DAYS Tage, je Richtung mit ihrer Rate
     zuletzt gegen davor, in Prozent der Vorkommen des gesendeten Zeichens:
     [{"sent", "typed", "count", "before", "recent", "n_before", "n_recent",
-    "k_before", "k_recent", "new"}] (k: so oft wurde `typed` getippt, n: so oft kam `sent`), die Richtungen eines Paares hintereinander, die häufigere zuerst.
+    "k_before", "k_recent", "new"}] (k: so oft wurde `typed` getippt, n: so oft kam `sent`), die Richtungen eines Paares hintereinander, die häufigere zuerst; die Paare nach Quote
+    (stats.confusion_order), nicht nach Anzahl.
     Rate None bei weniger als PAIR_MIN_SENT Vorkommen; "new": eines der beiden
     Zeichen kam davor nie vor (gerade erst gelernt). Richtungen ohne Fehler fehlen."""
     now = now or datetime.now()
@@ -343,8 +344,14 @@ def confusion_trend(data=None, now=None) -> list:
     by_pair = Counter()
     for (char, typed), count in totals.items():
         by_pair[frozenset((char, typed))] += count
+
+    def order(item):
+        """Die schwersten Paare zuerst (stats.confusion_order): Quote der Fehler an den Sendungen beider Zeichen."""
+        key, count = item
+        sent_total = sum(sent["recent"][c] + sent["before"][c] for c in key)
+        return stats.confusion_order(count, sent_total, *sorted(key))
     rows = []
-    for key, _ in by_pair.most_common(PAIRS_SHOWN):
+    for key, _ in sorted(by_pair.items(), key=order)[:PAIRS_SHOWN]:
         for char, typed in sorted(((c, t) for c, t in totals if frozenset((c, t)) == key), key=lambda p: -totals[p]):
             row = {"sent": char, "typed": typed, "count": totals[(char, typed)],
                    "n_before": sent["before"][char], "n_recent": sent["recent"][char],

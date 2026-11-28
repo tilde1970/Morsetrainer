@@ -764,8 +764,10 @@ REVIEW_ORDER = (HEARD, "late", "missed", "replay", "swap")
 def error_review(per_char: dict):
     """Woran die Fehler eines Durchgangs lagen, aus SessionStats.kept_char:
     {"total", "answers", "causes": {Ursache: Anzahl}, "pair": (gesendet,
-    getippt, Anzahl) oder None}. Das häufigste Paar zählt nur als echte
-    Verwechslung."""
+    getippt, Anzahl) oder None, "similar": gab es überhaupt ein klangähnliches Paar}.
+    Nur klanglich verwechselbare Paare (morse.sounds_similar) zählen als echte
+    Verwechslung; „E für 7“ ist ein Tippfehler und wird weder genannt noch
+    zu „gezielt üben“ empfohlen (die Paarübung kennt solche Paare nicht)."""
     total = answers = 0
     causes, pairs = {}, {}
     for char, e in per_char.items():
@@ -774,11 +776,11 @@ def error_review(per_char: dict):
         for cause, n in e.get("causes", {}).items():
             causes[cause] = causes.get(cause, 0) + n
         for typed, n in e["confusions"].items():
-            if typed:
+            if typed and sounds_similar(char, typed):
                 pairs[(char, typed)] = n
     best = max(pairs.items(), key=lambda item: (item[1], item[0]), default=None)
     pair = (*best[0], best[1]) if best and best[1] >= REVIEW_PAIR_MIN else None
-    return {"total": total, "answers": answers, "causes": causes, "pair": pair}
+    return {"total": total, "answers": answers, "causes": causes, "pair": pair, "similar": bool(pairs)}
 
 
 def _times(n: int) -> str:
@@ -828,6 +830,8 @@ def error_review_tip(review: dict, relaxed_hint: bool = True) -> str:
     total = review["total"]
     causes = review["causes"]
     if causes.get(HEARD, 0) * 2 >= total:
+        if not review.get("similar", True):
+            return ""  # nur Tippfehler-Paare: dort gäbe es nichts zu üben
         return tr("Tipp: Diese Verwechslungen kannst du im Reiter Statistik gezielt üben.")
     if causes.get("late", 0) * 2 >= total and relaxed_hint:
         return tr("Tipp: Die entspannte Tagesübung ({key}) übt ohne Zeitlimit.").format(key=ctrl_key(","))
@@ -840,19 +844,26 @@ def error_review_tip(review: dict, relaxed_hint: bool = True) -> str:
 MIN_CONFUSION_COUNT = 3
 
 
+def confusion_order(count: int, attempts: int, a: str = "", b: str = "") -> tuple:
+    """Sortierschlüssel für Verwechslungen, die schwersten zuerst: Paare ab MIN_CONFUSION_COUNT Fällen
+    vor selteneren, darin nach der geglätteten Quote (count + 1) / (attempts + 2), dann nach der Anzahl.
+    Nach der Anzahl allein stünde ein häufig gesendetes Zeichen mit vielen kleinen Fehlerzahlen vor
+    einem selten gesendeten, das fast immer verwechselt wird."""
+    return (count < MIN_CONFUSION_COUNT, -(count + 1) / (attempts + 2), -count, a, b)
+
+
 def top_confusions(all_time: dict, limit=10, min_count: int = 1, similar_only: bool = False):
-    """Häufigste Verwechslungen über alle Zeichen: [(gesendet, getippt,
-    Anzahl, Anteil an den Versuchen des Zeichens)], verpasste Zeichen nicht
-    mitgezählt. `limit` None: alle. `min_count`: erst ab so vielen Fällen.
-    `similar_only`: nur Paare, die klanglich verwechselbar sind
-    (morse.sounds_similar), nicht Tippfehler."""
+    """Schwerste Verwechslungen über alle Zeichen (Reihenfolge: confusion_order, also nach Quote,
+    nicht nach Anzahl): [(gesendet, getippt, Anzahl, Anteil an den Versuchen des Zeichens)],
+    verpasste Zeichen nicht mitgezählt. `limit` None: alle. `min_count`: erst ab so vielen Fällen.
+    `similar_only`: nur Paare, die klanglich verwechselbar sind (morse.sounds_similar), nicht Tippfehler."""
     pairs = []
     for char, e in all_time.items():
         attempts = e["good"] + e["wrong"]
         for typed, count in e.get("confusions", {}).items():
             if typed and count >= min_count and (not similar_only or sounds_similar(char, typed)):
                 pairs.append((char, typed, count, count / attempts if attempts else 0.0))
-    pairs.sort(key=lambda p: (-p[2], p[0], p[1]))
+    pairs.sort(key=lambda p: confusion_order(p[2], all_time[p[0]]["good"] + all_time[p[0]]["wrong"], p[0], p[1]))
     return pairs[:limit]
 
 

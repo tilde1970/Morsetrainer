@@ -323,6 +323,33 @@ class ErrorReviewTest(unittest.TestCase):
         self.assertEqual(review["causes"], {"heard": 3, "late": 1, "swap": 1})
         self.assertEqual(review["pair"], ("B", "6", 3))
 
+    def test_a_typing_slip_is_neither_named_nor_recommended_for_practice(self):
+        # E für 7 klingt nicht ähnlich: Die Paarübung könnte damit nichts anfangen.
+        session = stats.SessionStats("single", "E7", 20, 600)
+        for _ in range(4):
+            session.record_char("E", "7", False, 0.5, 20.0)
+        for _ in range(4):
+            session.record_char("E", "E", True, 0.5, 20.0)
+        review = stats.error_review(session.kept_char)
+        self.assertIsNone(review["pair"])
+        self.assertFalse(review["similar"])
+        self.assertEqual(stats.error_review_line(review), "Woran es lag: Von 4 Fehlern waren 4 Verwechslungen.")
+        self.assertEqual(stats.error_review_tip(review), "")
+        # Ein klangähnliches Paar wird wie bisher genannt, der Tipp bleibt.
+        similar = stats.SessionStats("single", "B6", 20, 600)
+        for _ in range(4):
+            similar.record_char("B", "6", False, 0.5, 20.0)
+        for _ in range(4):
+            similar.record_char("B", "B", True, 0.5, 20.0)
+        review = stats.error_review(similar.kept_char)
+        self.assertEqual(review["pair"], ("B", "6", 4))
+        self.assertTrue(review["similar"])
+        self.assertIn("(B für 6 4-mal)", stats.error_review_line(review))
+        self.assertIn("gezielt üben", stats.error_review_tip(review))
+        # Ohne das Feld (ältere Aufrufer) bleibt der Tipp wie bisher.
+        self.assertIn("gezielt üben", stats.error_review_tip({"total": 4, "answers": 8, "causes": {"heard": 4},
+                                                              "pair": None}))
+
     def test_a_single_confusion_is_no_pair(self):
         session = stats.SessionStats("single", "B6", 20, 600)
         session.record_char("B", "6", False, 0.5, 20.0)

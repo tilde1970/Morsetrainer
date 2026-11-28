@@ -401,6 +401,15 @@ class InsightsLimitsTest(unittest.TestCase):
         self.assertIn(", 1 % nicht getippt", text(0.5))
         self.assertIn(", 99 % nicht getippt", text(99.7))
 
+    def test_confusion_pairs_in_the_trend_are_ranked_by_their_share(self):
+        # S/H: 12 Fehler bei 400 Sendungen (3 %), B/6: 6 Fehler bei 30 (20 %), X/Q: 5 bei 30 (17 %).
+        rows = ([("S", "S", {})] * 388 + [("S", "H", {})] * 12 + [("H", "H", {})] * 100
+                + [("B", "B", {})] * 24 + [("B", "6", {})] * 6 + [("6", "6", {})] * 20
+                + [("X", "X", {})] * 25 + [("X", "Q", {})] * 5 + [("Q", "Q", {})] * 20)
+        pairs = insights.confusion_trend([_session(1, rows)], NOW)
+        self.assertEqual([frozenset((row["sent"], row["typed"])) for row in pairs],
+                         [frozenset("B6"), frozenset("XQ"), frozenset("SH")])
+
     def test_weak_characters_are_ranked_by_their_share_not_by_their_count(self):
         # E kommt oft vor und hat die meisten Fehler, aber nur 3 %; X hat weniger Fehler, aber 25 %.
         rows = ([("E", "", {})] * 6 + [("E", "E", {})] * 194 + [("X", "", {})] * 5 + [("X", "X", {})] * 15
