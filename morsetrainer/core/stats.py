@@ -619,6 +619,7 @@ def period_comparison(now=None) -> dict:
     """Trefferquote und Reaktion der letzten COMPARE_DAYS Tage (RECENT) und
     der BEFORE_DAYS Tage davor (BEFORE), gesamt und je Zeichen:
     {RECENT: Zahlen, BEFORE: Zahlen, "chars": {Zeichen: {RECENT, BEFORE}},
+    "sessions": {RECENT: {Start: [falsch, Antworten]}, BEFORE: ...} je Durchgang,
     "modes": {Modus: {RECENT: [richtig, falsch], BEFORE: [...]}}, "before_days":
     Tage, die BEFORE wirklich abdeckt (weniger als BEFORE_DAYS bei jungen
     Daten)}. Trefferquote aus allen Modi (je Modus unter "modes", weil der
@@ -629,7 +630,8 @@ def period_comparison(now=None) -> dict:
     char_trend() lesen."""
     now = now or datetime.now()
     split = now - timedelta(days=COMPARE_DAYS)
-    result = {RECENT: _new_period(), BEFORE: _new_period(), "chars": {}, "modes": {}, "before_days": BEFORE_DAYS}
+    result = {RECENT: _new_period(), BEFORE: _new_period(), "chars": {}, "modes": {}, "before_days": BEFORE_DAYS,
+              "sessions": {RECENT: {}, BEFORE: {}}}
     earliest = split
     for start, mode, obj in _char_events(_after_reset(split - timedelta(days=BEFORE_DAYS)), completed_only=True):
         if obj.get("retry") or obj.get("untimed"):
@@ -640,6 +642,9 @@ def period_comparison(now=None) -> dict:
         if isinstance(mode, str):
             counts = result["modes"].setdefault(mode, {RECENT: [0, 0], BEFORE: [0, 0]})[side]
             counts[0 if obj.get("correct") is True else 1] += 1
+        counts = result["sessions"][side].setdefault(start, [0, 0])  # [falsch, Antworten] je Durchgang
+        counts[0] += obj.get("correct") is not True
+        counts[1] += 1
         char = result["chars"].setdefault(obj["char"], {RECENT: _new_period(), BEFORE: _new_period()})
         latency = _measured(obj) if mode == REACTION_MODE else None
         for period in (result[side], char[side]):

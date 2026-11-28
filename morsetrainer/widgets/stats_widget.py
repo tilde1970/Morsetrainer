@@ -5,7 +5,7 @@ und nicht doppelt gebaut wird."""
 import tkinter as tk
 from tkinter import ttk
 
-from morsetrainer.core import stats
+from morsetrainer.core import insights, stats
 from morsetrainer.core.morse import display_text
 from morsetrainer.i18n import N_, number, tr
 from morsetrainer.widgets import announcer, theme
@@ -13,6 +13,8 @@ from morsetrainer.widgets import announcer, theme
 
 NEW_CHARS_SHOWN = 6  # so viele neue Zeichen nennt die Vergleichszeile
 # Modus-Namen der Vergleichszeile (Schlüssel der Durchgänge); unbekannte Modi fehlen dort.
+VERDICT_WORDS = {insights.LESS: N_("weniger Fehler"), insights.MORE: N_("mehr Fehler"),
+                 insights.SAME: N_("unverändert"), insights.UNSURE: N_("kein sicherer Unterschied")}
 MODE_NAMES = {"single": N_("Einzeln"), "group": N_("Gruppen"), "continuous": N_("Am Stück"),
               "callsign": N_("Rufzeichen"), "word": N_("Wörter"), "network": N_("Netzwerk")}
 
@@ -45,6 +47,18 @@ def modes_text(comparison: dict, spoken: bool = False) -> str:
         return ""
     return (tr("Nach Modus: ") + ", ".join(parts) + ".") if spoken else (
         tr("Nach Modus (die Gesamtzahl hängt davon ab, welche Modi du geübt hast): ") + ", ".join(parts) + ".")
+
+
+def verdict_text(comparison: dict) -> str:
+    """„Fehlerquote: kein sicherer Unterschied“ (oder weniger/mehr Fehler, unverändert): Urteil
+    über die Trefferquote der letzten Tage gegen davor, gerechnet über die Durchgänge
+    (insights.cluster_verdict), nicht über die einzelnen Antworten; "" bei weniger als
+    insights.CLUSTER_MIN_SESSIONS Durchgängen je Zeitraum."""
+    sessions = comparison.get("sessions")
+    if not sessions or min(len(sessions[stats.BEFORE]), len(sessions[stats.RECENT])) < insights.CLUSTER_MIN_SESSIONS:
+        return ""  # mit so wenigen Durchgängen gäbe es nur „kein sicherer Unterschied“, und das sieht man ohnehin
+    verdict = insights.cluster_verdict(list(sessions[stats.BEFORE].values()), list(sessions[stats.RECENT].values()))
+    return tr("Fehlerquote: {word}.").format(word=tr(VERDICT_WORDS[verdict]))
 
 
 def comparison_text(comparison: dict, spoken: bool = False) -> str:
@@ -81,6 +95,9 @@ def comparison_text(comparison: dict, spoken: bool = False) -> str:
     # Neue Zeichen drücken den Schnitt; sonst wirkt der Vergleich wie ein Rückschritt.
     fresh = stats.new_chars(comparison) if enough(before) and enough(recent) else []
     by_mode = modes_text(comparison, spoken) if enough(before) and enough(recent) else ""
+    verdict = verdict_text(comparison) if enough(before) and enough(recent) else ""
+    if verdict:
+        by_mode = verdict + (" " + by_mode if by_mode else "")
     if spoken:
         text = ". ".join(parts) + "." + (" " + by_mode if by_mode else "")
         return text + " " + tr("Neue Zeichen machen den Schnitt anfangs langsamer.") if fresh else text
@@ -158,7 +175,9 @@ class StatsPanel:
             theme.hint(box, wrap=520, text=tr(
                 "Reaktion in der Vergleichszeile und in „davor → jetzt“ nur aus Einzelzeichen; kleiner ist "
                 "schneller. Davor: die {before} Tage vor den letzten {days}, jetzt: die letzten {days}. Die Spalte zeigt den Median, erst "
-                "ab {count} Messungen auf jeder Seite (sonst „–“). Neue Zeichen machen den Schnitt anfangs langsamer; "
+                "ab {count} Messungen auf jeder Seite (sonst „–“); kleine Unterschiede sind dort oft Zufall. „Fehlerquote“ "
+                "vergleicht die Durchgänge der beiden Zeiträume und nennt einen Unterschied erst, wenn er sich vom "
+                "Zufall abhebt. Neue Zeichen machen den Schnitt anfangs langsamer; "
                 "das ist normal.").format(
                 before=stats.BEFORE_DAYS, days=stats.COMPARE_DAYS, count=stats.MIN_TREND_COUNT)).pack(
                 anchor="w", pady=(2, 0))

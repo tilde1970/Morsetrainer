@@ -899,12 +899,17 @@ EN.update({
     "Neue Zeichen machen den Schnitt anfangs langsamer.": "New characters slow the average down at first.",
     ("Reaktion in der Vergleichszeile und in „davor → jetzt“ nur aus Einzelzeichen; kleiner ist "
      "schneller. Davor: die {before} Tage vor den letzten {days}, jetzt: die letzten {days}. Die Spalte zeigt den Median, erst "
-     "ab {count} Messungen auf jeder Seite (sonst „–“). Neue Zeichen machen den Schnitt anfangs langsamer; "
+     "ab {count} Messungen auf jeder Seite (sonst „–“); kleine Unterschiede sind dort oft Zufall. „Fehlerquote“ "
+     "vergleicht die Durchgänge der beiden Zeiträume und nennt einen Unterschied erst, wenn er sich vom "
+     "Zufall abhebt. Neue Zeichen machen den Schnitt anfangs langsamer; "
      "das ist normal."):
         ("Reaction in the comparison line and in “before → now” only from Characters; smaller is "
          "faster. Before: the {before} days before the last {days}, now: the last {days}. The column shows the median, only "
-         "from {count} measurements on each side (otherwise “–”). New characters make the average slower at "
+         "from {count} measurements on each side (otherwise “–”); small differences there are often chance. "
+         "“Error rate” compares the sessions of the two periods and names a difference only when it stands out "
+         "from chance. New characters make the average slower at "
          "first; that is normal."),
+    "Fehlerquote: {word}.": "Error rate: {word}.",
     "Ø WPM": "Ø WPM",
     "Verwechselt mit": "Confused with",
     "Protokoll nicht gespeichert: {error}": "Log not saved: {error}",

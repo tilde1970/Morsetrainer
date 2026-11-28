@@ -271,6 +271,29 @@ class StatsTest(unittest.TestCase):
         self.assertIn("Nach Modus (", comparison_text(comparison))
         self.assertIn("Nach Modus: Einzeln", comparison_text(comparison, spoken=True))
 
+    def test_comparison_judges_the_error_rate_over_sessions_from_three_per_period(self):
+        from datetime import datetime, timedelta
+        from morsetrainer.widgets.stats_widget import comparison_text, verdict_text
+
+        def write(days_ago, wrong, minute):
+            start = (datetime.now() - timedelta(days=days_ago, minutes=minute)).isoformat(timespec="seconds")
+            lines = [{"type": "config", "mode": "single", "start_time": start}]
+            lines += [{"type": "char", "char": "K", "typed": "K", "correct": True}] * (50 - wrong)
+            lines += [{"type": "char", "char": "K", "typed": "M", "correct": False}] * wrong
+            tests.write_session(lines + [{"type": "summary"}])
+        for minute in range(2):
+            write(20, 20, minute)  # davor je 40 % falsch
+            write(2, 2, minute)    # zuletzt je 4 % falsch
+        self.assertEqual(verdict_text(stats.period_comparison()), "")  # nur zwei Durchgänge je Zeitraum
+        self.assertNotIn("Fehlerquote", comparison_text(stats.period_comparison()))
+        write(20, 20, 2)
+        write(2, 2, 2)
+        comparison = stats.period_comparison()
+        self.assertEqual(len(comparison["sessions"][stats.RECENT]), 3)
+        self.assertEqual(verdict_text(comparison), "Fehlerquote: weniger Fehler.")
+        self.assertIn(" Fehlerquote: weniger Fehler.", comparison_text(comparison))
+        self.assertIn("Fehlerquote: weniger Fehler.", comparison_text(comparison, spoken=True))
+
     def test_comparison_names_no_modes_when_only_one_was_practised(self):
         from datetime import datetime, timedelta
         from morsetrainer.widgets.stats_widget import modes_text
