@@ -71,11 +71,20 @@ class InsightsTest(unittest.TestCase):
         self.assertEqual(by_mode["single"][0]["counts"], {"heard": 6})
         self.assertEqual(by_mode["single"][0]["chars"], 20)
         self.assertEqual(by_mode["continuous"][0]["counts"], {"unrecognised": 12})
-        text = panel.causes_text_by_mode(by_mode)
-        self.assertIn("Am Stück:\n    Woche ab", text)
-        self.assertIn("Einzeln:\n    Woche ab", text)
+        rows = panel.causes_rows(by_mode)
+        self.assertEqual([row[0] for row in rows], ["Am Stück", "Einzeln"])  # je Modus und Woche eine Zeile
+        self.assertEqual(rows[0][2:7], ("60,0", "100 %", "0 %", "0 %", "12"))  # Rate, nicht erkannt, verwechselt, vertauscht, Fehler
+        self.assertEqual(rows[1][2:7], ("30,0", "0 %", "100 %", "0 %", "6"))
+        self.assertEqual(rows[0][7], "R")  # vor allem nicht erkannt
+        self.assertEqual(len(rows[0]), len(panel.CAUSES_COLUMNS))
         self.assertEqual(insights.causes_by_week(mode="single")[0]["chars"], 20)  # nur dieser Modus
         self.assertEqual(insights.causes_by_week()[0]["chars"], 40)
+
+    def test_weeks_with_too_few_errors_have_no_split_in_the_table(self):
+        self.write(1, [("K", "", {})] * 2, mode="single")
+        row = panel.causes_rows(insights.causes_by_mode())[0]
+        self.assertEqual(row[2:7], ("–", "–", "–", "–", "2"))
+        self.assertIn("zu wenige Fehler", row[8])
 
     def test_the_running_week_is_marked(self):
         self.write(0, [("K", "", {})] * 6)
