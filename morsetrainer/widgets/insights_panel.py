@@ -257,6 +257,11 @@ class InsightsPanel:
             "Weniger ist besser. Die Rate hängt auch von Tempo, Zeichensatz und Übungsart ab; die erste Woche "
             "ist oft unvollständig. Rückstand, Fehlerarten, Ermüdung, Verwechslungspaare und wackelige Zeichen "
             "stehen in den Einzelheiten.")).pack(anchor="w", pady=(2, 0))
+        if on_drill is not None:
+            for drill in ("weak", "pairs"):
+                button = ttk.Button(box, command=lambda drill=drill: self._start_drill(drill))
+                button.pack(anchor="w", pady=(6, 0))
+                self.buttons[drill] = button
         details = ttk.Button(box, text=tr("Einzelheiten …"), command=self.open_details)
         details.pack(anchor="w", pady=(6, 0))
         announcer.name(details, tr("Einzelheiten zu den Auswertungen öffnen"))
@@ -295,7 +300,7 @@ class InsightsPanel:
             return
         self.window.destroy()
         self.window = None
-        self.vars, self.buttons, self.explanations, self.help_button = {}, {}, [], None
+        self.vars, self.explanations, self.help_button = {}, [], None
         self.restore_focus()
 
     def _build_details(self, box) -> None:
@@ -367,11 +372,6 @@ class InsightsPanel:
             numbers = theme.fit_wrap(ttk.Label(box, textvariable=var, justify="left"), 560)
             numbers.pack(anchor="w", pady=(2, 0))
             self.explanations.append((theme.hint(box, wrap=560, text=explanation), numbers))
-            if key in ("causes", "pairs") and self.on_drill is not None:
-                drill = "weak" if key == "causes" else "pairs"
-                button = ttk.Button(box, command=lambda drill=drill: self._start_drill(drill))
-                button.pack(anchor="w", pady=(4, 0))
-                self.buttons[drill] = button
         self._show_help()
 
     def _show_help(self) -> None:
@@ -402,7 +402,7 @@ class InsightsPanel:
     def _start_drill(self, drill: str) -> None:
         message = (tr("Noch zu wenige Verwechslungen zum gezielten Üben.") if drill == "pairs"
                    else tr("Noch zu wenige nicht erkannte Zeichen zum gezielten Üben."))
-        self.close_details()  # die Übung läuft im Hauptfenster
+        self.close_details()  # die Übung läuft im Hauptfenster; die Einzelheiten stehen dann im Weg
         self.on_drill(self.drill[drill], message)
 
     def set_locked(self, locked: bool) -> None:

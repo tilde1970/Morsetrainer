@@ -2081,8 +2081,6 @@ class DecimalTest(AppTestCase):
     def test_drill_buttons_name_the_characters_and_say_why_when_there_are_too_few(self):
         from morsetrainer.widgets import announcer
         panel = self.app.insights_panel
-        panel.open_details()
-        self.addCleanup(panel.close_details)
         self.app._refresh_all_time(with_awards=False)
         self.assertEqual(str(panel.buttons["pairs"].cget("state")), "disabled")
         said = []
@@ -2096,7 +2094,6 @@ class DecimalTest(AppTestCase):
         self.assertEqual(str(panel.buttons["pairs"].cget("state")), "normal")
         with mock.patch.object(announcer, "say", side_effect=lambda text, *a, **k: said.append(text)):
             panel.buttons["pairs"].invoke()
-        self.assertIsNone(panel.window)  # die Übung läuft im Hauptfenster, die Einzelheiten schließen sich
         self.assertTrue(self.app.charset_var.get().startswith("DU"))  # dazu Füllzeichen (mindestens 5 Zeichen)
         self.assertGreaterEqual(len(self.app.charset_var.get()), 5)
         self.assertTrue(self.app.weighted_var.get())
@@ -2163,13 +2160,12 @@ class DecimalTest(AppTestCase):
         self.root.update()
         panel.close_details()
         self.assertIsNone(panel.window)
-        self.assertEqual(panel.buttons, {})
+        self.assertEqual(set(panel.buttons), {"weak", "pairs"})  # die Übungsknöpfe stehen in der Karte
+        self.assertTrue(all(b.master is panel.card for b in panel.buttons.values()))
 
     def test_drill_buttons_are_locked_while_a_run_is_going(self):
         self._write_pair_sessions()
         panel = self.app.insights_panel
-        panel.open_details()
-        self.addCleanup(panel.close_details)
         self.app._refresh_all_time(with_awards=False)
         panel.set_locked(True)
         self.assertEqual(str(panel.buttons["pairs"].cget("state")), "disabled")
