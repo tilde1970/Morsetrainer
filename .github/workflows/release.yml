@@ -78,13 +78,11 @@ jobs:
             dist/Morsetrainer-x86_64.AppImage.zsync
 
   # Ton über PulseAudio (seit 2.77 der Weg unter Linux): Das fertige AppImage muss mit einem PulseAudio-Server
-  # (Null-Ausgabe) libpulse-simple finden und im Selbsttest „PulseAudio direkt“ melden. Noch nicht
-  # zwingend (continue-on-error, das Release wartet nicht darauf), bis der Job auf den Runnern erprobt ist;
-  # dann in "needs" des Release-Jobs aufnehmen und continue-on-error streichen.
+  # (Null-Ausgabe) libpulse-simple finden und im Selbsttest „PulseAudio direkt“ melden. Das Release
+  # wartet darauf (needs im Job "release").
   pulse:
     needs: appimage
     runs-on: ubuntu-24.04
-    continue-on-error: true
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
@@ -155,7 +153,7 @@ jobs:
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [tests, appimage, windows, macos]
+    needs: [tests, appimage, pulse, windows, macos]
     runs-on: ubuntu-24.04
     permissions:
       contents: write

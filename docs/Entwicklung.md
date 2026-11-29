@@ -153,7 +153,7 @@ damit es auf älteren Systemen läuft; das Runner-Image `ubuntu-22.04` wird am
 17.04.2027 abgeschaltet). Python 3.12 kommt dort aus dem deadsnakes-PPA, weil
 `setup-python` im Container nicht läuft. Ein eigener Job prüft das
 fertige AppImage mit einem PulseAudio-Server auf den Ausgabeweg „PulseAudio
-direkt“; er blockiert das Release noch nicht. Nur wenn das und die Tests gelingen, schreibt es
+direkt“. Nur wenn das und die Tests gelingen, schreibt es
 `SHA256SUMS.txt` und legt alles mit dem Abschnitt der Version aus
 `CHANGELOG.md` und darunter (ab „### English“) aus `CHANGELOG.en.md` als Release an; das Update-Fenster im
 Programm zeigt den Teil in der Sprache der Oberfläche. Das Update im

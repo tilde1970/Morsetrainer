@@ -151,8 +151,7 @@ certificates. The AppImage is built in an
 runs on older systems; the `ubuntu-22.04` runner image is shut down on
 17 April 2027). Python 3.12 comes from the deadsnakes PPA there because
 `setup-python` does not work in the container. A separate job checks the finished AppImage
-against a PulseAudio server for the output path “PulseAudio direkt”; it does
-not block the release yet. Only if that and the tests succeed does it write
+against a PulseAudio server for the output path “PulseAudio direkt”. Only if that and the tests succeed does it write
 `SHA256SUMS.txt` and create the release with the version's section from
 `CHANGELOG.md` and below it (from “### English”) the one from
 `CHANGELOG.en.md`; the update window in the program shows the part in the
