@@ -689,7 +689,7 @@ class DailyRunner:
         """Öffnet die Abendbilanz, nach einer vollständigen Übung mit dem Angebot
         „Noch 5 Min“."""
         offer = None
-        prosigns = False
+        prosigns = prosign_repeat = False
         if completed:
             app = self.app
             lesson = daily.current_lesson(self.state, 1)
@@ -702,9 +702,13 @@ class DailyRunner:
                 header_lesson = app.lesson_var.get()
             except tk.TclError:
                 header_lesson = 1
-            prosigns = daily.prosign_hint_due(self.state, header_lesson, learned)
+            prosigns = daily.prosign_hint_due(self.state, header_lesson, learned, self.today)
             if prosigns:
+                prosign_repeat = bool(self.state.get(daily.PROSIGN_HINT))
+                count = self.state.get(daily.PROSIGN_HINT_COUNT)
+                shown = count if isinstance(count, int) and not isinstance(count, bool) else int(prosign_repeat)
                 self.state[daily.PROSIGN_HINT] = self.today.isoformat()
+                self.state[daily.PROSIGN_HINT_COUNT] = shown + 1
                 daily.save(self.state)
         tempo = daily.tempo_outlook(self.state, self.today) if completed else None
         if tempo and tempo["plateau"]:
@@ -716,7 +720,7 @@ class DailyRunner:
             # Nur Siegel, die noch kein Diplom-Fenster gezeigt hat; es folgt beim Schließen.
             seals=[seal_name(awards.BY_KEY[key], level) for key, level, _ in self.app.pending_seals],
             on_close=self.app.show_pending_seals,
-            on_prosigns=self.app.start_prosign_lessons if prosigns else None,
+            on_prosigns=self.app.start_prosign_lessons if prosigns else None, prosign_repeat=prosign_repeat,
             band=daily.band_change(self.state, self.today), tempo=tempo,
             today=today_line(daily.today_numbers(self.state, self.today),
                              sum(len(chars) for chars in review.by_box()[1:])))

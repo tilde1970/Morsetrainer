@@ -512,12 +512,14 @@ ENTER_GRACE_S = 0.8
 SCREEN_GAP = 120
 
 
-# Text des einmaligen Hinweises auf die Betriebszeichen (siehe daily.prosign_hint_due).
+# Texte des Hinweises auf die Betriebszeichen und seiner Wiederholung (siehe daily.prosign_hint_due).
 PLATEAU_TEXT = N_("Seit etwa zehn Übungstagen bleibt das Tempo gleich. Das ist normal: Beim Hören kommen "
                   "Plateaus, dann geht es wieder voran.")
 PLATEAU_BREAK = N_("Oft hilft ein Tag Pause.")
 PLATEAU_WORDS = N_("Oft helfen ein Tag Pause oder Wörter statt Gruppen.")
 PLATEAU_CALLS = N_("Oft helfen ein Tag Pause oder Wörter und Rufzeichen statt Gruppen.")
+PROSIGN_REPEAT_TEXT = N_("Ohne die Betriebszeichen gibt es in der Tagesübung noch kein Kopfhör-QSO. "
+                         "Mit „Lektion 42 einstellen“ geht es los.")
 PROSIGN_HINT_TEXT = N_("Für QSOs fehlen noch die Betriebszeichen AR, KN, SK und BK. Sie kommen in den "
                        "Lektionen 42 bis 45 dazu; du kannst sie jetzt oder später oben bei der Lektion einstellen.")
 
@@ -529,9 +531,11 @@ class EveningSummary:
 
     def __init__(self, root, stars, comparison: dict, outlook=None, offer=None, on_extra=None,
                  completed: bool = True, week_stars: int = None, seals=(), on_close=None, on_prosigns=None,
+                 prosign_repeat: bool = False,
                  band=None, tempo=None, today=""):
         self.on_extra = on_extra
         self.on_prosigns = on_prosigns
+        self.prosign_text = tr(PROSIGN_REPEAT_TEXT if prosign_repeat else PROSIGN_HINT_TEXT)
         self.on_close = on_close
         self.offer = offer
         self.restore_focus = focus_keeper(root)
@@ -596,7 +600,7 @@ class EveningSummary:
 
         if on_prosigns:
             box = theme.card(frame, tr("Betriebszeichen"), padx=0, pady=(8, 0))
-            ttk.Label(box, text=tr(PROSIGN_HINT_TEXT), wraplength=theme.scaled(460), justify="left").pack(anchor="w")
+            ttk.Label(box, text=self.prosign_text, wraplength=theme.scaled(460), justify="left").pack(anchor="w")
 
         buttons = self.bar
         self.done_button = ttk.Button(buttons, text=tr("Fertig"), style="Accent.TButton", command=self.close)
@@ -666,7 +670,7 @@ class EveningSummary:
         if self.band_text:
             parts.append(self.band_text)
         if self.on_prosigns:
-            parts.append(tr(PROSIGN_HINT_TEXT))
+            parts.append(self.prosign_text)
         if seals:
             parts.append((tr("Neues Siegel: ") if len(seals) == 1 else tr("Neue Siegel: ")) + "; ".join(seals))
         parts.append(tr("Enter: Fertig."))

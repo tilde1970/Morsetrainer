@@ -616,9 +616,14 @@ EXTRA_MIN_SHARE = TEMPO_DOWN_SHARE
 RUFZ_FROM_LESSON = 27   # Rufzeichen brauchen die erste Ziffer (Lektion 23) und genug Zeichen
 CONFUSIONS, RUFZ, WORD = "confusions", "rufz", "word"
 
-# Einmaliger Hinweis auf die Betriebszeichen-Lektionen, sobald Lektion 41
-# bestanden ist: QSOs senden AR, KN, SK und BK. Gespeichert wird der Tag.
+# Hinweis auf die Betriebszeichen-Lektionen, sobald Lektion 41 bestanden ist:
+# QSOs senden AR, KN, SK und BK. Er kommt noch zweimal, jeweils frühestens
+# PROSIGN_REPEAT_DAYS nach dem letzten, wenn bis dahin keine Betriebszeichen
+# gelernt wurden. Gespeichert werden der Tag des letzten Hinweises und ihre Zahl.
 PROSIGN_HINT = "prosign_hint"
+PROSIGN_HINT_COUNT = "prosign_hint_count"
+PROSIGN_REPEAT_DAYS = 14
+PROSIGN_HINT_MAX = 3
 
 
 def latencies(first: date, last: date) -> dict:
@@ -838,13 +843,22 @@ def lesson_outlook(state: dict, today: date, refresh: bool = False):
     return {"lesson": lesson + 1, "missing": missing, **known}
 
 
-def prosign_hint_due(state: dict, header_lesson: int, learned: str) -> bool:
-    """True, wenn die Abendbilanz einmalig auf die Lektionen 42–45 hinweisen
-    soll: Die Tagesübung hat Lektion 41 bestanden (vorgemerkt oder schon nach
-    Koch), der Hinweis kam noch nicht, und wer schon bei den Betriebszeichen
-    ist (Kopfleiste oder Lernkartei `learned`), braucht ihn nicht."""
-    if state.get(PROSIGN_HINT):
-        return False
+def prosign_hint_due(state: dict, header_lesson: int, learned: str, today: date = None) -> bool:
+    """True, wenn die Abendbilanz auf die Lektionen 42–45 hinweisen soll: Die
+    Tagesübung hat Lektion 41 bestanden (vorgemerkt oder schon nach Koch), und wer
+    schon bei den Betriebszeichen ist (Kopfleiste oder Lernkartei `learned`),
+    braucht ihn nicht. Kam der Hinweis schon, wiederholt er sich (mit `today`)
+    nach PROSIGN_REPEAT_DAYS, höchstens PROSIGN_HINT_MAX-mal insgesamt."""
+    last = state.get(PROSIGN_HINT)
+    if last:
+        count = state.get(PROSIGN_HINT_COUNT)
+        count = count if isinstance(count, int) and not isinstance(count, bool) else 1
+        try:
+            since = (today - date.fromisoformat(last)).days
+        except (TypeError, ValueError):
+            return False
+        if count >= PROSIGN_HINT_MAX or since < PROSIGN_REPEAT_DAYS:
+            return False
     pending = state.get("pending_lesson")
     passed = current_lesson(state, 1) >= POST_KOCH or (isinstance(pending, int) and pending >= POST_KOCH)
     started = header_lesson > koch.FINAL_LESSON or any(ch in learned for ch in koch.PROSIGN_ORDER)

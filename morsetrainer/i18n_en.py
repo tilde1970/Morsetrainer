@@ -268,6 +268,8 @@ EN.update({
     "Betriebszeichen": "Prosigns",
     "Lektion 42 einstellen": "Set lesson 42",
     "Lektion {lesson} eingestellt, neu: {char}.": "Lesson {lesson} set, new: {char}.",
+    ("Ohne die Betriebszeichen gibt es in der Tagesübung noch kein Kopfhör-QSO. Mit „Lektion 42 einstellen“ geht es los."):
+        "Without the operating signals there is no listening QSO in the daily practice yet. “Set lesson 42” gets you started.",
     ("Für QSOs fehlen noch die Betriebszeichen AR, KN, SK und BK. Sie kommen in den "
      "Lektionen 42 bis 45 dazu; du kannst sie jetzt oder später oben bei der Lektion einstellen."):
         ("For QSOs you still need the prosigns AR, KN, SK and BK. Lessons 42 to 45 add them; "

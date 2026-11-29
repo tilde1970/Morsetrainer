@@ -841,6 +841,21 @@ class ReviewTest(unittest.TestCase):
         state[daily.PROSIGN_HINT] = TODAY.isoformat()
         self.assertFalse(daily.prosign_hint_due(state, 41, ""))
 
+    def test_prosign_hint_repeats_after_14_days_at_most_three_times(self):
+        from datetime import timedelta
+        state = {"lesson": daily.POST_KOCH, daily.PROSIGN_HINT: TODAY.isoformat()}  # alter Stand: ein Hinweis
+        self.assertFalse(daily.prosign_hint_due(state, 41, "", TODAY + timedelta(days=13)))
+        self.assertTrue(daily.prosign_hint_due(state, 41, "", TODAY + timedelta(days=14)))
+        self.assertFalse(daily.prosign_hint_due(state, 42, "", TODAY + timedelta(days=30)))  # schon bei Lektion 42
+        self.assertFalse(daily.prosign_hint_due(state, 41, "AB+", TODAY + timedelta(days=30)))
+        state[daily.PROSIGN_HINT_COUNT] = 2
+        self.assertTrue(daily.prosign_hint_due(state, 41, "", TODAY + timedelta(days=14)))
+        state[daily.PROSIGN_HINT_COUNT] = 3
+        self.assertFalse(daily.prosign_hint_due(state, 41, "", TODAY + timedelta(days=400)))  # höchstens dreimal
+        state[daily.PROSIGN_HINT_COUNT] = 2
+        state[daily.PROSIGN_HINT] = "kaputt"
+        self.assertFalse(daily.prosign_hint_due(state, 41, "", TODAY))  # unlesbarer Tag: lieber still
+
     def test_extra_offer_once_and_only_after_good_main_part(self):
         state = {"lesson": 30, "days": {}}
         self.assertIsNone(daily.extra_offer(state, TODAY, 30, ""))

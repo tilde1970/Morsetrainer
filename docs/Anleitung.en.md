@@ -550,7 +550,8 @@ early.
   weaker” for a character that has clearly become slower), how much is missing for the next lesson and tomorrow's speed
   with the reason. If the main part went well, you get **5 more min** once
   a day with something different: your confusions within the lesson, a RufZ
-  run or words. After lesson 41 it points out the prosigns once; **Set
+  run or words. After lesson 41 it points out the prosigns and, if needed,
+  again after 14 and after 28 days (three times at most); **Set
   lesson 42** sets them at the top.
 - **After a break** of at least 14 days the bar welcomes you back. Stars and
   numbers stay. The speed starts a little slower: 10 % less for each started

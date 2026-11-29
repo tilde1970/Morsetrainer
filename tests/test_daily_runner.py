@@ -340,6 +340,36 @@ class DailyRunnerTest(AppTestCase):
         self.runner.abort(quiet=True)
         self.assertIsNone(self.runner.summary)
 
+    def test_prosign_hint_comes_back_with_a_short_text_and_stops_after_three(self):
+        from datetime import timedelta
+        first = date.today() - timedelta(days=14)
+        daily.save({"lesson": daily.POST_KOCH, "days": {}, daily.PROSIGN_HINT: first.isoformat()})
+        self.app.lesson_var.set(koch.FINAL_LESSON)
+        self.app._apply_lesson()
+        self.runner.state, self.runner.today = daily.load(), date.today()
+        self.runner._show_summary(set(), True)
+        summary = self.runner.summary
+        self.assertIsNotNone(summary.prosign_button)
+        self.assertIn("kein Kopfhör-QSO", summary.spoken)
+        self.assertNotIn("AR, KN, SK und BK", summary.spoken)
+        state = daily.load()
+        self.assertEqual(state[daily.PROSIGN_HINT], date.today().isoformat())
+        self.assertEqual(state[daily.PROSIGN_HINT_COUNT], 2)
+        summary.close()
+        state[daily.PROSIGN_HINT] = (date.today() - timedelta(days=14)).isoformat()
+        daily.save(state)
+        self.runner.state = daily.load()
+        self.runner._show_summary(set(), True)
+        self.assertIsNotNone(self.runner.summary.prosign_button)
+        self.assertEqual(daily.load()[daily.PROSIGN_HINT_COUNT], 3)
+        self.runner.summary.close()
+        state = daily.load()
+        state[daily.PROSIGN_HINT] = (date.today() - timedelta(days=60)).isoformat()
+        daily.save(state)
+        self.runner.state = daily.load()
+        self.runner._show_summary(set(), True)
+        self.assertIsNone(self.runner.summary.prosign_button)  # dreimal ist genug
+
     def test_summary_points_to_prosign_lessons_once(self):
         daily.save({"lesson": daily.POST_KOCH, "days": {}})
         self.app.lesson_var.set(koch.FINAL_LESSON)

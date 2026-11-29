@@ -545,7 +545,8 @@ beim Abbrechen.
   viel bis zur nächsten Lektion fehlt und das Tempo für morgen mit dem
   Grund. Lief der Hauptteil gut, gibt es einmal am Tag **Noch 5 Min** mit
   etwas anderem: deine Verwechslungen aus der Lektion, einen Rufz-Durchgang
-  oder Wörter. Nach Lektion 41 weist sie einmal auf die Betriebszeichen hin;
+  oder Wörter. Nach Lektion 41 weist sie auf die Betriebszeichen hin, bei Bedarf
+  nach 14 und nach 28 Tagen noch einmal (höchstens dreimal);
   **Lektion 42 einstellen** stellt sie oben ein.
 - **Nach einer Pause** von mindestens 14 Tagen begrüßt dich die Leiste. Sterne
   und Zahlen bleiben. Das Tempo startet etwas langsamer: je angefangene 14
