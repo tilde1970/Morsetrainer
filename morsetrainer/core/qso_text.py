@@ -1115,6 +1115,12 @@ DUP_PROBABILITY = 0.08
 DUP_AFTER_QSOS = 3
 
 
+# Antwort des Anrufers nach dem Austausch der Run-Station: „TU“, nur Rapport, „R“ (Verhältnis).
+CALLER_REPLY_WEIGHTS = (1, 4, 4)
+# Contests mit DX-Betrieb: Die Run-Station schließt manchmal mit „TU QRZ“.
+DX_CONTESTS = ("cqww", "wpx", "arrldx", "iaru")
+
+
 def _generate_contest(kind: str, count: int, pileup_probability: float = 0.0, slash: bool = False,
                       dup: bool = False) -> Qso:
     # WAG: DL arbeitet alle; ARRL DX: der Rest der Welt arbeitet W/VE.
@@ -1171,10 +1177,15 @@ def _generate_contest(kind: str, count: int, pileup_probability: float = 0.0, sl
             send(0, random.choice(["AGN?", "NR?", "?"]))
             send(station, f"{exchange} {exchange}")
         else:
-            send(station, random.choice([
+            # Der Anrufer sendet meist „R“ oder gleich den Rapport; „TU“ kommt von der Run-Station.
+            send(station, random.choices([
                 f"TU {_contest_rst()} {exchange}", f"{_contest_rst()} {exchange}", f"R {_contest_rst()} {exchange}",
-            ]))
-        send(0, random.choice(["TU", f"TU {run}", f"TU {run}", f"TU {run} {test}", "R TU"]))
+            ], weights=CALLER_REPLY_WEIGHTS)[0])
+        endings, weights = ["TU", f"TU {run}", f"TU {run} {test}", "R TU"], [2, 4, 2, 2]
+        if kind in DX_CONTESTS:
+            endings.append("TU QRZ")  # typisch im DX-Betrieb, im Contest eher selten
+            weights.append(1)
+        send(0, random.choices(endings, weights=weights)[0])
         rows.append((f"QSO {station}", ((call, TEXT), (exchange, exchange_kind))))
         if dup and dup_call is None and i + 1 >= DUP_AFTER_QSOS and random.random() < DUP_PROBABILITY:
             # Eine Station aus dem Log ruft noch einmal: Run-Station sagt DUP, kein neues QSO.

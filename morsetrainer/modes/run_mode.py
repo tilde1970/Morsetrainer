@@ -763,7 +763,7 @@ class RunModeFrame:
         elif correct_call:
             text = f"{caller.call} 5NN {caller.exchange}"
         else:
-            text = random.choice(["TU 5NN", "5NN", "R 5NN"]) + f" {caller.exchange}"
+            text = random.choices(["TU 5NN", "5NN", "R 5NN"], weights=qso_text.CALLER_REPLY_WEIGHTS)[0] + f" {caller.exchange}"
         self._caller_send(caller, text, random.uniform(*REPLY_DELAY))
 
     def _retry(self, caller: Caller, token: int):

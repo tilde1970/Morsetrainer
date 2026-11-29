@@ -219,6 +219,35 @@ class SlashAndCqVariantsTest(unittest.TestCase):
         for kind in ("wag", "arrldx", "iaru"):
             self.assertFalse(any("CQ DX" in t for t in seen[kind]), kind)
 
+    def test_tu_qrz_closes_only_dx_contests_and_rarely(self):
+        def endings(kind, runs=150):
+            texts = []
+            for _ in range(runs):
+                qso = qso_text.generate_qso(kind, qso_text.LENGTH_LONG)
+                texts += [text for station, text in qso.transmissions if station == 0]
+            return texts
+        for kind in qso_text.DX_CONTESTS:
+            texts = endings(kind)
+            qrz = [t for t in texts if "TU QRZ" in t]
+            self.assertTrue(qrz, kind)
+            self.assertLess(len(qrz), len(texts) * 0.3, kind)  # selten: 1 von 11 Abschlüssen
+        self.assertFalse([t for t in endings("wag") if "QRZ" in t])
+
+    def test_contest_callers_mostly_answer_with_r_or_the_report_alone(self):
+        self.assertEqual(qso_text.CALLER_REPLY_WEIGHTS, (1, 4, 4))  # TU : Rapport allein : R
+        firsts = {"TU": 0, "R": 0, "plain": 0}
+        for _ in range(120):
+            qso = qso_text.generate_qso("wpx", qso_text.LENGTH_LONG)
+            for station, text in qso.transmissions:
+                if station == 0:
+                    continue
+                word = text.split()[0]
+                if word in ("TU", "R"):
+                    firsts[word] += 1
+                elif word in ("5NN", "599") or word.isdigit():
+                    firsts["plain"] += 1
+        self.assertGreater(firsts["R"] + firsts["plain"], 3 * firsts["TU"])
+
     def test_ragchew_cq_sometimes_asks_for_dx(self):
         firsts = [qso_text.generate_qso(qso_text.RAGCHEW, qso_text.LENGTH_SHORT).transmissions[0][1]
                   for _ in range(200)]
