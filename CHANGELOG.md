@@ -1,5 +1,37 @@
 # Änderungen
 
+## 2.87
+
+- **Tagesübung, Wörter:** Nach Lektion 41 gehören Wörter wieder zum Ausklang:
+  Der Zyklus hat jetzt fünf Plätze (Rufzeichen, Kopfhör-QSO, Wörter,
+  Rufzeichen, Contest oder Band). Contest und Band wechseln dafür erst nach
+  zehn statt acht Tagen; einmalig kann sich dadurch die Reihenfolge der
+  Ausklänge verschieben.
+- **Tagesübung, Noch ein QSO:** Mit den Betriebszeichen und ab Tempo 15
+  (effektiv) bietet die Abendbilanz einmal je Woche ein freiwilliges,
+  normales Kopfhör-QSO an. Du hörst es einmal, ohne „Nochmal“ und ohne
+  Überspringen; zweimal Esc beendet es, dann kommt das Angebot beim nächsten
+  Üben wieder. Es zählt für das Kopfhörer-Diplom, nicht für die Sterne.
+- **Diplom Kopfhörer:** Für Silber und Gold zählen nur normale und lange
+  QSOs; kurze QSOs unterbrechen diese Folge nicht und verlängern sie nicht.
+  Bronze zählt weiter alle Längen. Die Diplomseite zeigt „n von 3 normalen
+  QSOs in Folge“. Es fällt keine Stufe weg; ein Silber- oder Gold-Datum kann
+  rückwirkend auf einen früheren Tag fallen.
+- **Tagesübung, Betriebszeichen:** Der Hinweis auf die Betriebszeichen
+  kommt nach 14 und nach 28 Tagen noch einmal, höchstens dreimal.
+- **QSO und Contest:** Längere Länderlisten mit je 20 Namen und Orten, der
+  Bezirk bei japanischen Rufzeichen mit 7J–7N und 8J–8N, HB0 als
+  Liechtenstein, kurze QSOs mit kurzen Namen und Orten, neue Abkürzungen
+  (QSP, QTC, BTU, MW, KW) mit Bedeutung im Wörterbuch. Im Contest antwortet
+  der Anrufer seltener nur mit TU, und die Run-Station schließt in
+  DX-Contests manchmal mit TU QRZ.
+- **Update unter Windows:** Lässt sich die alte exe nach dem Update nicht
+  gleich löschen, versucht der Morsetrainer es nach dem Start noch einige
+  Sekunden lang.
+- **Linux:** Das AppImage wird auf Ubuntu 22.04 gebaut und läuft dadurch
+  auch auf älteren Systemen. Das Release wartet jetzt auf den
+  PulseAudio-Test.
+
 ## 2.86
 
 - **Statistik, Auswertungen:** Die Karte zeigt nur noch eine Wochenübersicht:

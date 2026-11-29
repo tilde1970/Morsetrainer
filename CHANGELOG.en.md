@@ -1,5 +1,33 @@
 # Changes
 
+## 2.87
+
+- **Daily practice, words:** After lesson 41, words are part of the outro
+  again: the cycle now has five slots (callsigns, head-copy QSO, words,
+  callsigns, contest or band). Contest and band switch only after ten
+  instead of eight days; the order of outros may shift once because of this.
+- **Daily practice, one more QSO:** With the prosigns and from speed 15
+  (effective), the evening summary offers an optional normal head-copy QSO
+  once a week. You hear it once, without “Again” and without skipping; Esc
+  twice ends it, and the offer comes back next time you practice. It counts
+  for the Headphones award, not for the stars.
+- **Headphones award:** For Silver and Gold only normal and long QSOs count;
+  short QSOs neither break nor extend this run. Bronze still counts every
+  length. The awards page shows “n of 3 normal QSOs in a row”. No level is
+  lost; a Silver or Gold date may move back to an earlier day.
+- **Daily practice, prosigns:** The hint about the prosigns comes again
+  after 14 and after 28 days, three times at most.
+- **QSO and contest:** Longer country lists with 20 names and places each, the
+  district for Japanese callsigns with 7J–7N and 8J–8N, HB0 as
+  Liechtenstein, short QSOs with short names and places, new
+  abbreviations (QSP, QTC, BTU, MW, KW) with their meaning in the
+  dictionary. In contests the caller replies with only TU less often, and
+  the run station sometimes ends with TU QRZ in DX contests.
+- **Update on Windows:** If the old exe cannot be deleted right after the
+  update, the Morsetrainer keeps trying for a few seconds after the start.
+- **Linux:** The AppImage is built on Ubuntu 22.04 and therefore also runs
+  on older systems. The release now waits for the PulseAudio test.
+
 ## 2.86
 
 - **Statistics, evaluations:** The card now shows only a weekly overview: one
