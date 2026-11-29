@@ -316,8 +316,11 @@ class MorseTrainerApp:
         HelpWindow.version = __version__
         declined = self.saved_state.get("update_declined")
         self.update_declined = declined if isinstance(declined, str) else None  # „Später“ zu dieser Version
+        declined_on = self.saved_state.get("update_declined_on")
         try:
-            self.update_declined_on = date.fromisoformat(self.saved_state.get("update_declined_on"))
+            if not isinstance(declined_on, str):
+                raise TypeError("kein Datum gespeichert")
+            self.update_declined_on = date.fromisoformat(declined_on)
         except (TypeError, ValueError):
             self.update_declined_on = date.today() if self.update_declined else None
         self.update_available = None  # (Version, Neuerungen) des neueren Releases
