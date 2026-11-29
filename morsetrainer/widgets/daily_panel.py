@@ -309,6 +309,8 @@ def _outlook_text(outlook) -> str:
 def extra_label(offer) -> str:
     """Beschriftung des Angebots „Noch 5 Min“ (Verwechslungen, Rufz oder Wörter)."""
     kind, chars = offer
+    if kind == daily.QSO_HEAD:
+        return tr("Noch ein QSO, etwa {minutes} Min").format(minutes=chars)
     if kind == daily.CONFUSIONS:
         what = tr("Verwechslungen {chars}").format(chars=" ".join(chars))
     elif kind == daily.RUFZ:
@@ -316,6 +318,15 @@ def extra_label(offer) -> str:
     else:
         what = tr(stats.HISTORY_MODES["word"])
     return tr("Noch {minutes} Min: {what}").format(minutes=daily.EXTRA_MINUTES, what=what)
+
+
+def extra_spoken(offer) -> str:
+    """Angebot zum Vorlesen: „Min“ liest die Stimme nicht aus; beim QSO dazu, dass es
+    freiwillig ist, nur einmal gespielt wird und wie es aufhört."""
+    if offer[0] != daily.QSO_HEAD:
+        return extra_label(offer)
+    return tr("Noch ein QSO, etwa {minutes} Minuten. Freiwillig, du hörst es einmal, „Nochmal“ gibt es "
+              "dabei nicht. Zweimal Esc beendet.").format(minutes=offer[1])
 
 
 class DailyBar:
@@ -491,17 +502,18 @@ class DailyBar:
         """Startknopf freigeben bzw. sperren (etwa während eines Durchgangs)."""
         self.start_button.config(state="normal" if enabled else "disabled")
 
-    def update(self, blocks, current: int, elapsed_minutes: float, stars) -> None:
-        """`current`: Index des laufenden Blocks; davor ●, ab dann ○."""
+    def update(self, blocks, current: int, elapsed_minutes: float, stars, timed: bool = True) -> None:
+        """`current`: Index des laufenden Blocks; davor ●, ab dann ○. Ohne `timed`
+        (das freiwillige Zusatz-QSO) steht keine Zeit „von 10 Min“ da."""
         marks = []
         for index, block in enumerate(blocks):
             mark = "●" if index <= current else "○"
             marks.append(f"{mark} {tr(BLOCK_LABELS[block.kind])}")
         self.phases_var.set(" ── ".join(marks))
-        elapsed = min(elapsed_minutes, daily.TOTAL_MINUTES)
+        elapsed = min(elapsed_minutes, daily.TOTAL_MINUTES) if timed else 0
         self.progress.config(value=elapsed)
         self.time_var.set(tr("{elapsed} von {total} Min").format(
-            elapsed=minutes_text(elapsed), total=daily.TOTAL_MINUTES))
+            elapsed=minutes_text(elapsed), total=daily.TOTAL_MINUTES) if timed else tr("Zusatz-QSO"))
         self.stars_var.set(star_text(stars))
 
 
@@ -675,7 +687,7 @@ class EveningSummary:
             parts.append((tr("Neues Siegel: ") if len(seals) == 1 else tr("Neue Siegel: ")) + "; ".join(seals))
         parts.append(tr("Enter: Fertig."))
         if self.extra_button is not None:
-            parts.append(tr("Mit Tab: {label}.").format(label=self.extra_button.cget("text")))
+            parts.append(tr("Mit Tab: {label}.").format(label=extra_spoken(self.offer)))
         if self.prosign_button is not None:
             parts.append(tr("Mit Tab: {label}.").format(label=self.prosign_button.cget("text")))
         return ". ".join(part.rstrip(".") for part in parts if part) + "."

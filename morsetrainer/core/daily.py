@@ -616,6 +616,9 @@ BETTER, WORSE, HELD, FEW = "better", "worse", "held", "few"
 EXTRA = "extra"
 EXTRA_MINUTES = 5
 EXTRA_MIN_SHARE = TEMPO_DOWN_SHARE
+EXTRA_QSO = "extra_qso"   # Tag des letzten geprüften Zusatz-QSOs (Zustand der Tagesübung)
+EXTRA_QSO_DAYS = 7
+EXTRA_QSO_MAX_MINUTES = 10
 RUFZ_FROM_LESSON = 27   # Rufzeichen brauchen die erste Ziffer (Lektion 23) und genug Zeichen
 CONFUSIONS, RUFZ, WORD = "confusions", "rufz", "word"
 
@@ -997,11 +1000,23 @@ def today_numbers(state: dict, today: date) -> dict:
                           default=0)}
 
 
-def extra_offer(state: dict, today: date, lesson: int, confusion_chars: str):
-    """„Noch 5 Min“: (Art, Zeichensatz) oder None. Nur einmal am Tag und nur,
-    wenn der Hauptteil heute mindestens EXTRA_MIN_SHARE hatte; Inhalt
-    anders als heute: die häufigsten Verwechslungen, sonst ein
-    Rufz-Durchgang, sonst Wörter."""
+def extra_qso_due(state: dict, today: date) -> bool:
+    """Ist das letzte geprüfte Zusatz-QSO mindestens EXTRA_QSO_DAYS Tage her
+    (oder gab es noch keins)? Ein abgebrochenes oder ausgeschlagenes zählt nicht."""
+    last = state.get(EXTRA_QSO)
+    try:
+        return (today - date.fromisoformat(last)).days >= EXTRA_QSO_DAYS
+    except (TypeError, ValueError):
+        return True
+
+
+def extra_offer(state: dict, today: date, lesson: int, confusion_chars: str, qso_minutes=None):
+    """„Noch 5 Min“ oder „Noch ein QSO“: (Art, Zeichensatz bzw. bei QSO_HEAD die
+    geschätzten Minuten) oder None. Nur einmal am Tag und nur, wenn der
+    Hauptteil heute mindestens EXTRA_MIN_SHARE hatte. Ein normales
+    Kopfhör-QSO (`qso_minutes` gesetzt, wenn es heute geht) geht vor, sobald
+    das letzte EXTRA_QSO_DAYS Tage her ist; sonst Inhalt anders als heute: die
+    häufigsten Verwechslungen, ein Rufz-Durchgang, sonst Wörter."""
     entry = state.get("days", {}).get(today.isoformat(), {})
     main = _main_result(entry)
     if entry.get(EXTRA) or main is None:
@@ -1009,6 +1024,8 @@ def extra_offer(state: dict, today: date, lesson: int, confusion_chars: str):
     correct, total = _first_try(main)
     if not total or correct / total < EXTRA_MIN_SHARE:
         return None
+    if qso_minutes and extra_qso_due(state, today):
+        return QSO_HEAD, qso_minutes
     if len(confusion_chars) >= 2:
         return CONFUSIONS, confusion_chars
     if lesson >= RUFZ_FROM_LESSON:

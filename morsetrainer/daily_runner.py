@@ -11,6 +11,7 @@ beendet die ganze Tagesübung; bereits verdiente Sterne bleiben.
 Zwischen den Blöcken steht die Zwischenkarte, bis man mit Enter (oder dem
 Knopf) weitergeht; am Ende die Abendbilanz. Aus ihr startet „Noch 5 Min“ eine Zugabe:
 ein einzelner Block mit demselben Ablauf, danach ohne neue Bilanz."""
+import math
 import time
 import tkinter as tk
 from datetime import date
@@ -50,6 +51,12 @@ def block_text(block) -> str:
     3 Minuten.“"""
     return tr("Tagesübung, {block}: {mode}, {minutes} Minuten.").format(
         block=tr(BLOCK_LABELS[block.kind]), mode=mode_name(block), minutes=short_number(block.minutes))
+
+
+def extra_qso_text(block) -> str:
+    """Ansage vor dem Zusatz-QSO: freiwillig, einmal hören, kein „Nochmal“, der Ausweg."""
+    return tr("Zugabe, freiwillig: {mode}, etwa {minutes} Minuten. Du hörst es einmal, „Nochmal“ gibt es hier "
+              "nicht. Zweimal Esc beendet.").format(mode=mode_name(block), minutes=short_number(block.minutes))
 
 
 # Feste Einstellungen je Modus (Schlüssel wie settings() des Reiters).
@@ -150,7 +157,8 @@ class DailyRunner:
         elapsed = self.done_minutes
         if self.block_started is not None:
             elapsed += (time.time() - self.block_started) / 60
-        self.bar.update(self.blocks, self.index, elapsed, daily.stars_on(self.state, self.today))
+        self.bar.update(self.blocks, self.index, elapsed, daily.stars_on(self.state, self.today),
+                        timed=not self._extra_qso(self.blocks[self.index] if 0 <= self.index < len(self.blocks) else None))
         self.bar.set_skippable(self._skippable())
         self.tick_id = self.app.root.after(TICK_MS, self._tick)
 
@@ -162,6 +170,8 @@ class DailyRunner:
             elapsed += (time.time() - self.block_started) / 60
         stars = daily.stars_on(self.state, self.today)
         block = self.blocks[self.index]
+        if self._extra_qso(block):
+            return tr("Zusatz-QSO läuft. Du hörst es einmal. Zweimal Esc beendet.")
         text = tr("Tagesübung, {block}: {mode}, Block {n} von {total}, {elapsed} von {minutes} Minuten, {stars}.").format(
             block=tr(BLOCK_LABELS[block.kind]), mode=mode_name(block), n=self.index + 1, total=len(self.blocks),
             elapsed=minutes_text(min(elapsed, daily.TOTAL_MINUTES)), minutes=daily.TOTAL_MINUTES,
@@ -270,8 +280,27 @@ class DailyRunner:
         return [tr("Nach {days} Tagen Pause startest du etwas langsamer: {now} statt {before} WPM (effektiv). "
                    "Es wächst wieder mit.").format(days=days, now=now["effective"], before=before["effective"])]
 
+    def _extra_qso(self, block) -> bool:
+        """Ist `block` das freiwillige Zusatz-QSO?"""
+        return self.extra and block is not None and block.mode == daily.QSO_HEAD
+
+    def extra_qso_minutes(self, learned: str):
+        """Geschätzte Minuten des Zusatz-QSOs (aufgerundet, mit den Fragen), wenn es
+        heute angeboten werden kann: fällig, Tempo und Betriebszeichen wie beim
+        Kopfhör-Ausklang, Dauer höchstens EXTRA_QSO_MAX_MINUTES; sonst None."""
+        if not daily.extra_qso_due(self.state, self.today):
+            return None
+        tempo = self.state.get("tempo")
+        if not tempo or tempo["effective"] < daily.QSO_HEAD_MIN_EFFECTIVE or not all(
+                ch in learned for ch in koch.PROSIGN_ORDER):
+            return None
+        fw = tempo["effective"] if tempo["effective"] < tempo["wpm"] else None
+        estimate = estimate_minutes(qso_text.RAGCHEW, qso_text.LENGTH_NORMAL, tempo["wpm"], fw, samples=5)
+        minutes = math.ceil(estimate + daily.QSO_QUESTION_MINUTES)
+        return minutes if minutes <= daily.EXTRA_QSO_MAX_MINUTES else None
+
     def start_extra(self, offer) -> None:
-        """„Noch 5 Min“ aus der Abendbilanz: ein Block, einmal am Tag."""
+        """„Noch 5 Min“ oder „Noch ein QSO“ aus der Abendbilanz: ein Block, einmal am Tag."""
         if self.active or self.app.running_mode:
             return
         kind, chars = offer
@@ -289,6 +318,9 @@ class DailyRunner:
         if kind == daily.CONFUSIONS:
             block = daily.Block(daily.EXTRA, "single", daily.EXTRA_MINUTES)
             charset = chars
+        elif kind == daily.QSO_HEAD:
+            block = daily.Block(daily.EXTRA, daily.QSO_HEAD, chars, {"length": qso_text.LENGTH_NORMAL})
+            charset = daily.lesson_charset(lesson, review.boxed_chars())
         elif kind == daily.RUFZ:
             block = daily.Block(daily.EXTRA, "callsign", daily.EXTRA_MINUTES, {"rufz": True})
             charset = daily.lesson_charset(lesson, review.boxed_chars())
@@ -393,11 +425,13 @@ class DailyRunner:
         review.focus = self._focus(block) if block.kind == daily.WARMUP else set()
         settings = {**MODE_SETTINGS[block.mode], **block.params}
         preset = settings.pop(daily.BAND_PRESET, None)
-        text = self.skip_note + block_text(block)
+        extra_qso = self._extra_qso(block)
+        text = self.skip_note + (extra_qso_text(block) if extra_qso else block_text(block))
         self.last_note, self.skip_note = self.skip_note, ""
-        if block.mode in QSO_MODES:
+        skippable = block.mode in QSO_MODES and not extra_qso  # das freiwillige QSO ersetzt man nicht, man beendet es
+        if skippable:
             text += " " + tr("Überspringen mit {key}.").format(key=skip_key())
-        self.bar.set_skippable(block.mode in QSO_MODES)
+        self.bar.set_skippable(skippable)
         if preset:
             gain, own_filter = self._set_band(preset)
             if own_filter:
@@ -517,6 +551,8 @@ class DailyRunner:
         if self.aborting or stopped_early:
             result = {**result, "stopped": True}  # zählt nicht für die Bandstufe
         new_stars = daily.finish_block(self.state, self.today, block, result, self._refresh())
+        if self._extra_qso(block) and not (self.aborting or stopped_early):
+            self.state[daily.EXTRA_QSO] = self.today.isoformat()  # erst nach dem geprüften QSO
         daily.save(self.state)
         if self.aborting or stopped_early:
             self._finish(completed=False)
@@ -549,7 +585,7 @@ class DailyRunner:
         if not self.active or self.card_open or self.mode is None or self.skipping:
             return False
         block = self.blocks[self.index]
-        return block.mode in QSO_MODES and (self.mode.running or self.block_started is None)
+        return block.mode in QSO_MODES and not self._extra_qso(block) and (self.mode.running or self.block_started is None)
 
     def _swap_for_callsigns(self, block) -> None:
         self.bar.set_skippable(False)
@@ -670,7 +706,7 @@ class DailyRunner:
         elif not_started:
             note = tr("Tagesübung nicht begonnen.")
         elif self.extra:
-            note = tr("Zugabe geschafft.") if completed else tr("Zugabe beendet.")
+            note = self._extra_note(completed)
         else:
             note = end_note(completed, stars)
         self.bar.show_idle(note)
@@ -685,6 +721,22 @@ class DailyRunner:
         else:
             self._show_summary(stars, completed)
 
+    def _extra_note(self, completed: bool) -> str:
+        """Satz zum Ende der Zugabe; beim Zusatz-QSO mit dem Ergebnis der Fragen und
+        ohne „geschafft“, wenn welche fehlten."""
+        block = self.blocks[-1] if self.blocks else None  # die Zugabe hat nur diesen einen Block
+        if not self._extra_qso(block):
+            return tr("Zugabe geschafft.") if completed else tr("Zugabe beendet.")
+        if not completed:
+            return tr("Zusatz-QSO beendet. Beim nächsten Üben wird es wieder angeboten.")
+        last = (self.state.get("days", {}).get(self.today.isoformat(), {}).get("blocks") or [{}])[-1]
+        correct, total = last.get("correct", 0), last.get("total", 0)
+        if total and correct == total:
+            return tr("Zusatz-QSO fertig: {correct} von {total} Fragen richtig. Das zählt für das "
+                      "Kopfhörer-Diplom.").format(correct=correct, total=total)
+        return tr("Zusatz-QSO fertig: {correct} von {total} Fragen richtig. Für das Diplom zählt ein QSO ohne "
+                  "Fehler; die Folge beginnt wieder bei null.").format(correct=correct, total=total)
+
     def _show_summary(self, stars, completed: bool) -> None:
         """Öffnet die Abendbilanz, nach einer vollständigen Übung mit dem Angebot
         „Noch 5 Min“."""
@@ -697,7 +749,8 @@ class DailyRunner:
             charset = daily.lesson_charset(lesson, learned)
             confusions = app._confusion_charset(stats.recent_char_data(), stats.load_all_time())
             confusions = "".join(ch for ch in confusions if ch in charset)
-            offer = daily.extra_offer(self.state, self.today, lesson, confusions)
+            offer = daily.extra_offer(self.state, self.today, lesson, confusions,
+                                      qso_minutes=self.extra_qso_minutes(learned))
             try:
                 header_lesson = app.lesson_var.get()
             except tk.TclError:

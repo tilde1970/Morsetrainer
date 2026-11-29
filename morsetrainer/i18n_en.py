@@ -691,6 +691,27 @@ EN.update({
         "{missing} % more on the first try to reach lesson {lesson}",
     "Verwechslungen {chars}": "confusions {chars}",
     "Noch {minutes} Min: {what}": "{minutes} more min: {what}",
+    "Noch ein QSO, etwa {minutes} Min": "One more QSO, about {minutes} min",
+    "Noch ein QSO, etwa {minutes} Minuten. Freiwillig, du hörst es einmal, „Nochmal“ gibt es dabei nicht. "
+    "Zweimal Esc beendet.":
+        "One more QSO, about {minutes} minutes. Optional, you hear it once, there is no “Again”. "
+        "Esc twice ends it.",
+    "Zugabe, freiwillig: {mode}, etwa {minutes} Minuten. Du hörst es einmal, „Nochmal“ gibt es hier nicht. "
+    "Zweimal Esc beendet.":
+        "Bonus, optional: {mode}, about {minutes} minutes. You hear it once, there is no “Again” here. "
+        "Esc twice ends it.",
+    "Zusatz-QSO läuft. Du hörst es einmal. Zweimal Esc beendet.":
+        "Extra QSO running. You hear it once. Esc twice ends it.",
+    "Zusatz-QSO": "Extra QSO",
+    "Zusatz-QSO beendet. Beim nächsten Üben wird es wieder angeboten.":
+        "Extra QSO ended. It will be offered again next time you practice.",
+    "Zusatz-QSO fertig: {correct} von {total} Fragen richtig. Das zählt für das Kopfhörer-Diplom.":
+        "Extra QSO done: {correct} of {total} questions right. This counts for the Headphones award.",
+    "Zusatz-QSO fertig: {correct} von {total} Fragen richtig. Für das Diplom zählt ein QSO ohne Fehler; "
+    "die Folge beginnt wieder bei null.":
+        "Extra QSO done: {correct} of {total} questions right. For the award a QSO without mistakes counts; "
+        "the run starts again at zero.",
+
     "Weiter ▶": "Continue ▶",
     "Enter geht weiter, zweimal Esc beendet die Tagesübung": "Enter continues, Esc twice ends the daily practice",
     "Besser geworden (gegenüber der Vorwoche)": "Improved (compared with the week before)",

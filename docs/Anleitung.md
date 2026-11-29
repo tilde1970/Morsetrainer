@@ -545,7 +545,12 @@ beim Abbrechen.
   viel bis zur nächsten Lektion fehlt und das Tempo für morgen mit dem
   Grund. Lief der Hauptteil gut, gibt es einmal am Tag **Noch 5 Min** mit
   etwas anderem: deine Verwechslungen aus der Lektion, einen Rufz-Durchgang
-  oder Wörter. Nach Lektion 41 weist sie auf die Betriebszeichen hin, bei Bedarf
+  oder Wörter. Mit Betriebszeichen und ab Tempo 15 (effektiv) gibt es einmal je
+  Woche stattdessen **Noch ein QSO** (etwa 6 bis 10 Minuten, freiwillig): ein
+  normales Kopfhör-QSO mit Fragen, das du einmal hörst, ohne „Nochmal“ und ohne
+  „Block überspringen“; zweimal Esc beendet es. Es zählt für das Kopfhörer-Diplom
+  (Silber, Gold), nicht für die Sterne. Brichst du ab, wird es beim nächsten
+  Üben wieder angeboten. Nach Lektion 41 weist sie auf die Betriebszeichen hin, bei Bedarf
   nach 14 und nach 28 Tagen noch einmal (höchstens dreimal);
   **Lektion 42 einstellen** stellt sie oben ein.
 - **Nach einer Pause** von mindestens 14 Tagen begrüßt dich die Leiste. Sterne

@@ -882,6 +882,20 @@ class ReviewTest(unittest.TestCase):
         state["days"][TODAY.isoformat()][daily.EXTRA] = True
         self.assertIsNone(daily.extra_offer(state, TODAY, 30, "BD"))
 
+    def test_extra_qso_is_offered_weekly_and_only_after_a_checked_one(self):
+        state = {"lesson": 45, "days": {}}
+        daily.finish_block(state, TODAY, main_block(), main_result(90, 100))
+        self.assertEqual(daily.extra_offer(state, TODAY, 45, "BD", qso_minutes=7), (daily.QSO_HEAD, 7))
+        self.assertEqual(daily.extra_offer(state, TODAY, 45, "BD"), (daily.CONFUSIONS, "BD"))  # heute nicht möglich
+        state[daily.EXTRA_QSO] = (TODAY - timedelta(days=6)).isoformat()
+        self.assertEqual(daily.extra_offer(state, TODAY, 45, "BD", qso_minutes=7), (daily.CONFUSIONS, "BD"))
+        state[daily.EXTRA_QSO] = (TODAY - timedelta(days=7)).isoformat()
+        self.assertEqual(daily.extra_offer(state, TODAY, 45, "BD", qso_minutes=7), (daily.QSO_HEAD, 7))
+        state[daily.EXTRA_QSO] = "kaputt"
+        self.assertTrue(daily.extra_qso_due(state, TODAY))
+        state["days"][TODAY.isoformat()][daily.EXTRA] = True
+        self.assertIsNone(daily.extra_offer(state, TODAY, 45, "BD", qso_minutes=7))
+
 
 class PanelTextTest(unittest.TestCase):
     def test_tempo_lines_are_neutral_and_give_the_scale_after_koch(self):

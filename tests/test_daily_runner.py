@@ -641,6 +641,51 @@ class DailyRunnerTest(AppTestCase):
         self.assertIsNone(self.runner.summary)  # nach der Zugabe keine zweite Bilanz
         self.assertTrue(daily.load()["days"][date.today().isoformat()][daily.EXTRA])
 
+    def _extra_qso(self):
+        self.app.lesson_var.set(45)
+        self.runner.start_extra((daily.QSO_HEAD, 7))
+        return self.runner.blocks[0]
+
+    def test_extra_qso_is_a_normal_qso_without_skip_and_without_ten_minutes(self):
+        block = self._extra_qso()
+        self.assertEqual((block.kind, block.mode, block.minutes), (daily.EXTRA, daily.QSO_HEAD, 7))
+        self.assertEqual(block.params["length"], daily_runner.qso_text.LENGTH_NORMAL)
+        self.assertFalse(self.runner._skippable())
+        self.assertIn("Nochmal", daily_runner.extra_qso_text(block))
+        self.assertIn("Zweimal Esc", daily_runner.extra_qso_text(block))
+        self.assertNotIn("10", self.runner.spoken_status())
+        self.assertIn("Zweimal Esc", self.runner.spoken_status())
+        self.runner._tick()
+        self.assertNotIn("von 10", self.app.daily_bar.time_var.get())
+        self.runner.abort(quiet=True)
+
+    def test_extra_qso_marks_the_week_only_after_a_checked_qso(self):
+        block = self._extra_qso()
+        self.runner.aborting = True
+        mode = self.runner.mode
+        with mock.patch.object(mode, "daily_result", return_value={"minutes": 2.0}):
+            self.runner.on_block_end(mode)
+        self.assertNotIn(daily.EXTRA_QSO, daily.load())  # abgebrochen: das Angebot bleibt
+        self.runner.start_extra((daily.QSO_HEAD, 7))
+        mode = self.runner.mode
+        done = {"minutes": 6.0, "checked": True, "correct": 3, "total": 3}
+        with mock.patch.object(mode, "daily_result", return_value=done):
+            self.runner.on_block_end(mode)
+        self.assertEqual(daily.load()[daily.EXTRA_QSO], date.today().isoformat())
+        self.assertEqual(daily.stars_on(daily.load(), date.today()), [])  # Sterne unberührt
+
+    def test_extra_qso_result_note_has_no_praise_for_mistakes(self):
+        self._extra_qso()
+        self.runner.blocks = [self.runner.blocks[0]]
+        for correct, expected in ((3, "Diplom"), (1, "ohne Fehler")):
+            self.runner.state = {"days": {date.today().isoformat(): {"blocks": [{"correct": correct, "total": 3}]}}}
+            note = self.runner._extra_note(True)
+            self.assertIn(f"{correct} von 3 Fragen", note)
+            self.assertIn(expected, note)
+            self.assertNotIn("geschafft", note)
+            self.assertNotIn("Fakten", note)
+        self.runner.abort(quiet=True)
+
     def test_rufz_extra(self):
         self.app.lesson_var.set(35)  # genug Zeichen für Rufzeichen
         self.runner.start_extra((daily.RUFZ, ""))
