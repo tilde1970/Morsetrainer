@@ -221,6 +221,29 @@ class AwardsTest(unittest.TestCase):
         long = [result("qso_head", 1, length="Normal", **good)] * 3
         self.assertEqual(dates("headphones", data(results=short + long)), [day(0), day(1), day(1)])
 
+    def test_short_qsos_neither_break_nor_extend_the_silver_series(self):
+        good = dict(kind="ragchew", correct=3, total=3, replays=0, wpm=26)
+        normal = lambda day_: result("qso_head", day_, length="Normal", **good)
+        short = lambda day_: result("qso_head", day_, length="Kurz", **good)
+        mixed = [normal(0), short(0), normal(0), short(1), normal(1)]
+        self.assertEqual(dates("headphones", data(results=mixed)), [day(0), day(1), day(1)])
+        missed = result("qso_head", 1, length="Normal", kind="ragchew", correct=1, total=3, replays=0, wpm=26)
+        broken = [normal(0), normal(0), missed, normal(1), short(1), normal(1)]
+        self.assertEqual(dates("headphones", data(results=broken))[1], None)
+
+    def test_bronze_counts_every_length(self):
+        good = dict(kind="ragchew", correct=3, total=3, replays=0, wpm=26)
+        for lengths in (("Kurz",) * 3, ("Normal",) * 3, ("Kurz", "Normal", "Lang"), ("Lang", "Kurz", "Normal", "Kurz")):
+            rows = [result("qso_head", 0, length=n, **good) for n in lengths]
+            old = dates("headphones", data(results=rows))
+            self.assertIsNotNone(old[0], lengths)
+
+    def test_headphones_hint_counts_normal_qsos_in_a_row(self):
+        good = dict(kind="ragchew", correct=3, total=3, replays=0, wpm=16)
+        rows = [result("qso_head", 0, length="Kurz", **good)] * 3 + [result("qso_head", 1, length="Normal", **good)] * 2
+        status = awards.evaluate(data(results=rows), today=day(2))["headphones"]
+        self.assertEqual(status.hint[1], {"n": 2, "need": 3})
+
     def test_qso_awards_need_fast_chars_where_known(self):
         good = dict(kind="ragchew", correct=3, total=3, replays=0, wpm=16)
         slow = [result("qso_head", 0, char_wpm=16, **good)] * 3

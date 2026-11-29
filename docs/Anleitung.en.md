@@ -619,7 +619,10 @@ sent at 18 WPM or faster.
 - **WPX** (from 25): 100 / 400 / 1,200 / 2,000 different prefixes, right at
   the first attempt.
 - **Headphones** (from 41): 15 / 20 / 25 WPM effective, 3 normal QSOs in a
-  row with “Head copy + questions”, all questions right, without “Again”.
+  row with “Head copy + questions”, all questions right, without “Again”. Bronze counts every length. For Silver and Gold only normal
+  and long QSOs count: short ones neither break nor extend this run, a QSO
+  that was not understood breaks it. The awards page shows “n of 3 normal QSOs
+  in a row”.
 - **Confusion overcome** (from 5): 1 / 3 / 6 pairs from your most frequent
   confusions, confused at most once in 28 days.
 - **Endurance:** 10 / 50 / 150 / 365 days with ≥ 10 min of practice, not in

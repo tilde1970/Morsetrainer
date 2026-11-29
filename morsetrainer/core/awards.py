@@ -716,26 +716,50 @@ def _qso_understood(r: dict) -> bool:
     return bool(_num(r.get("total"))) and r.get("correct") == r.get("total") and not r.get("replays")
 
 
-def _headphones(data: Data) -> list:
-    """Kopfhörer: [(Tag, WPM)] nach je drei verstandenen normalen QSOs in Folge
-    (Kopfhören mit Fragen); das langsamste der drei zählt, mit kurzen QSOs
-    höchstens Bronze."""
-    events, run = [], []
+HEADPHONES_RUN = 3
+
+
+def _headphones_run(data: Data):
+    """Kopfhörer: ([(Tag, WPM)], Folge). Zwei Serien aus verstandenen QSOs
+    (Kopfhören mit Fragen): Bronze zählt alle Längen in Folge; Silber und Gold
+    zählen nur normale und lange QSOs, kurze brechen diese Serie nicht und
+    verlängern sie nicht (ein kurzes QSO ist eher Merken als Kopfhören über
+    längere Zeit). Ein nicht verstandenes QSO bricht beide. Je Dreierfolge
+    zählt das langsamste Tempo. Die Folge ist die laufende Länge der zweiten
+    Serie."""
+    events, any_run, long_run = [], [], []
+    bronze = BY_KEY["headphones"].targets[0]
     for r in data.results:
         if r.get("mode") != "qso_head" or r.get("kind") != RAGCHEW:
             continue
-        if _qso_understood(r):
-            run.append((_num(r.get("wpm")), r.get("length") == "Kurz"))
-            if len(run) >= 3:
-                wpm = min(w for w, _ in run[-3:])
-                # Silber und Gold nur mit normaler oder langer Länge: Ein kurzes
-                # QSO ist eher Merken als Kopfhören über längere Zeit.
-                if any(short for _, short in run[-3:]):
-                    wpm = min(wpm, BY_KEY["headphones"].targets[0])
-                events.append((r["day"], wpm))
-        else:
-            run = []
-    return events
+        if not _qso_understood(r):
+            any_run, long_run = [], []
+            continue
+        short = r.get("length") == "Kurz"
+        wpm = _num(r.get("wpm"))
+        any_run.append((wpm, short))
+        if len(any_run) >= HEADPHONES_RUN:
+            last = any_run[-HEADPHONES_RUN:]
+            found = min(w for w, _ in last)
+            events.append((r["day"], min(found, bronze) if any(k for _, k in last) else found))
+        if not short:
+            long_run.append(wpm)
+            if len(long_run) >= HEADPHONES_RUN:
+                events.append((r["day"], min(long_run[-HEADPHONES_RUN:])))
+    return events, len(long_run)
+
+
+def _headphones(data: Data) -> list:
+    return _headphones_run(data)[0]
+
+
+def _headphones_hint(data: Data, level: int):
+    """Silber und Gold: wie viele normale QSOs in Folge schon verstanden sind."""
+    if level < 1:
+        return None
+    _, run = _headphones_run(data)
+    return (N_("Silber und Gold: {n} von {need} normalen QSOs in Folge; kurze zählen hier nicht"),
+            {"n": run % HEADPHONES_RUN, "need": HEADPHONES_RUN})
 
 
 # Verwechslung überwunden: Paar war in einem 30-Tage-Fenster unter den
@@ -1020,7 +1044,8 @@ def evaluate(data: Data = None, today: date = None) -> dict:
         statuses["wal"].progress = _guarded("wal", lambda: wal_progress(data), None)
     hints = {"qrn": lambda level: _qrn_hint(qrn_runs, level),
              "contest": lambda level: _contest_hint(contest_runs, level),
-             "confusion": lambda level: _confusion_hint(confusion, today) if confusion else None}
+             "confusion": lambda level: _confusion_hint(confusion, today) if confusion else None,
+             "headphones": lambda level: _headphones_hint(data, level)}
     for key, hint in hints.items():
         status = statuses[key]
         if status.next_level is not None and not status.second_day:

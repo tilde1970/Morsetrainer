@@ -2023,6 +2023,8 @@ EN.update({
     "Silber und Gold mit der Länge Normal oder Lang":
         "3 normal QSOs in a row with “Head copy + questions”, all questions right, without “Again”, characters "
         "≥ 18 WPM; Silver and Gold with the length Normal or Long",
+    "Silber und Gold: {n} von {need} normalen QSOs in Folge; kurze zählen hier nicht":
+        "Silver and Gold: {n} of {need} normal QSOs in a row; short ones do not count here",
     "Verwechslung überwunden": "Confusion overcome",
     "Ein häufig verwechseltes Paar 28 Tage lang mit je ≥ 40 Versuchen höchstens einmal verwechselt":
         "A frequently confused pair confused at most once in 28 days with ≥ 40 attempts each",

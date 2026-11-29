@@ -613,7 +613,10 @@ gesendet sein müssen.
 - **WPX** (ab 25): 100 / 400 / 1.200 / 2.000 verschiedene Präfixe, beim ersten
   Versuch richtig.
 - **Kopfhörer** (ab 41): 15 / 20 / 25 WPM effektiv, 3 normale QSOs in Folge
-  mit „Kopfhören + Fragen“, alle Fragen richtig, ohne „Nochmal“.
+  mit „Kopfhören + Fragen“, alle Fragen richtig, ohne „Nochmal“. Bronze zählt alle Längen. Für Silber und
+  Gold zählen nur normale und lange QSOs: kurze brechen diese Folge nicht und
+  verlängern sie nicht, ein nicht verstandenes QSO bricht sie. Die Diplomseite
+  zeigt „n von 3 normalen QSOs in Folge“.
 - **Verwechslung überwunden** (ab 5): 1 / 3 / 6 Paare aus deinen häufigsten
   Verwechslungen, 28 Tage lang höchstens einmal verwechselt.
 - **Ausdauer:** 10 / 50 / 150 / 365 Tage mit ≥ 10 Min. Übung, nicht in Folge.
