@@ -153,7 +153,7 @@ einmal einstellt:
   zählen nicht für die Lernkartei und die Diplome, die an ihr hängen (Worked
   All Letters, Alle Ziffern). Der Haken **QSO oder Contest-Run im
   Ausklang der Tagesübung** ist standardmäßig an. Ohne ihn üben die
-  Ausklänge nach Koch nur Rufzeichen und Bandbedingungen (Letzteres ab
+  Ausklänge nach Koch nur Rufzeichen, Wörter und Bandbedingungen (Letzteres ab
   Tagestempo 15 WPM). Das gilt ab der nächsten Tagesübung.
 - **Sprache / Language:** Englisch einstellen. Das wirkt nach einem
   Neustart (unten im Fenster: **Jetzt neu starten**). Die Stimme im Reiter
@@ -444,8 +444,8 @@ Ausklang richten sich nach deinem Stand:
   Übungstag (2 Min).
 - **Nach Koch (Lektion 41 bestanden):** Aufwärmen mit Zeichen (2 Min),
   Hauptteil Am Stück mit Gruppen von 5 (4 Min), Ausklang (4 Min) im Wechsel:
-  Rufzeichen, QSO zum Kopfhören, Rufzeichen, Contest-Run mit Log oder
-  Bandbedingungen.
+  Rufzeichen, QSO zum Kopfhören, Wörter (mit Wendungen gemischt, als
+  Ganzes hören), Rufzeichen, Contest-Run mit Log oder Bandbedingungen.
 
 ### Die Bausteine
 

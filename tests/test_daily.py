@@ -88,32 +88,45 @@ class StageAndPlanTest(unittest.TestCase):
 
     def test_post_koch_outro_cycle(self):
         both = {daily.QSO_HEAD, daily.QSO_LOG}
-        modes = [daily.plan(daily.POST_KOCH, 0, turn, both, "wpx")[2] for turn in range(8)]
-        self.assertEqual([b.mode for b in modes[:4]], ["callsign", daily.QSO_HEAD, "callsign", daily.QSO_LOG])
-        self.assertEqual(modes[3].params, {"kind": "wpx"})
+        modes = [daily.plan(daily.POST_KOCH, 0, turn, both, "wpx")[2] for turn in range(10)]
+        self.assertEqual([b.mode for b in modes[:5]],
+                         ["callsign", daily.QSO_HEAD, "word", "callsign", daily.QSO_LOG])
+        self.assertEqual(modes[4].params, {"kind": "wpx"})
+        self.assertEqual(modes[2].params, {"content": "mixed"})  # Wörter und Wendungen wie ab Lektion 35
         self.assertTrue(all(b.minutes == daily.OUTRO_POST_MINUTES for b in modes))
-        # Passt kein QSO (oder fehlen die Betriebszeichen), bleibt es bei Rufzeichen.
-        self.assertEqual({daily.plan(daily.POST_KOCH, 0, turn)[2].mode for turn in range(4)}, {"callsign"})
+        # Passt kein QSO (oder fehlen die Betriebszeichen), bleiben Rufzeichen; die Wörter bleiben.
+        self.assertEqual({daily.plan(daily.POST_KOCH, 0, turn)[2].mode for turn in range(5)}, {"callsign", "word"})
         self.assertEqual(daily.plan(daily.POST_KOCH, 0, 1, {daily.QSO_LOG})[2].mode, "callsign")
-        for turn in range(4):
+        self.assertEqual(daily.plan(daily.POST_KOCH, 0, 2, set())[2].mode, "word")
+        for turn in range(5):
             blocks = daily.plan(daily.POST_KOCH, 0, turn, both)
             self.assertAlmostEqual(sum(b.minutes for b in blocks), daily.TOTAL_MINUTES)
 
+    def test_post_koch_cycle_shares(self):
+        """Fünf Plätze: Rufzeichen 2, Kopfhör-QSO, Wörter, Contest/Band je 1 von 5 Tagen."""
+        both = {daily.QSO_HEAD, daily.QSO_LOG}
+        modes = [daily.plan(daily.POST_KOCH, 0, turn, both, "wpx", "light")[2] for turn in range(20)]
+        counts = {}
+        for b in modes:
+            key = "band" if b.params.get("band") else b.mode
+            counts[key] = counts.get(key, 0) + 1
+        self.assertEqual(counts, {"callsign": 8, daily.QSO_HEAD: 4, "word": 4, daily.QSO_LOG: 2, "band": 2})
+
     def test_band_outro_takes_every_second_contest_run(self):
         both = {daily.QSO_HEAD, daily.QSO_LOG}
-        outros = [daily.plan(daily.POST_KOCH, 0, turn, both, "wpx", "light")[2] for turn in range(16)]
-        self.assertEqual([b.mode for b in outros[3::4]], [daily.QSO_LOG, "continuous", daily.QSO_LOG, "continuous"])
-        self.assertEqual(outros[7].params, {"content": "chars", "group_len": 5, "band": True,
+        outros = [daily.plan(daily.POST_KOCH, 0, turn, both, "wpx", "light")[2] for turn in range(20)]
+        self.assertEqual([b.mode for b in outros[4::5]], [daily.QSO_LOG, "continuous", daily.QSO_LOG, "continuous"])
+        self.assertEqual(outros[9].params, {"content": "chars", "group_len": 5, "band": True,
                                             daily.BAND_PRESET: "light"})
-        self.assertEqual(outros[7].minutes, daily.OUTRO_POST_MINUTES)
+        self.assertEqual(outros[9].minutes, daily.OUTRO_POST_MINUTES)
         # Noch keine Stufe (Tempo zu niedrig): Contest-Run wie bisher.
-        self.assertEqual(daily.plan(daily.POST_KOCH, 0, 7, both)[2].mode, daily.QSO_LOG)
+        self.assertEqual(daily.plan(daily.POST_KOCH, 0, 9, both)[2].mode, daily.QSO_LOG)
         # Passt kein Contest-Run, kommt das Band, ohne beides Rufzeichen.
-        self.assertEqual(daily.plan(daily.POST_KOCH, 0, 3, set(), "wpx", "medium")[2].params[daily.BAND_PRESET],
+        self.assertEqual(daily.plan(daily.POST_KOCH, 0, 4, set(), "wpx", "medium")[2].params[daily.BAND_PRESET],
                          "medium")
-        self.assertEqual(daily.plan(daily.POST_KOCH, 0, 7, set())[2].mode, "callsign")
+        self.assertEqual(daily.plan(daily.POST_KOCH, 0, 9, set())[2].mode, "callsign")
         # Die übrigen Plätze bleiben.
-        self.assertEqual([b.mode for b in outros[:3]], ["callsign", daily.QSO_HEAD, "callsign"])
+        self.assertEqual([b.mode for b in outros[:4]], ["callsign", daily.QSO_HEAD, "word", "callsign"])
 
     def test_band_level_rises_after_two_good_days_and_falls_back(self):
         state = {"days": {}}

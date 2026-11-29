@@ -70,17 +70,18 @@ MAIN_MIN_MINUTES = 4
 OUTRO_MINUTES = 2
 OUTRO_POST_MINUTES = 4
 
-# Ausklang nach Koch im Viererzyklus der Übungstage: Rufzeichen, QSO zum
-# Kopfhören, Rufzeichen, Contest-Run mit Log. Ein QSO kommt nur, wenn es mit
+# Ausklang nach Koch im Fünferzyklus der Übungstage: Rufzeichen, QSO zum
+# Kopfhören, Wörter (als Ganzes hören, wie vor Lektion 41), Rufzeichen,
+# Contest-Run mit Log. Ein QSO kommt nur, wenn es mit
 # den Fragen in den Ausklang passt (die Tagesübung bleibt bei zehn Minuten),
 # sonst Rufzeichen. QSO_HEAD, QSO_LOG: Modus des Blocks.
 QSO_HEAD, QSO_LOG = "qso_head", "qso_quiz"
-POST_CYCLE = ("callsign", QSO_HEAD, "callsign", QSO_LOG)
+POST_CYCLE = ("callsign", QSO_HEAD, "word", "callsign", QSO_LOG)
 QSO_QUESTION_MINUTES = 0.5   # Fragen beantworten bzw. Log ergänzen
 QSO_MAX_MINUTES = OUTRO_POST_MINUTES - QSO_QUESTION_MINUTES
 QSO_HEAD_MIN_EFFECTIVE = 15  # vorher fehlt die Grundlage fürs Kopfhören
 
-# Platz 4 des Zyklus wechselt zwischen Contest-Run und Bandbedingungen:
+# Der letzte Platz des Zyklus wechselt zwischen Contest-Run und Bandbedingungen:
 # Am Stück mit Zufallsgruppen unter einer Stufe aus band.PRESETS, ab
 # Tagestempo BAND_MIN_EFFECTIVE. Die Stufe steigt wie beim Diplom QRN-fest
 # nach zwei Tagen mit mindestens BAND_UP_SHARE auf „mittel“ und fällt nach
@@ -252,7 +253,7 @@ def plan(lesson: int, due_count: int, turn: int, qso=frozenset(), contest: str =
     die schwächsten Zeichen zurück, wenn es keine gibt). `turn`: Zahl der
     bisherigen Übungstage (practice_days); danach wechselt der Ausklang.
     Nach dem Kalender bekäme, wer jeden zweiten Tag übt, immer denselben.
-    Nach Koch: POST_CYCLE, QSOs nur, wenn sie in `qso` stehen (qso_outros);
+    Nach Koch: POST_CYCLE (mit Wörtern), QSOs nur, wenn sie in `qso` stehen (qso_outros);
     `contest`: Art des Contest-Runs für QSO_LOG. `band`: heutige Stufe für
     den Band-Ausklang (band_level), None: noch nicht; er ersetzt QSO_LOG in
     jedem zweiten Zyklus. Fehlt eins von beiden, kommt das andere, sonst
@@ -267,10 +268,12 @@ def plan(lesson: int, due_count: int, turn: int, qso=frozenset(), contest: str =
             band_turn = turn // len(POST_CYCLE) % 2 == 1
             if band and (band_turn or QSO_LOG not in qso):
                 outro_mode = BAND
-        if outro_mode not in qso and outro_mode not in ("callsign", BAND):
+        if outro_mode not in qso and outro_mode not in ("callsign", "word", BAND):
             outro_mode = "callsign"
         if outro_mode == BAND:
             outro = band_outro(band)
+        elif outro_mode == "word":
+            outro = Block(OUTRO, "word", outro_minutes, {"content": "mixed"})
         else:
             outro = Block(OUTRO, outro_mode, outro_minutes, {"kind": contest} if outro_mode == QSO_LOG else {})
         main_mode, main_params = "continuous", {"content": "chars", "group_len": 5}

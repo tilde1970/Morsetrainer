@@ -155,7 +155,7 @@ with Farnsworth the effective speed (“≈ 50 CPM effective” at 20/10).
   blocks do not count for the review box and the awards that depend on it
   (Worked All Letters, All digits). The tick box **QSO or contest run in
   the daily practice outro** is on by default. Without it, the wind-downs
-  after Koch only practise callsigns and band conditions (the latter from
+  after Koch only practise callsigns, words and band conditions (the latter from
   a daily speed of 15 WPM). This applies from the next daily practice.
 - **Sprache / Language:** switch the interface to English. It takes effect
   after a restart (**Restart now** at the bottom of the window). The voice
@@ -451,8 +451,8 @@ part and wind-down depend on your level:
   next (2 min).
 - **After Koch (lesson 41 passed):** warm-up with characters (2 min), main
   part Non-stop with groups of 5 (4 min), wind-down (4 min) in turn:
-  callsigns, QSO for head copy, callsigns, contest run with log or band
-  conditions.
+  callsigns, QSO for head copy, words (mixed with phrases, heard as a
+  whole), callsigns, contest run with log or band conditions.
 
 ### The parts
 
