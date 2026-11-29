@@ -1,5 +1,14 @@
 # Änderungen
 
+## 2.86
+
+- **Statistik, Auswertungen:** Die Karte zeigt nur noch eine Wochenübersicht:
+  je Woche eine Zeile mit Trefferquote und Fehlern je 100 Zeichen. Rückstand,
+  Fehlerarten je Woche, Ermüdung, Verwechslungspaare, Zeichen im Verlauf und
+  wackelige Zeichen stehen im neuen Fenster „Einzelheiten …“ (Escape
+  schließt, F11 liest vor). Die Knöpfe zum gezielten Üben bleiben in der
+  Karte.
+
 ## 2.85
 
 - **Statistik, Auswertungen:** Die Fehlerarten je Woche stehen wieder als

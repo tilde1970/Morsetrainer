@@ -1,5 +1,13 @@
 # Changes
 
+## 2.86
+
+- **Statistics, evaluations:** The card now shows only a weekly overview: one
+  line per week with the hit rate and errors per 100 characters. Lag, error
+  types per week, fatigue, confusion pairs, characters over time and shaky
+  characters are in the new “Details …” window (Escape closes it, F11 reads
+  it aloud). The buttons for targeted practice stay in the card.
+
 ## 2.85
 
 - **Statistics, evaluations:** The error types per week are again a simple
