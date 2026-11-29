@@ -98,13 +98,14 @@ def _overview_line(week: dict) -> str:
         head += " " + tr("(unvollständig)")
     if not week["chars"]:
         return f"{head}: " + tr("{n} Fehler").format(n=total)
-    return f"{head}: " + tr("{rate} Fehler je 100 Zeichen ({n} Fehler bei {chars} Zeichen)").format(
+    return f"{head}: " + tr("{pct} % richtig").format(pct=_pct((1 - total / week["chars"]) * 100)) + ", " + tr(
+        "{rate} Fehler je 100 Zeichen ({n} Fehler bei {chars} Zeichen)").format(
         rate=number(total / week["chars"] * 100, 1), n=total, chars=week["chars"])
 
 
 def overview_text(weeks: list) -> str:
     """Eine Zeile je Woche mit der Fehlerrate insgesamt, ohne Aufteilung nach Art:
-    „Woche ab 12.10.: 7,5 Fehler je 100 Zeichen (273 Fehler bei 3640 Zeichen)“."""
+    „Woche ab 12.10.: 92 % richtig, 7,5 Fehler je 100 Zeichen (273 Fehler bei 3640 Zeichen)“."""
     return "\n".join(_overview_line(week) for week in weeks)
 
 
