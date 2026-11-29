@@ -2026,8 +2026,8 @@ class MorseTrainerApp:
             jump_bar.columnconfigure(column, uniform="jump", weight=1)  # alle Knöpfe gleich breit
         jump_buttons = []
         # Auch unten einen Rücksprung, wo der Abschnitt höher ist als der sichtbare Rollbereich (bei 100 %
-        # Schrift: Diplome, Lebenslinie, Auswertungen, Fortschritt); kurze Abschnitte haben ihn nur oben.
-        tall = (awards_card, lifeline_card, self.insights_panel.card, progress_card)
+        # Schrift: Diplome, Lebenslinie, Fortschritt); kurze Abschnitte haben ihn nur oben.
+        tall = (awards_card, lifeline_card, progress_card)
         for index, (name, card) in enumerate(sections):
             button = ttk.Button(jump_bar, text=name, command=lambda card=card, name=name: self._jump_to(
                 scroller, card, tr("Abschnitt {name}.").format(name=name)))

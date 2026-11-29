@@ -14,6 +14,7 @@ from morsetrainer.core.morse import display_text
 from morsetrainer.i18n import N_, number, tr
 from morsetrainer.widgets import announcer, theme
 from morsetrainer.widgets.help_window import HelpWindow
+from morsetrainer.widgets.ui_widgets import ScrollableFrame, focus_keeper
 from morsetrainer.widgets.stats_widget import MODE_NAMES
 
 CAUSE_NAMES = {stats.HEARD: N_("verwechselt"), insights.SWAPPED: N_("vertauscht"),
@@ -86,6 +87,25 @@ def _week_line(week: dict, spoken: bool = False) -> str:
         spell = announcer.spell if spoken else display_text  # Satzzeichen liest die Stimme sonst nicht
         line += "; " + tr("nicht erkannt vor allem: {chars}").format(chars=", ".join(spell(ch) for ch in top))
     return line
+
+
+def _overview_line(week: dict) -> str:
+    total = sum(week["counts"].values())
+    head = tr("Woche ab {day}").format(day=_week_label(week["first"]))
+    if week["current"]:
+        head += " " + tr("(läuft noch)")
+    if week.get("partial"):
+        head += " " + tr("(unvollständig)")
+    if not week["chars"]:
+        return f"{head}: " + tr("{n} Fehler").format(n=total)
+    return f"{head}: " + tr("{rate} Fehler je 100 Zeichen ({n} Fehler bei {chars} Zeichen)").format(
+        rate=number(total / week["chars"] * 100, 1), n=total, chars=week["chars"])
+
+
+def overview_text(weeks: list) -> str:
+    """Eine Zeile je Woche mit der Fehlerrate insgesamt, ohne Aufteilung nach Art:
+    „Woche ab 12.10.: 7,5 Fehler je 100 Zeichen (273 Fehler bei 3640 Zeichen)“."""
+    return "\n".join(_overview_line(week) for week in weeks)
 
 
 def causes_text(weeks: list) -> str:
@@ -205,6 +225,9 @@ def wobbly_text(rows: list) -> str:
                      for ch, best, box in rows)
 
 
+SECTION_KEYS = ("lag", "causes", "fatigue", "pairs", "chars", "wobbly")
+
+
 class InsightsPanel:
     """Karte mit den Auswertungen; `refresh()` liest die Daten neu."""
     def __init__(self, parent, on_drill=None):
@@ -212,23 +235,77 @@ class InsightsPanel:
         sagt, was fehlt, wenn es zu wenige sind)."""
         self.on_drill = on_drill
         self.locked = False
-        box = theme.card(parent, tr("Auswertungen (letzte {days} Tage)").format(days=insights.INSIGHT_DAYS))
+        self.root = parent.winfo_toplevel()
+        self.window = None  # das Fenster mit den Einzelheiten, solange es offen ist
+        self.help_open = False
+        self.help_button = None
+        self.explanations = []  # (Text, Zahlenzeile davor): Erklärung steht direkt darunter
+        self.vars = {}
+        self.buttons = {}
+        self.drill = {"pairs": "", "weak": ""}
+        box = theme.card(parent, tr("Auswertungen"))
         # Oben ein Bedienelement: Der Sprung aus der Sprungzeile landet hier, im Blick, und die
         # Sprachausgabe bekommt die Texte, die Screenreader in Tk-Beschriftungen nicht lesen.
         ttk.Button(box, text=tr("Auswertungen vorlesen"), command=self.speak).pack(anchor="w")
-        theme.hint(box, wrap=560, text=tr(
-            "Die Auswertungen füllen sich mit dem Üben; was noch fehlt, steht jeweils dabei.")).pack(
+        ttk.Label(box, text=tr("Fehlerrate je Woche (letzte {weeks} Wochen)").format(weeks=insights.WEEKS_SHOWN),
+                  font=theme.HEADING).pack(anchor="w", pady=(6, 0))
+        self.overview_var = tk.StringVar(value="")
+        theme.fit_wrap(ttk.Label(box, textvariable=self.overview_var, justify="left"), 560).pack(
             anchor="w", pady=(2, 0))
+        theme.hint(box, wrap=560, text=tr(
+            "Weniger ist besser. Die Rate hängt auch von Tempo, Zeichensatz und Übungsart ab; die erste Woche "
+            "ist oft unvollständig. Rückstand, Fehlerarten, Ermüdung, Verwechslungspaare und wackelige Zeichen "
+            "stehen in den Einzelheiten.")).pack(anchor="w", pady=(2, 0))
+        details = ttk.Button(box, text=tr("Einzelheiten …"), command=self.open_details)
+        details.pack(anchor="w", pady=(6, 0))
+        announcer.name(details, tr("Einzelheiten zu den Auswertungen öffnen"))
+        self.card = box
+
+    def open_details(self) -> None:
+        """Eigenes Fenster mit allen Auswertungen; ein zweiter Aufruf holt es nach vorn."""
+        if self.window is not None:
+            self.window.lift()
+            self.window.focus_force()
+            return
+        self.restore_focus = focus_keeper(self.root)
+        self.window = window = tk.Toplevel(self.root)
+        window.title(tr("Auswertungen – Einzelheiten"))
+        window.configure(background=theme.BG)
+        window.transient(self.root)
+        window.geometry(theme.scaled_geometry(window, 640, 640))
+        outer = ttk.Frame(window, padding=12)
+        outer.pack(fill="both", expand=True)
+        bar = ttk.Frame(outer)  # zuerst gepackt: bleibt auch auf kleinem Bildschirm sichtbar
+        bar.pack(side="bottom", fill="x", pady=(10, 0))
+        close = ttk.Button(bar, text=tr("Schließen"), style="Accent.TButton", command=self.close_details)
+        close.pack(side="right")
+        holder = ttk.Frame(outer)
+        holder.pack(side="top", fill="both", expand=True)
+        self._build_details(ScrollableFrame(holder).inner)
+        window.bind("<Escape>", lambda e: self.close_details())
+        window.bind("<F11>", lambda e: self.speak())
+        window.protocol("WM_DELETE_WINDOW", self.close_details)
+        self.refresh()
+        close.focus_set()
+        announcer.say(tr("Einzelheiten zu den Auswertungen. F11 liest sie vor, Escape schließt."))
+
+    def close_details(self) -> None:
+        if self.window is None:
+            return
+        self.window.destroy()
+        self.window = None
+        self.vars, self.buttons, self.explanations, self.help_button = {}, {}, [], None
+        self.restore_focus()
+
+    def _build_details(self, box) -> None:
+        theme.hint(box, wrap=560, text=tr(
+            "Die Auswertungen füllen sich mit dem Üben; was noch fehlt, steht jeweils dabei.")).pack(anchor="w")
         # Die Erklärtexte (zusammen über 3000 Zeichen) stehen zugeklappt; ein Schalter zeigt alle.
         self.help_open = False
         self.help_button = ttk.Button(box, style="Flat.TButton", command=self._toggle_help)
         self.help_button.pack(anchor="w", pady=(2, 0))
         announcer.name(self.help_button, tr("Erklärungen zu den Auswertungen"),
                        value=lambda: tr("aufgeklappt") if self.help_open else tr("zugeklappt"))
-        self.explanations = []  # (Text, Zahlenzeile davor): Erklärung steht direkt darunter
-        self.vars = {}
-        self.buttons = {}
-        self.drill = {"pairs": "", "weak": ""}
         sections = (
             ("lag", tr("Rückstand beim Mitschreiben"), tr(
                 "So viele Zeichen hängst du im Reiter Am Stück hinter dem Ton her. Mehr Rückstand heißt, dass du "
@@ -289,13 +366,12 @@ class InsightsPanel:
             numbers = theme.fit_wrap(ttk.Label(box, textvariable=var, justify="left"), 560)
             numbers.pack(anchor="w", pady=(2, 0))
             self.explanations.append((theme.hint(box, wrap=560, text=explanation), numbers))
-            if key in ("causes", "pairs") and on_drill is not None:
+            if key in ("causes", "pairs") and self.on_drill is not None:
                 drill = "weak" if key == "causes" else "pairs"
                 button = ttk.Button(box, command=lambda drill=drill: self._start_drill(drill))
                 button.pack(anchor="w", pady=(4, 0))
                 self.buttons[drill] = button
         self._show_help()
-        self.card = box
 
     def _show_help(self) -> None:
         """Erklärtexte ein- oder ausblenden, Beschriftung des Schalters nachführen."""
@@ -325,6 +401,7 @@ class InsightsPanel:
     def _start_drill(self, drill: str) -> None:
         message = (tr("Noch zu wenige Verwechslungen zum gezielten Üben.") if drill == "pairs"
                    else tr("Noch zu wenige nicht erkannte Zeichen zum gezielten Üben."))
+        self.close_details()  # die Übung läuft im Hauptfenster
         self.on_drill(self.drill[drill], message)
 
     def set_locked(self, locked: bool) -> None:
@@ -351,7 +428,7 @@ class InsightsPanel:
             errorlog.record(*sys.exc_info(), version=version)
             data = None
         if data is None:
-            return {key: None for key in self.vars}
+            return {key: None for key in ("overview", *SECTION_KEYS)}
         pairs = []
         weeks = []
         char_rows = []
@@ -363,9 +440,9 @@ class InsightsPanel:
             return fatigue_text_by_mode(fatigue)
         guarded("fatigue", make_fatigue)
 
-        def make_causes():
+        def make_overview():
             weeks.extend(insights.causes_by_week(data))
-            return causes_text(weeks)
+            return overview_text(weeks)
 
         def make_pairs():
             pairs.extend(insights.confusion_trend(data))
@@ -373,7 +450,8 @@ class InsightsPanel:
         def make_chars():
             char_rows.extend(insights.char_trend(data))
             return chars_text(char_rows)
-        guarded("causes", make_causes)
+        guarded("overview", make_overview)
+        guarded("causes", lambda: None if texts["overview"] is None else causes_text(weeks))
         guarded("pairs", make_pairs)
         guarded("chars", make_chars)
         guarded("wobbly", lambda: wobbly_text(insights.wobbly()))
@@ -395,6 +473,8 @@ class InsightsPanel:
     def refresh(self):
         texts = self._texts()
         failed = tr("Nicht auswertbar, Einzelheiten im Fehlerprotokoll.")
+        overview = texts.get("overview")
+        self.overview_var.set(failed if overview is None else overview or tr("Noch keine Fehler in den letzten Wochen."))
         for key, (var, empty) in self.vars.items():
             text = texts.get(key)
             var.set(failed if text is None else text or texts.get("_" + key + "_empty", empty))

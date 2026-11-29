@@ -1980,14 +1980,14 @@ class DecimalTest(AppTestCase):
                 yield child
                 yield from walk(child)
         ups = [w for w in walk(self.app.root) if w.winfo_class() == "TButton" and w.cget("text") == "▲ Nach oben"]
-        self.assertEqual(len(ups), 11)  # oben in jedem der sieben Abschnitte, unten zusätzlich in den hohen vier
+        self.assertEqual(len(ups), 10)  # oben in jedem der sieben Abschnitte, unten zusätzlich in den hohen drei
         cards = {button.master for button in ups}
         self.assertEqual(len(cards), 7)
         for card in cards:
             self.assertEqual(card.pack_slaves()[0].cget("text"), "▲ Nach oben")  # erstes Element der Karte
         bottoms = [card for card in cards if card.pack_slaves()[-1].cget("text") == "▲ Nach oben"]
-        self.assertEqual(len(bottoms), 4)
-        self.assertIn(self.app.insights_panel.card, bottoms)
+        self.assertEqual(len(bottoms), 3)
+        self.assertNotIn(self.app.insights_panel.card, bottoms)  # die Karte zeigt nur die Wochenübersicht
         self.assertNotIn(self.app.review_button.master, bottoms)  # die kurzen Abschnitte nur oben
         self.root.deiconify()
         self.root.geometry("1024x600")
@@ -2081,6 +2081,8 @@ class DecimalTest(AppTestCase):
     def test_drill_buttons_name_the_characters_and_say_why_when_there_are_too_few(self):
         from morsetrainer.widgets import announcer
         panel = self.app.insights_panel
+        panel.open_details()
+        self.addCleanup(panel.close_details)
         self.app._refresh_all_time(with_awards=False)
         self.assertEqual(str(panel.buttons["pairs"].cget("state")), "disabled")
         said = []
@@ -2094,6 +2096,7 @@ class DecimalTest(AppTestCase):
         self.assertEqual(str(panel.buttons["pairs"].cget("state")), "normal")
         with mock.patch.object(announcer, "say", side_effect=lambda text, *a, **k: said.append(text)):
             panel.buttons["pairs"].invoke()
+        self.assertIsNone(panel.window)  # die Übung läuft im Hauptfenster, die Einzelheiten schließen sich
         self.assertTrue(self.app.charset_var.get().startswith("DU"))  # dazu Füllzeichen (mindestens 5 Zeichen)
         self.assertGreaterEqual(len(self.app.charset_var.get()), 5)
         self.assertTrue(self.app.weighted_var.get())
@@ -2119,6 +2122,8 @@ class DecimalTest(AppTestCase):
     def test_the_explanations_of_the_insights_are_collapsed_until_asked_for(self):
         from morsetrainer.widgets import announcer
         panel = self.app.insights_panel
+        panel.open_details()
+        self.addCleanup(panel.close_details)
         self.assertFalse(panel.help_open)
         self.assertEqual(panel.help_button.cget("text"), "▸ Was die Zahlen bedeuten")
         self.assertTrue(panel.explanations)
@@ -2137,10 +2142,35 @@ class DecimalTest(AppTestCase):
         self.assertEqual(said[-1], "Erklärungen zugeklappt.")
         self.assertTrue(all(label.winfo_manager() == "" for label, _ in panel.explanations))
 
-    def test_drill_buttons_are_locked_while_a_run_is_going(self):
+    def test_the_card_shows_only_the_weekly_error_rate_and_the_details_open_in_a_window(self):
         self._write_pair_sessions()
         self.app._refresh_all_time(with_awards=False)
         panel = self.app.insights_panel
+        self.assertIn("Fehler je 100 Zeichen", panel.overview_var.get())
+        self.assertNotIn("verwechselt", panel.overview_var.get())  # keine Aufteilung nach Art in der Übersicht
+        self.assertIsNone(panel.window)
+        self.assertEqual(panel.vars, {})
+        button = next(w for w in panel.card.winfo_children() if w.winfo_class() == "TButton"
+                      and w.cget("text") == "Einzelheiten …")
+        button.invoke()
+        self.addCleanup(panel.close_details)
+        self.assertIsNotNone(panel.window)
+        self.assertIn("D als U getippt", panel.vars["pairs"][0].get())
+        window = panel.window
+        panel.open_details()  # ein zweiter Aufruf öffnet kein zweites Fenster
+        self.assertIs(panel.window, window)
+        window.event_generate("<Escape>")
+        self.root.update()
+        panel.close_details()
+        self.assertIsNone(panel.window)
+        self.assertEqual(panel.buttons, {})
+
+    def test_drill_buttons_are_locked_while_a_run_is_going(self):
+        self._write_pair_sessions()
+        panel = self.app.insights_panel
+        panel.open_details()
+        self.addCleanup(panel.close_details)
+        self.app._refresh_all_time(with_awards=False)
         panel.set_locked(True)
         self.assertEqual(str(panel.buttons["pairs"].cget("state")), "disabled")
         panel.set_locked(False)
@@ -2149,11 +2179,13 @@ class DecimalTest(AppTestCase):
     def test_a_failing_insight_leaves_the_others_and_the_tab_working(self):
         from morsetrainer.core import errorlog, insights
         self._write_pair_sessions()
+        panel = self.app.insights_panel
+        panel.open_details()
+        self.addCleanup(panel.close_details)
         with mock.patch.object(insights, "fatigue", side_effect=ValueError("kaputt")), \
                 mock.patch.object(errorlog, "record") as record:
             self.app._refresh_all_time(with_awards=False)
         record.assert_called_once()
-        panel = self.app.insights_panel
         self.assertIn("Nicht auswertbar", panel.vars["fatigue"][0].get())
         self.assertIn("D als U getippt", panel.vars["pairs"][0].get())
 
