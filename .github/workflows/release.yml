@@ -28,6 +28,9 @@ jobs:
       options: --privileged
     env:
       DEBIAN_FRONTEND: noninteractive
+    defaults:
+      run:
+        shell: bash  # im Container gilt sonst sh (dash) ohne `set -o pipefail`
     steps:
       # Im nackten Container fehlen die Werkzeuge, die das Runner-Image mitbringt (sudo, curl, git,
       # binutils für PyInstaller, ca-certificates).
