@@ -456,9 +456,9 @@ class MorseTrainerApp:
         return storage.load_json(WINDOW_STATE_FILE, {})
 
     def _initial_geometry(self) -> str:
-        geometry = self.saved_state.get("geometry")
-        if not (isinstance(geometry, str) and self._geometry_fits_screen(geometry)):
-            geometry = DEFAULT_GEOMETRY
+        saved = self.saved_state.get("geometry")
+        geometry: str = saved if isinstance(saved, str) and self._geometry_fits_screen(saved) \
+            else DEFAULT_GEOMETRY
         # Nie größer als der Bildschirm (Standard 720×900 auf kleinen Anzeigen,
         # gemerkte Größe von einem größeren Monitor).
         max_width = self.root.winfo_screenwidth() - 40
