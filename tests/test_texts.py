@@ -327,8 +327,9 @@ class DupTest(unittest.TestCase):
 
     def test_no_dup_unless_learned(self):
         for qso in self._runs(False):
-            self.assertFalse(any("DUP" in text for _, text in qso.transmissions))
-            self.assertNotIn("DUP", " ".join(q for q, _ in qso.facts))
+            # Als Wort: ein zufälliges Rufzeichen wie JR1DUP enthält die Buchstaben ohnehin.
+            self.assertFalse(any("DUP" in text.split() for _, text in qso.transmissions))
+            self.assertNotIn("DUP", " ".join(q for q, _ in qso.facts).split())
 
     def test_dup_is_a_second_call_of_a_logged_station_and_no_new_row(self):
         seen = 0
