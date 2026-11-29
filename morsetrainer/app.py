@@ -463,9 +463,12 @@ class MorseTrainerApp:
         # gemerkte Größe von einem größeren Monitor).
         max_width = self.root.winfo_screenwidth() - 40
         max_height = self.root.winfo_screenheight() - SCREEN_MARGIN
-        return re.sub(r"^(\d+)x(\d+)",
-                      lambda m: f"{min(max(int(m.group(1)), MIN_WIDTH), max_width)}"
-                                f"x{min(max(int(m.group(2)), MIN_HEIGHT), max_height)}", geometry)
+
+        def clamp(m: re.Match[str]) -> str:
+            return (f"{min(max(int(m.group(1)), MIN_WIDTH), max_width)}"
+                    f"x{min(max(int(m.group(2)), MIN_HEIGHT), max_height)}")
+
+        return re.sub(r"^(\d+)x(\d+)", clamp, geometry)
 
     def _geometry_fits_screen(self, geometry: str) -> bool:
         match = re.match(r"(\d+)x(\d+)(?:\+(-?\d+)\+(-?\d+))?", geometry)
