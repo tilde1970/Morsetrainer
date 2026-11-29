@@ -13,7 +13,8 @@ Hinweis.
 
 Windows: Eine laufende exe lässt sich nicht überschreiben, aber
 umbenennen. Die alte wird zu Morsetrainer.old.exe und beim nächsten Start
-entfernt (cleanup)."""
+entfernt (cleanup); hält das alte Programm sie noch fest, versucht ein
+Hintergrund-Thread es einige Sekunden lang weiter."""
 import hashlib
 import http.client
 import json
@@ -21,6 +22,8 @@ import os
 import re
 import subprocess
 import sys
+import threading
+import time
 import urllib.request
 from pathlib import Path
 
@@ -35,6 +38,8 @@ MAX_API_BYTES = 1 << 20
 CHUNK = 1 << 16
 # Kleiner ist kein Morsetrainer, sondern z. B. eine Fehlerseite.
 MIN_SIZE = 5_000_000
+CLEANUP_TRIES = 10     # so oft wird eine noch gesperrte alte Programmdatei erneut zu löschen versucht
+CLEANUP_DELAY_S = 2.0  # mit dieser Pause dazwischen
 # Größer ist es auch keiner (heute etwa 60 MB); schützt vor einem endlosen Download.
 MAX_SIZE = 300_000_000
 MAGIC = {WINDOWS_ASSET: b"MZ", APPIMAGE_ASSET: b"\x7fELF"}
@@ -254,7 +259,10 @@ def cleanup() -> None:
     if found is None:
         return
     target, _ = found
-    _remove(_old_path(target))
+    old = _old_path(target)
+    if not _remove(old):
+        # Windows: Das alte Programm läuft nach dem Neustart noch kurz und hält seine Datei fest.
+        threading.Thread(target=_remove_later, args=(old,), daemon=True).start()
     _remove(target.with_name(target.name + ".new"))
 
 
@@ -262,8 +270,21 @@ def _old_path(target: Path) -> Path:
     return target.with_name(target.stem + ".old" + target.suffix)
 
 
-def _remove(path: Path) -> None:
+def _remove(path: Path) -> bool:
+    """Löscht `path`; True, wenn es danach nicht mehr da ist (auch wenn es fehlte)."""
     try:
         path.unlink()
+    except FileNotFoundError:
+        return True
     except OSError:
-        pass
+        return False
+    return True
+
+
+def _remove_later(path: Path, tries: int = CLEANUP_TRIES, delay: float = CLEANUP_DELAY_S, sleep=time.sleep) -> bool:
+    """Versucht das Löschen einer noch gesperrten Datei einige Male mit Pause dazwischen."""
+    for _ in range(tries):
+        sleep(delay)
+        if _remove(path):
+            return True
+    return False

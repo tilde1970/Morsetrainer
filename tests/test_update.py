@@ -126,6 +126,43 @@ class InstallTest(unittest.TestCase):
         self.assertFalse(old.exists())
         self.assertTrue(self.target.exists())
 
+    def test_a_locked_old_exe_is_removed_a_little_later(self):
+        old = self.dir / "Morsetrainer.old.exe"
+        old.write_bytes(b"MZ old")
+        real_unlink = Path.unlink
+        locked = [3]
+
+        def unlink(path, *args, **kwargs):
+            if path == old and locked[0] > 0:
+                locked[0] -= 1
+                raise PermissionError("in Benutzung")
+            return real_unlink(path, *args, **kwargs)
+        pauses = []
+        with mock.patch.object(Path, "unlink", unlink):
+            self.assertTrue(update._remove_later(old, tries=5, delay=2, sleep=pauses.append))
+        self.assertFalse(old.exists())
+        self.assertEqual(pauses, [2, 2, 2, 2])  # drei Fehlversuche, der vierte klappt
+
+    def test_a_locked_old_exe_that_stays_locked_is_given_up_on(self):
+        old = self.dir / "Morsetrainer.old.exe"
+        old.write_bytes(b"MZ old")
+        with mock.patch.object(Path, "unlink", side_effect=PermissionError("in Benutzung")):
+            self.assertFalse(update._remove_later(old, tries=3, delay=0, sleep=lambda s: None))
+        self.assertTrue(old.exists())
+
+    def test_cleanup_starts_a_retry_only_when_the_old_exe_is_still_there(self):
+        old = self.dir / "Morsetrainer.old.exe"
+        old.write_bytes(b"MZ old")
+        with mock.patch.object(update, "installed", return_value=(self.target, update.WINDOWS_ASSET)), \
+                mock.patch.object(update.threading, "Thread") as thread:
+            with mock.patch.object(Path, "unlink", side_effect=PermissionError("in Benutzung")):
+                update.cleanup()
+            self.assertEqual(thread.call_count, 1)
+            thread.reset_mock()
+            update.cleanup()  # jetzt ohne Sperre: gelöscht, kein Wiederholen
+            self.assertEqual(thread.call_count, 0)
+        self.assertFalse(old.exists())
+
     def test_appimage_is_replaced_and_executable(self):
         self.target.unlink()
         self.target = self.dir / "Morsetrainer-x86_64.AppImage"
