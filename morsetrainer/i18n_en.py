@@ -1119,13 +1119,15 @@ MEANINGS = {
     "QRZ": "who is calling?", "QSB": "fading", "QSK": "full break-in (listening between characters)",
     "QSL": "confirmation", "QSO": "contact", "QSY": "change of frequency",
     "QTH": "location", "QTR": "time",
+    "QSP": "relay (pass a message on to a third station)",
+    "QTC": "messages (in the WAE contest: a reported QSO)",
     # Abkürzungen
     "ABT": "about", "AGN": "again", "ANT": "antenna",
     "BK": "break – over to you", "CFM": "confirm", "CL": "closing the station",
     "CPY": "copy", "CQ": "general call", "CUAGN": "see you again",
     "CUL": "see you later", "DE": "from", "DR": "dear",
     "ES": "and", "FB": "fine business – great", "FER": "for", "GA": "good afternoon / go ahead",
-    "GB": "goodbye", "GD": "good day", "GE": "good evening", "GL": "good luck",
+    "GB": "goodbye", "GD": "good, good day (also in GD DX: good luck with DX)", "GE": "good evening", "GL": "good luck",
     "GM": "good morning", "GN": "good night", "HI": "laughter", "HR": "here",
     "HW": "how (copy)?", "MNI": "many", "NR": "number / near",
     "NW": "now", "OM": "old man – fellow ham", "OP": "operator",
@@ -1136,7 +1138,7 @@ MEANINGS = {
     "UR": "your/you are", "VY": "very", "WX": "weather",
     "XYL": "wife", "YL": "young lady – female operator", "73": "best regards",
     "88": "love and kisses", "5NN": "report 599 (cut numbers)", "599": "best report",
-    "TEST": "contest call", "UP": "listening higher up in frequency", "NIL": "nothing / not in log (in a contest)",
+    "TEST": "contest call", "UP": "listening higher up in frequency (split); for antennas also: height above ground, e.g. UP 12M (not the 12 m band)", "NIL": "nothing / not in log (in a contest)",
     "RR": "roger – received", "RE": "regarding",
     # Wörter aus typischen QSOs
     "VERT": "vertical antenna",
@@ -1157,6 +1159,8 @@ MEANINGS = {
     "HV": "have", "BTW": "by the way",
     "SN": "soon", "BN": "been", "OPR": "operator", "HNY": "happy new year",
     "WKG": "working", "CONDS": "propagation conditions",
+    "BTU": "back to you", "MW": "milliwatt (also megawatt, medium wave)",
+    "KW": "kilowatt (in German also shortwave)",
     "R": "roger – received", "K": "over – go ahead",
     "(": "KN – only the called station may reply", "*": "SK – end of contact",
     # Wendungen
@@ -1183,6 +1187,9 @@ MEANINGS = {
     "RR TU": "received, thanks", "TNX QSO": "thanks for the contact", "GM ES TNX": "good morning and thanks",
     "73 TU EE": "best regards, thanks (dit dit)", "TU 73 *": "thanks, best regards, end", "OP HR IS": "operator here is",
     "UR NAME?": "your name?", "PSE QSL": "please confirm",
+    "QSP?": "will you relay to …?", "PSE QSP": "please relay", "TNX QSP": "thanks for relaying",
+    "QTC?": "how many messages do you have?", "QTC 3/7": "WAE contest: third series of seven reported QSOs",
+    "GD DX": "good luck with DX",
 }
 
 # --- modes/sequence_mode.py (Gruppen, Wörter, Rufzeichen) ---

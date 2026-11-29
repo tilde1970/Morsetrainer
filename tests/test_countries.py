@@ -40,6 +40,53 @@ class CountryTableTest(unittest.TestCase):
                 self.assertIn(q._qth_for(f"OE{digit}ABC", oe), cities)
         self.assertIn(q._qth_for("OE0ABC", oe), oe.qths)
 
+    def test_japanese_district_is_the_digit_after_the_prefix(self):
+        for call, digit in (("JA1ABC", "1"), ("JH3ABC", "3"), ("7K1BZM", "1"), ("8J4XYZ", "4"), ("7N2AB", "2"),
+                            ("JR0ABC", "0"), ("DL1ABC", "1"), ("W7ABC", "7"), ("VE3XYZ", "3")):
+            self.assertEqual(q._district(call), digit, call)
+
+    def test_japanese_and_swiss_qth_follow_the_digit(self):
+        ja = q._country_of("JA1ABC")
+        self.assertEqual(sorted(ja.qths_by_district), list("0123456789"))
+        for call in ("JA1ABC", "7K2XYZ", "JH3ABC", "8N8AB", "JR0ABC"):
+            for _ in range(20):
+                self.assertIn(q._qth_for(call, ja), ja.qths_by_district[q._district(call)], call)
+        hb = q._country_of("HB0ABC")
+        for _ in range(20):
+            self.assertIn(q._qth_for("HB0ABC", hb), ("VADUZ", "SCHAAN", "TRIESEN", "BALZERS", "MAUREN"))
+            self.assertIn(q._qth_for("HB9ABC", hb), hb.qths)
+
+    def test_the_extended_lists_are_big_clean_and_sendable(self):
+        from morsetrainer.core.morse import MORSE_CODE
+        from morsetrainer.core.words import PLAIN_WORDS, WORDS
+        for key in ("DL", "G", "F", "I", "OK", "SP", "PA", "ON", "OE", "HB", "OZ", "SM", "JA", "W"):
+            country = next(c for c in q.COUNTRIES if c.key == key)
+            pools = [("names", country.names)]
+            if key != "OE":
+                pools.append(("qths", country.qths))
+            for what, pool in pools:
+                self.assertEqual(len(pool), len(set(pool)), (key, what))
+                self.assertGreaterEqual(len(pool), 15, (key, what))
+                for item in pool:
+                    self.assertTrue(set(item) <= set(MORSE_CODE) | {" "}, (key, item))
+                    self.assertNotIn(item, WORDS, (key, item))  # ein Ort ist kein Wort der Wörter-Übung
+                    self.assertNotIn(item, PLAIN_WORDS, (key, item))
+            for district, cities in (country.qths_by_district or {}).items():
+                self.assertEqual(len(cities), len(set(cities)), (key, district))
+
+    def test_short_qsos_use_only_short_names_and_places(self):
+        self.assertEqual(q._for_length(("HANS", "STUTTGART", "DEN HAAG", "KIEL", "ULM", "BONN", "KOELN"),
+                                       q.LENGTH_SHORT), ("HANS", "KIEL", "ULM", "BONN", "KOELN"))
+        long_pool = ("STUTTGART", "BIELEFELD", "PADERBORN", "KIEL")
+        self.assertEqual(q._for_length(long_pool, q.LENGTH_SHORT), long_pool)  # zu wenig Kurze: voller Pool
+        self.assertEqual(q._for_length(("HANS", "STUTTGART"), q.LENGTH_NORMAL), ("HANS", "STUTTGART"))
+        for _ in range(300):
+            station = q._make_station(length=q.LENGTH_SHORT)
+            short_names = [n for n in q._country_of(station.call).names if len(n) <= q.SHORT_MAX_LEN
+                           and " " not in n]
+            if len(short_names) >= q.MIN_SHORT_POOL:
+                self.assertIn(station.name, short_names, station.call)
+
     def test_canada_province_and_zones(self):
         ve = q._country_of("VE3ABC")
         self.assertEqual(q._province("VE3ABC"), ("ON",))

@@ -83,56 +83,115 @@ class Country:
 COUNTRIES = [
     Country("DL", r"D[A-R][0-9]", ("DL", "DK", "DJ", "DO", "DF", "DG"), 14,
             ("HANS", "PETER", "KLAUS", "UWE", "JENS", "FRANK", "MICHAEL", "ANDREAS", "THOMAS",
-             "WOLFGANG", "JUERGEN", "STEFAN", "SABINE", "ANJA", "DIRK", "HOLGER"),
+             "WOLFGANG", "JUERGEN", "STEFAN", "SABINE", "ANJA", "DIRK", "HOLGER", "BERND", "RALF",
+             "MATTHIAS", "RAINER"),
             ("BERLIN", "HAMBURG", "MUENCHEN", "KOELN", "OELDE", "MUENSTER", "DRESDEN", "LEIPZIG",
-             "BREMEN", "HANNOVER", "STUTTGART", "KIEL", "ROSTOCK", "BIELEFELD", "KASSEL", "ERFURT")),
+             "BREMEN", "HANNOVER", "STUTTGART", "KIEL", "ROSTOCK", "BIELEFELD", "KASSEL", "ERFURT",
+             "PADERBORN", "AACHEN", "FREIBURG", "DORTMUND")),
     Country("F", r"(F|T[HMOPQVX]|H[W-Y])[0-9]", ("F",), 14,
-            ("JEAN", "PIERRE", "MICHEL", "ALAIN", "PHILIPPE", "PATRICK", "BERNARD"),
-            ("PARIS", "LYON", "MARSEILLE", "TOULOUSE", "NANTES", "BORDEAUX", "LILLE", "DIJON")),
+            ("JEAN", "PIERRE", "MICHEL", "ALAIN", "PHILIPPE", "PATRICK", "BERNARD", "DANIEL",
+             "CHRISTIAN", "FRANCOIS", "GILLES", "JACQUES", "SERGE", "YVES", "DIDIER", "ERIC",
+             "LAURENT", "ANDRE", "GERARD", "DENIS"),
+            ("PARIS", "LYON", "MARSEILLE", "TOULOUSE", "NANTES", "BORDEAUX", "LILLE", "DIJON",
+             "STRASBOURG", "RENNES", "MONTPELLIER", "GRENOBLE", "ROUEN", "BREST", "LIMOGES",
+             "TOURS", "ORLEANS", "METZ", "AMIENS", "REIMS")),
     Country("GM", r"(G[MS]|M[MS]|2[MA])[0-9]", ("GM", "MM", "GS"), 14,
             ("ANGUS", "IAN", "JOHN", "DOUGLAS", "ALAN"),
             ("EDINBURGH", "GLASGOW", "ABERDEEN", "DUNDEE", "INVERNESS")),
     Country("G", r"(G|M|2E)[0-9]", ("G", "M"), 14,
-            ("JOHN", "DAVID", "PAUL", "MIKE", "STEVE", "CHRIS", "RICHARD", "PETE"),
-            ("LONDON", "LEEDS", "YORK", "BRISTOL", "LEICESTER", "OXFORD", "NORWICH", "EXETER")),
+            ("JOHN", "DAVID", "PAUL", "MIKE", "STEVE", "CHRIS", "RICHARD", "PETE", "TONY", "ANDY",
+             "COLIN", "GRAHAM", "KEITH", "NEIL", "ROGER", "BRIAN", "MARTIN", "DEREK", "TREVOR",
+             "GEOFF"),
+            ("LONDON", "LEEDS", "YORK", "BRISTOL", "LEICESTER", "OXFORD", "NORWICH", "EXETER",
+             "MANCHESTER", "BIRMINGHAM", "LIVERPOOL", "SHEFFIELD", "NOTTINGHAM", "CAMBRIDGE",
+             "SWINDON", "PLYMOUTH", "DERBY", "CARLISLE", "IPSWICH", "LINCOLN")),
     Country("I", r"I[A-Z]?[0-9]", ("I", "IK", "IZ", "IW"), 15,
-            ("MARCO", "LUCA", "GIOVANNI", "PAOLO", "FRANCO", "GIUSEPPE"),
-            ("ROMA", "MILANO", "TORINO", "NAPOLI", "BOLOGNA", "FIRENZE", "GENOVA")),
+            ("MARCO", "LUCA", "GIOVANNI", "PAOLO", "FRANCO", "GIUSEPPE", "ANDREA", "STEFANO",
+             "ROBERTO", "ALESSANDRO", "ANTONIO", "MAURO", "ENZO", "SERGIO", "CLAUDIO", "FABIO",
+             "MASSIMO", "GIANNI", "ANGELO", "PIERO"),
+            ("ROMA", "MILANO", "TORINO", "NAPOLI", "BOLOGNA", "FIRENZE", "GENOVA", "VERONA",
+             "PADOVA", "BARI", "PALERMO", "CATANIA", "TRIESTE", "PARMA", "BRESCIA", "PISA", "UDINE",
+             "MODENA", "PERUGIA", "ANCONA")),
     Country("EA", r"(E[A-H]|A[M-O])[0-9]", ("EA", "EB", "EC"), 14,
             ("JOSE", "ANTONIO", "CARLOS", "JAVIER", "MANUEL", "PACO"),
             ("MADRID", "BARCELONA", "VALENCIA", "SEVILLA", "BILBAO", "MALAGA")),
     Country("PA", r"P[A-I][0-9]", ("PA", "PD", "PE"), 14,
-            ("JAN", "PIET", "HENK", "KEES", "WILLEM", "BAS"),
-            ("AMSTERDAM", "UTRECHT", "ROTTERDAM", "GRONINGEN", "EINDHOVEN")),
+            ("JAN", "PIET", "HENK", "KEES", "WILLEM", "BAS", "GERT", "HANS", "RON", "FRANS",
+             "HARRY", "RUUD", "WIM", "JOOP", "ROB", "ARJAN", "MARCEL", "ERIK", "BERT", "THEO"),
+            ("AMSTERDAM", "UTRECHT", "ROTTERDAM", "GRONINGEN", "EINDHOVEN", "DEN HAAG", "TILBURG",
+             "BREDA", "NIJMEGEN", "ARNHEM", "ZWOLLE", "LEIDEN", "HAARLEM", "MAASTRICHT", "ALMERE",
+             "DELFT", "APELDOORN", "ENSCHEDE", "DEVENTER", "LEEUWARDEN")),
     Country("ON", r"O[N-T][0-9]", ("ON",), 14,
-            ("LUC", "MARC", "JEF", "DIRK", "PATRICK"),
-            ("BRUSSEL", "GENT", "ANTWERPEN", "BRUGGE", "LIEGE")),
+            ("LUC", "MARC", "JEF", "DIRK", "PATRICK", "JAN", "PIERRE", "ERIC", "GUY", "ALAIN",
+             "JOHAN", "FRANK", "KURT", "WIM", "PAUL", "GEERT", "DANNY", "RUDY", "LUDO", "ROGER"),
+            ("BRUSSEL", "GENT", "ANTWERPEN", "BRUGGE", "LIEGE", "LEUVEN", "NAMUR", "CHARLEROI",
+             "MECHELEN", "HASSELT", "KORTRIJK", "OOSTENDE", "MONS", "ARLON", "GENK", "TURNHOUT",
+             "ROESELARE", "VERVIERS", "TOURNAI", "AALST")),
     Country("OE", r"OE[0-9]", ("OE",), 15,
-            ("FRANZ", "JOSEF", "KARL", "GERHARD", "HERBERT"),
+            ("FRANZ", "JOSEF", "KARL", "GERHARD", "HERBERT", "HANS", "WALTER", "ERWIN", "HELMUT",
+             "ALOIS", "MANFRED", "WERNER", "PETER", "ROBERT", "CHRISTIAN", "GEORG", "RUDI",
+             "HARALD", "GUENTHER", "THOMAS"),
             ("WIEN", "GRAZ", "LINZ", "SALZBURG", "INNSBRUCK", "KLAGENFURT"),
             # OE1 Wien, 2 Salzburg, 3 Niederösterreich, 4 Burgenland, 5 Oberösterreich,
-            # 6 Steiermark, 7 Tirol, 8 Kärnten, 9 Vorarlberg.
-            {"1": ("WIEN",), "2": ("SALZBURG", "HALLEIN"),
-             "3": ("ST POELTEN", "WIENER NEUSTADT", "KREMS", "AMSTETTEN"),
-             "4": ("EISENSTADT", "OBERWART"), "5": ("LINZ", "WELS", "STEYR"),
-             "6": ("GRAZ", "LEOBEN", "KAPFENBERG"), "7": ("INNSBRUCK", "KUFSTEIN", "LIENZ"),
-             "8": ("KLAGENFURT", "VILLACH", "SPITTAL"), "9": ("BREGENZ", "DORNBIRN", "FELDKIRCH")},
-            digits="123456789"),
+            # 6 Steiermark, 7 Tirol, 8 Kärnten, 9 Vorarlberg. Nur Orte, die in genau einem
+            # Bundesland liegen (St. Johann, Krems, Ried, Spittal u. a. gibt es mehrfach).
+            {
+             "1": ("WIEN",),
+             "2": ("SALZBURG", "HALLEIN", "ZELL AM SEE", "BISCHOFSHOFEN", "SAALFELDEN", "GOLLING",
+                  "TAMSWEG", "STRASSWALCHEN"),
+             "3": ("ST POELTEN", "WIENER NEUSTADT", "AMSTETTEN", "MOEDLING", "TULLN", "MELK",
+                  "HOLLABRUNN", "KORNEUBURG", "KLOSTERNEUBURG", "SCHWECHAT"),
+             "4": ("EISENSTADT", "OBERWART", "NEUSIEDL AM SEE", "MATTERSBURG", "GUESSING",
+                  "PINKAFELD", "PURBACH"),
+             "5": ("LINZ", "WELS", "STEYR", "LEONDING", "BAD ISCHL", "GMUNDEN", "SCHAERDING",
+                  "FREISTADT", "VOECKLABRUCK", "TRAUN"),
+             "6": ("GRAZ", "LEOBEN", "KAPFENBERG", "MURAU", "JUDENBURG", "LEIBNITZ", "LIEZEN",
+                  "KNITTELFELD", "VOITSBERG", "FUERSTENFELD"),
+             "7": ("INNSBRUCK", "KUFSTEIN", "LIENZ", "KITZBUEHEL", "IMST", "LANDECK", "SCHWAZ",
+                  "WOERGL", "REUTTE"),
+             "8": ("KLAGENFURT", "VILLACH", "WOLFSBERG", "HERMAGOR", "VOELKERMARKT", "VELDEN",
+                  "FRIESACH"),
+             "9": ("BREGENZ", "DORNBIRN", "FELDKIRCH", "BLUDENZ", "HOHENEMS", "LUSTENAU"),
+            }, digits="123456789"),
     Country("HB", r"(HB[039]|HE[0-9])", ("HB9",), 14,
-            ("URS", "BEAT", "MARKUS", "RETO", "HANSRUEDI"),
-            ("ZUERICH", "BERN", "BASEL", "LUZERN", "CHUR")),
+            ("URS", "BEAT", "MARKUS", "RETO", "HANSRUEDI", "PETER", "HANS", "THOMAS", "ROLF",
+             "KURT", "WALTER", "ERNST", "DANIEL", "ANDREAS", "CHRISTIAN", "STEFAN", "FRITZ",
+             "PASCAL", "MARC", "FRANCO"),
+            ("ZUERICH", "BERN", "BASEL", "LUZERN", "CHUR", "GENF", "LAUSANNE", "ST GALLEN",
+             "WINTERTHUR", "LUGANO", "THUN", "BIEL", "AARAU", "SOLOTHURN", "SCHAFFHAUSEN",
+             "FRAUENFELD", "ZUG", "OLTEN", "BADEN", "DAVOS"),
+            # HB0 ist Liechtenstein; HB9 und HE9 haben die Schweizer Orte.
+            {
+             "0": ("VADUZ", "SCHAAN", "TRIESEN", "BALZERS", "MAUREN"),
+            }),
     Country("SP", r"(S[N-R]|3Z|HF)[0-9]", ("SP", "SQ", "SO"), 15,
-            ("PIOTR", "TOMASZ", "KRZYSZTOF", "MAREK", "JANUSZ"),
-            ("WARSZAWA", "KRAKOW", "GDANSK", "POZNAN", "WROCLAW", "LODZ")),
+            ("PIOTR", "TOMASZ", "KRZYSZTOF", "MAREK", "JANUSZ", "ANDRZEJ", "JACEK", "ADAM", "PAWEL",
+             "MICHAL", "ROBERT", "WOJTEK", "ZBIGNIEW", "STANISLAW", "LUKASZ", "GRZEGORZ", "MACIEJ",
+             "RYSZARD", "WALDEMAR", "BOGDAN"),
+            ("WARSZAWA", "KRAKOW", "GDANSK", "POZNAN", "WROCLAW", "LODZ", "SZCZECIN", "LUBLIN",
+             "KATOWICE", "BIALYSTOK", "BYDGOSZCZ", "TORUN", "RZESZOW", "KIELCE", "OLSZTYN", "OPOLE",
+             "GLIWICE", "RADOM", "CZESTOCHOWA", "ZAKOPANE")),
     Country("OK", r"O[KL][0-9]", ("OK", "OL"), 15,
-            ("JIRI", "PAVEL", "JAN", "PETR", "KAREL"),
-            ("PRAHA", "BRNO", "OSTRAVA", "PLZEN", "OLOMOUC")),
+            ("JIRI", "PAVEL", "JAN", "PETR", "KAREL", "MILAN", "JOSEF", "MARTIN", "TOMAS",
+             "VLADIMIR", "ZDENEK", "MIROSLAV", "JAROSLAV", "IVAN", "RADEK", "ONDREJ", "LUBOS",
+             "FRANTISEK", "STANISLAV", "ALES"),
+            ("PRAHA", "BRNO", "OSTRAVA", "PLZEN", "OLOMOUC", "LIBEREC", "ZLIN", "HRADEC KRALOVE",
+             "PARDUBICE", "CESKE BUDEJOVICE", "JIHLAVA", "KARLOVY VARY", "TEPLICE", "OPAVA",
+             "USTI NAD LABEM", "KLADNO", "ZNOJMO", "TABOR", "CHOMUTOV", "CHEB")),
     Country("OZ", r"(OZ|OU|OV|5[PQ])[0-9]", ("OZ",), 14,
-            ("LARS", "SOREN", "JENS", "NIELS", "HENRIK"),
-            ("KOBENHAVN", "ODENSE", "AARHUS", "AALBORG", "ESBJERG")),
+            ("LARS", "SOREN", "JENS", "NIELS", "HENRIK", "PETER", "KLAUS", "MADS", "THOMAS", "ERIK",
+             "FLEMMING", "KURT", "OLE", "PREBEN", "BENT", "ANDERS", "MORTEN", "KENNETH", "POUL",
+             "MOGENS"),
+            ("KOBENHAVN", "ODENSE", "AARHUS", "AALBORG", "ESBJERG", "ROSKILDE", "RANDERS",
+             "KOLDING", "HORSENS", "VEJLE", "HERNING", "SILKEBORG", "VIBORG", "SLAGELSE",
+             "FREDERICIA", "SKIVE", "RINGSTED", "SVENDBORG", "HOBRO", "THISTED")),
     Country("SM", r"(S[A-M]|[78]S)[0-9]", ("SM", "SA"), 14,
-            ("ANDERS", "LARS", "BENGT", "STEFAN", "OLLE"),
-            ("STOCKHOLM", "GOTEBORG", "MALMO", "UPPSALA", "KIRUNA")),
+            ("ANDERS", "LARS", "BENGT", "STEFAN", "OLLE", "ERIK", "LEIF", "PER", "JAN", "MATS",
+             "ROLF", "KENT", "GUNNAR", "SVEN", "LENNART", "ULF", "MAGNUS", "KJELL", "STIG",
+             "CHRISTER"),
+            ("STOCKHOLM", "GOTEBORG", "MALMO", "UPPSALA", "KIRUNA", "LINKOPING", "OREBRO",
+             "VASTERAS", "NORRKOPING", "HELSINGBORG", "JONKOPING", "LULEA", "UMEA", "SUNDSVALL",
+             "GAVLE", "KARLSTAD", "VAXJO", "LUND", "VISBY", "OSTERSUND")),
     Country("LA", r"L[A-N][0-9]", ("LA", "LB"), 14,
             ("OLE", "KNUT", "ARNE", "BJORN", "SVEIN"),
             ("OSLO", "BERGEN", "TRONDHEIM", "STAVANGER", "TROMSO")),
@@ -140,11 +199,32 @@ COUNTRIES = [
             ("JUHA", "PEKKA", "MATTI", "KARI", "JARI"),
             ("HELSINKI", "TAMPERE", "OULU", "TURKU", "ESPOO")),
     Country("W", r"([KNW][A-Z]?|A[A-L])[0-9]", ("W", "K", "N", "KB", "WA", "AA"), 5,
-            ("BOB", "JIM", "BILL", "TOM", "JOE", "DAVE", "RICK", "GARY", "STEVE"),
-            ("BOSTON", "DENVER", "DALLAS", "SEATTLE", "CHICAGO", "ATLANTA", "PHOENIX", "MIAMI")),
+            ("BOB", "JIM", "BILL", "TOM", "JOE", "DAVE", "RICK", "GARY", "STEVE", "JOHN", "MIKE",
+             "DON", "RON", "DAN", "KEN", "LARRY", "TERRY", "MARK", "JACK", "ED"),
+            ("BOSTON", "DENVER", "DALLAS", "SEATTLE", "CHICAGO", "ATLANTA", "PHOENIX", "MIAMI",
+             "HOUSTON", "PORTLAND", "DETROIT", "CLEVELAND", "PITTSBURGH", "ST LOUIS", "MINNEAPOLIS",
+             "KANSAS CITY", "TAMPA", "NASHVILLE", "ALBUQUERQUE", "SAN DIEGO")),
     Country("JA", r"(J[A-S]|[78][J-N])[0-9]", ("JA", "JH", "JR", "JE"), 25,
-            ("HIRO", "TAKA", "KEN", "YOSHI", "MASA"),
-            ("TOKYO", "OSAKA", "NAGOYA", "SAPPORO", "KYOTO", "SENDAI")),
+            ("HIRO", "TAKA", "KEN", "YOSHI", "MASA", "KAZU", "TOSHI", "SHIN", "JUN", "AKIRA",
+             "HIDE", "TAKESHI", "KOJI", "SATOSHI", "NAOKI", "MAKOTO", "ISAO", "SEIJI", "YASU",
+             "HARU"),
+            ("TOKYO", "OSAKA", "NAGOYA", "SAPPORO", "KYOTO", "SENDAI", "YOKOHAMA", "KOBE",
+             "FUKUOKA", "HIROSHIMA", "KAWASAKI", "NIIGATA", "KANAZAWA", "NARA", "OKAYAMA",
+             "KUMAMOTO", "CHIBA", "SAITAMA", "SHIZUOKA", "MATSUYAMA"),
+            # Die Ziffer legt die Region fest: 1 Kanto, 2 Tokai, 3 Kinki, 4 Chugoku, 5 Shikoku,
+            # 6 Kyushu und Okinawa, 7 Tohoku, 8 Hokkaido, 9 Hokuriku, 0 Shin'etsu.
+            {
+             "1": ("TOKYO", "YOKOHAMA", "CHIBA", "SAITAMA", "KAWASAKI"),
+             "2": ("NAGOYA", "SHIZUOKA", "GIFU", "HAMAMATSU", "TOYOTA"),
+             "3": ("OSAKA", "KYOTO", "KOBE", "NARA", "OTSU"),
+             "4": ("HIROSHIMA", "OKAYAMA", "TOTTORI", "YAMAGUCHI", "MATSUE"),
+             "5": ("MATSUYAMA", "TAKAMATSU", "KOCHI", "TOKUSHIMA", "IMABARI", "NIIHAMA"),
+             "6": ("FUKUOKA", "KUMAMOTO", "KAGOSHIMA", "NAGASAKI", "KITAKYUSHU", "NAHA"),
+             "7": ("SENDAI", "MORIOKA", "AKITA", "YAMAGATA", "AOMORI", "FUKUSHIMA"),
+             "8": ("SAPPORO", "ASAHIKAWA", "HAKODATE", "KUSHIRO", "OBIHIRO"),
+             "9": ("KANAZAWA", "TOYAMA", "FUKUI", "TSURUGA", "TAKAOKA"),
+             "0": ("NIIGATA", "NAGANO", "MATSUMOTO", "UEDA", "NAGAOKA"),
+            }),
     Country("UR", r"(U[R-Z]|EM|EN|EO)[0-9]", ("UR", "UT", "UW", "EM"), 16,
             ("ANDRIY", "SERHIY", "OLEKSANDR", "YURIY", "VOLODYMYR"),
             ("KYIV", "KHARKIV", "ODESA", "LVIV", "DNIPRO")),
@@ -658,7 +738,14 @@ def _pick_call(exclude=(), countries=None, arrl_dx=None, home="", slash=False):
             return call, country
 
 
+_JA_CALL = re.compile(r"(?:J[A-S]|[78][J-N])([0-9])")
+
+
 def _district(call: str) -> str:
+    """Bezirksziffer des Rufzeichens: bei japanischen Rufzeichen die Ziffer nach dem Präfix
+    (7K1ABC ist Bezirk 1, nicht 7), sonst die erste Ziffer."""
+    if match := _JA_CALL.match(call):
+        return match.group(1)
     return next((ch for ch in call if ch.isdigit()), "1")
 
 
@@ -772,17 +859,29 @@ def itu_zone(call: str, country: Country) -> int:
     return ITU_ZONES[country.key]
 
 
-def _qth_for(call: str, country: Country) -> str:
+SHORT_MAX_LEN = 8   # Kurz-QSO: Namen und Orte bis 8 Zeichen, ohne Leerzeichen (leicht zu tippen)
+MIN_SHORT_POOL = 4  # bleiben weniger übrig, gilt der volle Pool
+
+
+def _for_length(pool: tuple, length: int) -> tuple:
+    """Im Kurz-QSO nur kurze, leicht tippbare Einträge, wenn genug übrig bleiben."""
+    if length != LENGTH_SHORT:
+        return pool
+    short = tuple(item for item in pool if len(item) <= SHORT_MAX_LEN and " " not in item)
+    return short if len(short) >= MIN_SHORT_POOL else pool
+
+
+def _qth_for(call: str, country: Country, length: int = LENGTH_NORMAL) -> str:
     """Zufälliger Ort des Landes; wo die Ziffer das Bundesland bestimmt, aus diesem."""
     if country.key == "VE" and call.startswith(("VO", "VY")):
         return random.choice({"VO1": ("ST JOHNS", "CORNER BROOK"), "VO2": ("LABRADOR CITY", "GOOSE BAY"),
                               "VY1": ("WHITEHORSE", "DAWSON"), "VY2": ("CHARLOTTETOWN", "SUMMERSIDE"),
                               "VY0": ("IQALUIT", "RANKIN INLET")}.get(call[:3], country.qths))
     by_district = country.qths_by_district
-    return random.choice((by_district and by_district.get(_district(call))) or country.qths)
+    return random.choice(_for_length((by_district and by_district.get(_district(call))) or country.qths, length))
 
 
-def _make_station(exclude=(), slash=False) -> Station:
+def _make_station(exclude=(), slash=False, length: int = LENGTH_NORMAL) -> Station:
     call, country = _pick_call(exclude, slash=slash)
     wx = random.choice(WEATHER)
     temp = random.randint(0, 3) if wx == "SNOW" else random.randint(5, 30)
@@ -790,7 +889,7 @@ def _make_station(exclude=(), slash=False) -> Station:
     licensed = random.randint(max(datetime.now().year - (age - 14), 1950), datetime.now().year - 1)
     rig, pwr = rig_and_power()
     return Station(
-        call=call, name=random.choice(country.names), qth=_qth_for(call, country),
+        call=call, name=random.choice(_for_length(country.names, length)), qth=_qth_for(call, country, length),
         rig=rig, pwr=pwr, ant=random.choice(ANTENNAS),
         wx=f"{wx} TEMP {temp}C", age=age, licensed=licensed,
     )
@@ -860,8 +959,8 @@ def _station_info(st: Station, length: int) -> list:
 def _generate_ragchew(length: int, slash: bool = False) -> Qso:
     """Normales QSO zwischen zwei erfundenen Stationen; `length` bestimmt, was
     alles ausgetauscht wird (siehe LENGTH_*). Mit Abfrage und Kopfhör-Fragen."""
-    a = _make_station(slash=slash)
-    b = _make_station(exclude={a.call}, slash=slash)
+    a = _make_station(slash=slash, length=length)
+    b = _make_station(exclude={a.call}, slash=slash, length=length)
     rst_a, rst_b = _pick_rst(), _pick_rst()
     greet = _greeting()
 

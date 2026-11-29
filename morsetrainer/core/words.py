@@ -49,13 +49,15 @@ WORDS = {
     "QRZ": "wer ruft?", "QSB": "Schwund (Fading)", "QSK": "Mithören zwischen den Zeichen",
     "QSL": "Bestätigung", "QSO": "Funkverbindung", "QSY": "Frequenzwechsel",
     "QTH": "Standort", "QTR": "Uhrzeit",
+    "QSP": "weitergeben (Nachricht an eine dritte Station vermitteln)",
+    "QTC": "Nachrichten (im WAE-Contest: ein gemeldetes QSO)",
     # Abkürzungen
     "ABT": "about – ungefähr", "AGN": "again – nochmal", "ANT": "antenna – Antenne",
     "BK": "break – Umschalten", "CFM": "confirm – bestätige", "CL": "closing – schließe die Station",
     "CPY": "copy – aufnehmen", "CQ": "allgemeiner Anruf", "CUAGN": "see you again – auf Wiederhören",
     "CUL": "see you later – bis später", "DE": "von", "DR": "dear – lieber",
     "ES": "und", "FB": "fine business – prima", "FER": "for – für", "GA": "good afternoon / go ahead – bitte senden",
-    "GB": "goodbye", "GD": "guten Tag", "GE": "good evening", "GL": "good luck – viel Glück",
+    "GB": "goodbye", "GD": "good – gut, guten Tag (auch in GD DX: viel Erfolg bei Fernverbindungen)", "GE": "good evening", "GL": "good luck – viel Glück",
     "GM": "good morning", "GN": "good night", "HI": "Lachen", "HR": "here – hier",
     "HW": "how – wie (aufgenommen)?", "MNI": "many – viele", "NR": "number / near – Nummer / nahe bei",
     "NW": "now – jetzt", "OM": "old man – Funkfreund", "OP": "operator – Funker",
@@ -66,7 +68,7 @@ WORDS = {
     "UR": "your/you are – dein/du bist", "VY": "very – sehr", "WX": "weather – Wetter",
     "XYL": "Ehefrau", "YL": "young lady – Funkerin", "73": "viele Grüße",
     "88": "Liebe und Küsse", "5NN": "Rapport 599 (gekürzt)", "599": "bester Rapport",
-    "TEST": "Contest-Anruf", "UP": "höher auf der Frequenz hören", "NIL": "nichts / nicht im Log (im Contest)",
+    "TEST": "Contest-Anruf", "UP": "höher auf der Frequenz hören (Split); bei Antennen auch: Höhe über Grund, z. B. UP 12M (nicht das 12-m-Band)", "NIL": "nichts / nicht im Log (im Contest)",
     "OK": "", "RR": "roger – verstanden", "RE": "regarding – betreffend",
     # Wörter aus typischen QSOs
     "NAME": "", "HERE": "", "THE": "", "AND": "", "ARE": "", "IS": "", "AT": "", "IN": "",
@@ -93,6 +95,8 @@ WORDS = {
     "HV": "have – habe", "BTW": "by the way – übrigens", "ANTENNA": "", "CONTEST": "",
     "SN": "soon – bald", "BN": "been – gewesen", "OPR": "operator – Funker", "HNY": "happy new year",
     "WKG": "working – arbeite (mit)", "CONDS": "conditions – Ausbreitungsbedingungen",
+    "BTU": "back to you – zurück an dich", "MW": "Milliwatt (auch Megawatt, Mittelwelle)",
+    "KW": "Kilowatt (im Deutschen auch Kurzwelle)",
     "R": "roger – verstanden", "K": "kommen – bitte senden",
     # Betriebszeichen als eigene „Wörter“ (Platzhalter siehe morse.PROSIGNS);
     # AR (+) und BT (=) nicht, die rahmen den Durchgang schon ein.
@@ -125,6 +129,9 @@ PHRASES = {
     "RR TU": "verstanden, danke", "TNX QSO": "danke für die Verbindung", "GM ES TNX": "guten Morgen und danke",
     "73 TU EE": "viele Grüße, danke (dit dit)", "TU 73 *": "danke, viele Grüße, Ende", "OP HR IS": "Funker hier ist",
     "UR NAME?": "dein Name?", "PSE QSL": "bitte bestätigen",
+    "QSP?": "gibst du weiter an …?", "PSE QSP": "bitte weitergeben", "TNX QSP": "danke fürs Weitergeben",
+    "QTC?": "wie viele Nachrichten hast du?", "QTC 3/7": "WAE-Contest: dritte Serie mit sieben gemeldeten QSOs",
+    "GD DX": "viel Erfolg bei Fernverbindungen",
 }
 
 
