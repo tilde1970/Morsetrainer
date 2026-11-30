@@ -9,6 +9,7 @@ Aufleuchten, damit nichts den Blick vom Hören wegzieht."""
 import time
 import tkinter as tk
 from tkinter import ttk
+from typing import Optional
 
 from morsetrainer.core import awards, daily, qso_text, stats, week
 from morsetrainer.core.morse import display_text
@@ -542,7 +543,7 @@ class EveningSummary:
     Esc schließen; danach `on_close` (zeigt die neuen Siegel)."""
 
     def __init__(self, root, stars, comparison: dict, outlook=None, offer=None, on_extra=None,
-                 completed: bool = True, week_stars: int = None, seals=(), on_close=None, on_prosigns=None,
+                 completed: bool = True, week_stars: Optional[int] = None, seals=(), on_close=None, on_prosigns=None,
                  prosign_repeat: bool = False,
                  band=None, tempo=None, today=""):
         self.on_extra = on_extra
@@ -627,7 +628,7 @@ class EveningSummary:
             self.prosign_button.pack(side="right", padx=(0, 8))
         # Enter gleich nach dem Erscheinen gehört noch zur letzten Antwort.
         self.opened = time.time()
-        window.bind("<Return>", lambda e: self.close() if time.time() - self.opened >= ENTER_GRACE_S else None)
+        window.bind("<Return>", lambda e: self._enter_closes())
         window.bind("<Escape>", lambda e: self.close())
         window.protocol("WM_DELETE_WINDOW", self.close)
         self.done_button.focus_set()
@@ -699,6 +700,11 @@ class EveningSummary:
     def _extra(self) -> None:
         self.close(follow=False)  # neue Siegel erst nach der Zugabe zeigen
         self.on_extra(self.offer)
+
+    def _enter_closes(self) -> None:
+        """Enter schließt, aber nicht gleich nach dem Erscheinen (siehe ENTER_GRACE_S)."""
+        if time.time() - self.opened >= ENTER_GRACE_S:
+            self.close()
 
     def close(self, follow: bool = True) -> None:
         """Schließt die Abendbilanz; mit `follow` geht es danach weiter (on_close,

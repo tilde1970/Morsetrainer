@@ -5,6 +5,8 @@ sie nur an oder aus (BandToggle). Änderungen wirken sofort, auch in einem
 laufenden Durchgang."""
 import sys
 import tkinter as tk
+from collections.abc import Callable
+from typing import Any, Optional
 from tkinter import ttk
 
 from morsetrainer.core import band
@@ -113,11 +115,11 @@ class BandSettings:
         self.pause_var = tk.BooleanVar(value=True)
         self.listeners = []
         self.window = None
-        self.restore_focus = None  # gibt den Fokus von vor dem Öffnen zurück
+        self.restore_focus: Optional[Callable[[], None]] = None  # gibt den Fokus von vor dem Öffnen zurück
         self.preview = None  # BandPreview, sobald attach_preview() gerufen ist
-        self.preview_blocked = lambda: None  # Grund, warum gerade nicht, sonst None
+        self.preview_blocked: Callable[[], Optional[str]] = lambda: None  # Grund, warum gerade nicht, sonst None
         self.preview_poll = None  # after-ID der Abfrage, ob das Probehören zu Ende ist
-        self.pitch = lambda: None  # Tonhöhe der Kopfleiste (setzt die App), für tiefe Töne
+        self.pitch: Callable[[], Optional[int]] = lambda: None  # Tonhöhe der Kopfleiste (setzt die App), für tiefe Töne
         # Wer die Einstellung gerade vorgibt (Band-Ausklang der Tagesübung), sonst leer.
         self.note_var = tk.StringVar(value="")
         self.note_label = None  # dessen Zeile im offenen Fenster
@@ -129,7 +131,7 @@ class BandSettings:
     def spec(self) -> dict:
         """Eingeschaltete Störungen mit Pegel über 0 % (0 % wäre nicht zu
         hören); Filter und QRM-Abstand nur, wenn nicht die Grundeinstellung."""
-        spec = {
+        spec: dict[str, Any] = {
             "levels": {key: round(level.get()) / 100 for key, (on, level) in self.controls.items()
                        if on.get() and round(level.get()) > 0},
             "gain": round(self.gain_var.get()) / 100,

@@ -6,7 +6,9 @@ steht auch in `spoken()` für die Vorlese-Taste F11 und den Knopf oben, weil
 Screenreader die Tk-Texte nicht lesen."""
 import sys
 import tkinter as tk
+from collections.abc import Callable
 from tkinter import ttk
+from typing import Optional
 
 from morsetrainer import i18n
 from morsetrainer.core import errorlog, insights, stats
@@ -238,6 +240,7 @@ class InsightsPanel:
         self.locked = False
         self.root = parent.winfo_toplevel()
         self.window = None  # das Fenster mit den Einzelheiten, solange es offen ist
+        self.restore_focus: Optional[Callable[[], None]] = None  # gibt den Fokus von vor dem Öffnen zurück
         self.help_open = False
         self.help_button = None
         self.explanations = []  # (Text, Zahlenzeile davor): Erklärung steht direkt darunter
@@ -259,7 +262,7 @@ class InsightsPanel:
             "stehen in den Einzelheiten.")).pack(anchor="w", pady=(2, 0))
         if on_drill is not None:
             for drill in ("weak", "pairs"):
-                button = ttk.Button(box, command=lambda drill=drill: self._start_drill(drill))
+                button = ttk.Button(box, command=lambda kind=drill: self._start_drill(kind))
                 button.pack(anchor="w", pady=(6, 0))
                 self.buttons[drill] = button
         details = ttk.Button(box, text=tr("Einzelheiten …"), command=self.open_details)
@@ -410,7 +413,8 @@ class InsightsPanel:
         self.locked = locked
         self._label_buttons()
 
-    def _texts(self) -> dict:
+    @staticmethod
+    def _texts() -> dict:
         """Die Texte der Abschnitte; ein Abschnitt, der scheitert, bleibt leer (und steht im
         Fehlerprotokoll), die anderen laufen weiter."""
         version = getattr(HelpWindow, "version", None) or ""

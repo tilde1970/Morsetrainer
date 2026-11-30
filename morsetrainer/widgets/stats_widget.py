@@ -28,7 +28,7 @@ def modes_text(comparison: dict, spoken: bool = False) -> str:
     """„Nach Modus: Am Stück 78 % → 87 %, Einzeln 81 % → 81 %.“ für die Modi, die auf beiden Seiten
     genug Zeichen haben; leer, wenn nur ein Modus geübt wurde (dann steht dasselbe schon oben).
     Der Schnitt über alle Modi hängt davon ab, welche Modi geübt wurden."""
-    modes = comparison.get("modes", {})
+    modes: dict = comparison.get("modes", {})
     if len(modes) < 2:
         return ""
     parts = []
@@ -55,7 +55,7 @@ def verdict_text(comparison: dict) -> str:
     (insights.cluster_verdict), nicht über die einzelnen Antworten; "" bei weniger als
     insights.CLUSTER_MIN_SESSIONS Durchgängen je Zeitraum."""
     sessions = comparison.get("sessions")
-    if not sessions or min(len(sessions[stats.BEFORE]), len(sessions[stats.RECENT])) < insights.CLUSTER_MIN_SESSIONS:
+    if not isinstance(sessions, dict) or min(len(sessions[stats.BEFORE]), len(sessions[stats.RECENT])) < insights.CLUSTER_MIN_SESSIONS:
         return ""  # mit so wenigen Durchgängen gäbe es nur „kein sicherer Unterschied“, und das sieht man ohnehin
     verdict = insights.cluster_verdict(list(sessions[stats.BEFORE].values()), list(sessions[stats.RECENT].values()))
     return tr("Fehlerquote: {word}.").format(word=tr(VERDICT_WORDS[verdict]))
@@ -71,9 +71,9 @@ def comparison_text(comparison: dict, spoken: bool = False) -> str:
         accuracy, latency, _ = stats.period_numbers(period)
         # Nie auf 100 % runden, solange es Fehler gab.
         pct = 100 if accuracy >= 100 else min(int(accuracy + 0.5), 99)
-        parts = [] if latency is None else [tr("Reaktion {s} s").format(s=number(latency, 2))]
-        text = ", ".join(parts + [tr("{pct} % richtig").format(pct=pct)])
-        return text + " " + tr("(aus {n} Zeichen)").format(n=period["good"] + period["wrong"]) if with_count else text
+        pieces = [] if latency is None else [tr("Reaktion {s} s").format(s=number(latency, 2))]
+        line = ", ".join(pieces + [tr("{pct} % richtig").format(pct=pct)])
+        return line + " " + tr("(aus {n} Zeichen)").format(n=period["good"] + period["wrong"]) if with_count else line
 
     def enough(period):
         return period["good"] + period["wrong"] >= stats.MIN_COMPARE_COUNT
@@ -146,8 +146,13 @@ class StatsPanel:
         self.safe_var = tk.StringVar(value="")
         if compare:
             safe = theme.hint(box, wrap=520, textvariable=self.safe_var)
-            self.safe_var.trace_add("write", lambda *_: safe.pack(anchor="w", before=self.char_tree) if self.safe_var.get()
-                                    else safe.pack_forget())
+
+            def show_safe(*_):
+                if self.safe_var.get():
+                    safe.pack(anchor="w", before=self.char_tree)
+                else:
+                    safe.pack_forget()
+            self.safe_var.trace_add("write", show_safe)
         columns = ("char", "good", "wrong", "avg_rt", "avg_wpm", "confusions")
         if compare:
             columns = columns[:4] + ("trend",) + columns[4:]

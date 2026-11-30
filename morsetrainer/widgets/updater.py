@@ -5,6 +5,7 @@ import os
 import re
 import threading
 import tkinter as tk
+from typing import Any
 from tkinter import ttk
 
 from morsetrainer.i18n import number, tr
@@ -68,9 +69,9 @@ class UpdateDialog:
         titles = [title.rstrip(":").strip() for title in _NOTE_TITLE.findall(notes)]
         self.spoken = intro + (" " + tr("Neu: {titles}.").format(titles=", ".join(titles)) if titles else "") + \
             " " + tr("Enter: jetzt aktualisieren. Escape: später.")
-        top.bind("<Return>", lambda e: self.answer.get() or self.answer.set("yes"))
-        top.bind("<KP_Enter>", lambda e: self.answer.get() or self.answer.set("yes"))
-        top.bind("<Escape>", lambda e: self.answer.get() in ("", "failed") and self._escape())
+        top.bind("<Return>", lambda e: self._confirm())
+        top.bind("<KP_Enter>", lambda e: self._confirm())
+        top.bind("<Escape>", lambda e: self._escape())
         top.bind("<F11>", lambda e: announcer.get() and announcer.get().say(self.spoken, force=True))
         top.protocol("WM_DELETE_WINDOW", self._escape)
         self.yes_button.focus_set()
@@ -92,6 +93,11 @@ class UpdateDialog:
         while int(text.cget("width")) > MIN_TEXT_CHARS and self.top.winfo_reqwidth() > room_w:
             text.configure(width=int(text.cget("width")) - 5)
             self.top.update_idletasks()
+
+    def _confirm(self) -> None:
+        """Enter: jetzt aktualisieren, solange noch nichts entschieden ist."""
+        if not self.answer.get():
+            self.answer.set("yes")
 
     def _escape(self):
         if self.answer.get() == "failed":
@@ -191,7 +197,8 @@ class Updater:
         self.spoken_quarter = 0
         args = prepare()
         target, asset = update.installed()
-        status = self.status = {"done": 0, "total": 0, "installed": False, "error": None}
+        status: dict[str, Any] = {"done": 0, "total": 0, "installed": False, "error": None}
+        self.status = status
 
         def run():
             def progress(done, total):

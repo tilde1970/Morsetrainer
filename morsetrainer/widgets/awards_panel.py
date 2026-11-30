@@ -9,6 +9,7 @@ Urkunden-Optik (core/diploma.py), die der Browser druckt, wahlweise
 mit Motiv und Diplom-Nummer."""
 import tkinter as tk
 from tkinter import ttk
+from typing import Optional
 
 from morsetrainer.core import awards, diploma, stats
 from morsetrainer.core.storage import open_with_system
@@ -65,7 +66,7 @@ def level_state(award, status, level) -> str:
     if day is not None:
         return tr("erreicht am {date}").format(date=day.strftime(tr("%d.%m.%Y")))
     counted = status.level_progress[level] if status.level_progress else None
-    if counted is None:
+    if not counted:
         return tr("noch offen")
     have, need = counted
     if have >= need and award.two_days:
@@ -196,7 +197,8 @@ class DiplomaWindow:
         self.seals = seals
         self.on_close = on_close
         self.restore_focus = focus_keeper(root)
-        self.window = window = tk.Toplevel(root)
+        window = tk.Toplevel(root)
+        self.window: Optional[tk.Toplevel] = window  # None nach close()
         window.title(title or (tr("Neues Siegel") if len(seals) == 1 else tr("Neue Siegel")))
         window.configure(background=theme.BG)
         window.transient(root)

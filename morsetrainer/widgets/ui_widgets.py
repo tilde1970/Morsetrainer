@@ -155,7 +155,7 @@ class ChoiceButtons(ttk.Frame):
         self._layout()
         parent.bind("<Configure>", self._reflow, add="+")
 
-    def _reflow(self, event=None) -> None:
+    def _reflow(self, _event=None) -> None:
         if self.pending is None:
             self.pending = self.after_idle(self._layout)
 
@@ -223,6 +223,7 @@ def focus_keeper(root):
     die zurückgegebene Funktion gibt ihn zurück, hilfsweise dem Hauptfenster.
     Ohne Fenstermanager (oder mit manchem) bliebe er sonst nirgends, und
     Tasten wie F11 oder Enter gingen ins Leere."""
+    before: Optional[tk.Misc] = None
     try:
         before = root.focus_get()
     except (KeyError, tk.TclError):  # Fokus in einem Dialog von Tk selbst

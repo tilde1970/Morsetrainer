@@ -21,6 +21,8 @@ import re
 import threading
 import time
 import tkinter as tk
+from collections.abc import Callable
+from typing import Optional
 
 import numpy as np
 
@@ -64,7 +66,7 @@ PRELOAD_AFTER_MS = 300
 # zurückgegeben ist, dann sagen, wo man gelandet ist.
 WINDOW_BACK_MS = 120
 
-_instance = None
+_instance: Optional["Announcer"] = None
 _synth_lock = threading.Lock()  # Piper nicht aus zwei Threads zugleich
 # Den Zwischenspeicher teilen sich mehrere Synthese-Threads (verdrängte
 # Ansagen rechnen noch, render() im Contest, Tipp-Echo).
@@ -227,8 +229,8 @@ class Announcer:
         """Eine laufende (oder noch erzeugte) Ansage abbrechen, etwa mit Esc im Leerlauf: Lange
         Ansagen (Auswertungen, Abendbilanz) lassen sich sonst nur aus- und wieder einschalten.
         True, wenn eine lief. Was nach ihr kommen sollte (`then`), läuft weiter."""
-        speaking = self.done_token != self.token or time.time() < self.speaking_until
-        if not speaking:
+        talking = self.done_token != self.token or time.time() < self.speaking_until
+        if not talking:
             return False
         self.token += 1  # die Erzeugung der übrigen Stücke endet, poll() gibt `then` frei
         self.done_token = self.token
@@ -372,9 +374,9 @@ def _chunks(text: str) -> list:
     Stücken bis CHUNK_CHARS, an Satzgrenzen geteilt."""
     if len(text) <= SPLIT_ABOVE_CHARS:
         return [text]
-    sentences = re.split(r"(?<=[.!?])\s+", text.strip())
-    chunks = [sentences[0]]
-    for sentence in sentences[1:]:
+    pieces = re.split(r"(?<=[.!?])\s+", text.strip())
+    chunks = [pieces[0]]
+    for sentence in pieces[1:]:
         if len(chunks) > 1 and len(chunks[-1]) + 1 + len(sentence) <= CHUNK_CHARS:
             chunks[-1] += " " + sentence
         else:
@@ -406,7 +408,7 @@ _names = {}  # str(Widget) -> fester Name (name())
 _values = {}  # str(Widget) -> Funktion, die den angezeigten Wert liefert (z. B. S/N statt Zahl)
 _echo_widgets = set()  # str(Widget): Eingabefelder, in denen das Tippen angesagt wird (echo())
 _echo_last = {}  # str(Widget) -> Inhalt beim letzten Blick (Fokus oder Taste)
-_row_extras = {}  # str(Tabelle) -> Funktion: Satz nach der vorgelesenen Zeile (row_extra())
+_row_extras: dict[str, Callable[[], str]] = {}  # str(Tabelle) -> Funktion: Satz nach der vorgelesenen Zeile (row_extra())
 _nato_widgets = set()  # str(Widget): Rufzeichen im Funkalphabet buchstabieren (nato())
 # Tasten, deren Wirkung ein Zahlenfeld schon selbst ansagt (<<Increment>>).
 _ECHO_SKIP_KEYS = {"Up", "Down", "Prior", "Next", "Tab", "ISO_Left_Tab"}
@@ -439,7 +441,7 @@ def _minimized(widget) -> bool:
     """Ist das Fenster (oder das Hauptfenster, mit dem es verschwindet) bloß
     minimiert?"""
     try:
-        return widget.wm_state() == "iconic" or _instance.root.wm_state() == "iconic"
+        return widget.wm_state() == "iconic" or _live().root.wm_state() == "iconic"
     except tk.TclError:
         return False
 
@@ -522,7 +524,7 @@ def _echo_key(event) -> None:
     _echo_last[str(widget)] = after
     if before is None or before == after or event.keysym in _ECHO_SKIP_KEYS or not active():
         return
-    _instance.say(change_text(before, after, _alphabet(widget)))
+    _live().say(change_text(before, after, _alphabet(widget)))
 
 
 def spell_chars(text: str, alphabet: str = "de") -> str:
@@ -574,7 +576,7 @@ def _install_focus(root) -> None:
     classic = {ttk_cls: cls for cls, ttk_cls in CLASSIC.items()}
 
     def classes(*names):
-        return [c for name in names for c in (name, classic.get(name)) if c]
+        return [c for cls_name in names for c in (cls_name, classic.get(cls_name)) if c]
     for cls in classes("TEntry", "TSpinbox"):
         root.bind_class(cls, "<FocusIn>", lambda e: _echo_start(e.widget), add="+")
         root.bind_class(cls, "<KeyRelease>", _echo_key, add="+")
@@ -588,7 +590,7 @@ def _install_focus(root) -> None:
     root.bind_class("ComboboxListbox", "<FocusIn>", lambda e: _say_list_item(str(e.widget), opened=True), add="+")
     root.bind_class("ComboboxListbox", "<<ListboxSelect>>", lambda e: _say_list_item(str(e.widget)), add="+")
     root.bind_class("ComboboxListbox", "<Escape>",
-                    lambda e: _instance.root.after_idle(_say_list_closed, str(e.widget)), add="+")
+                    lambda e: _live().root.after_idle(_say_list_closed, str(e.widget)), add="+")
     for sequence in ("<<Increment>>", "<<Decrement>>"):
         root.bind_class("TSpinbox", sequence, lambda e: _later_value(e.widget), add="+")
     for key in ("Up", "Down"):  # die klassische Spinbox kennt die virtuellen Ereignisse nicht
@@ -621,7 +623,7 @@ def _say_list_item(listbox: str, opened: bool = False) -> None:
         return
     text = list_item(listbox)
     if text:
-        _instance.say((tr("Liste offen.") + " " if opened else "") + text)
+        _live().say((tr("Liste offen.") + " " if opened else "") + text)
 
 
 def _say_list_closed(listbox: str) -> None:
@@ -630,11 +632,11 @@ def _say_list_closed(listbox: str) -> None:
     if not active():
         return
     try:
-        box = _instance.root.nametowidget(listbox.split(".popdown")[0])
-        value = box.get()
+        box = _live().root.nametowidget(listbox.split(".popdown")[0])
+        shown = box.get()
     except (KeyError, tk.TclError):
         return
-    _instance.say(tr("Liste zu.") + (" " + tr("{value} bleibt.").format(value=value) if value else ""))
+    _live().say(tr("Liste zu.") + (" " + tr("{value} bleibt.").format(value=shown) if shown else ""))
 
 
 def _later_value(widget) -> None:
@@ -653,7 +655,7 @@ def _later_state(widget) -> None:
 def _say_focus(widget) -> None:
     if active() and _known(widget):
         try:
-            _instance.say(describe(widget))
+            _live().say(describe(widget))
         except tk.TclError:
             pass
 
@@ -663,7 +665,7 @@ def _say_value(widget) -> None:
         return
     try:
         if active() and widget.focus_get() is widget:
-            _instance.say(_value(widget) + ".")
+            _live().say(_value(widget) + ".")
     except tk.TclError:
         pass
 
@@ -672,9 +674,9 @@ def describe(widget) -> str:
     """„Beschriftung, Rolle, Wert“, z. B. „Hoher Kontrast, Schalter, aus.“"""
     cls = widget_class(widget)
     parts = [_label(widget).rstrip(".:"), tr(ROLES.get(cls, ""))]  # „…langsamer., Tabelle“ wäre eine falsche Pause
-    value = _value(widget)
-    if value:
-        parts.append(value)
+    shown = _value(widget)
+    if shown:
+        parts.append(shown)
     try:
         if not is_enabled(widget):
             parts.append(tr("nicht verfügbar"))
@@ -866,8 +868,8 @@ def _read_row(event) -> None:
         values = tree.item(tree.selection()[0], "values")
         columns = tree["columns"]
         nato_calls = str(tree) in _nato_widgets
-        parts = [f"{tree.heading(column, 'text')}: {_cell_spoken(str(value), nato_calls)}"
-                 for column, value in zip(columns, values) if str(value).strip()]
+        parts = [f"{tree.heading(column, 'text')}: {_cell_spoken(str(cell), nato_calls)}"
+                 for column, cell in zip(columns, values) if str(cell).strip()]
         extra = _row_extras.get(str(tree))
         if extra is not None and extra():
             parts.append(extra().rstrip("."))
@@ -875,14 +877,14 @@ def _read_row(event) -> None:
         # Der Tab in die Tabelle wählt die erste Zeile gleich nach der Ansage von
         # Name und Rolle; die Zeile verdrängte sie. Dann beides in einer Ansage
         # (endswith: ein Fensterkopf kann davor stehen).
-        recent = _instance.recent
+        recent = _live().recent
         if recent is not None and time.time() - recent[1] < TABLE_JOIN_AFTER_S:
             intro = describe(tree)
             if recent[0].endswith(speakable(intro)):
                 text = f"{intro} {text}"
     except tk.TclError:
         return
-    _instance.say(text)
+    _live().say(text)
 
 
 def times(count: int) -> str:
@@ -890,26 +892,33 @@ def times(count: int) -> str:
     return tr("einmal") if count == 1 else tr("{count} mal").format(count=count)
 
 
-def _cell_spoken(value: str, nato_calls: bool = False) -> str:
+def _cell_spoken(cell: str, nato_calls: bool = False) -> str:
     """Eine Tabellenzelle zum Vorlesen: ein einzelnes Zeichen buchstabiert
     („Fragezeichen“, sonst spräche die Stimme „?“ gar nicht), Verwechslungen
     „B (9), N (1)“ als „Be gleich 9 mal, Enn gleich einmal“, Rufzeichen
     (`nato_calls`) im Funkalphabet."""
-    value = value.strip()
-    if value == "–":  # keine Messung
+    cell = cell.strip()
+    if cell == "–":  # keine Messung
         return tr("keine")
-    if len(value) == 1:
-        return spell_chars(value)
-    if _CONFUSIONS.match(value):
+    if len(cell) == 1:
+        return spell_chars(cell)
+    if _CONFUSIONS.match(cell):
         return ", ".join(tr("{char} gleich {times}").format(char=spell_chars(char), times=times(int(count)))
-                         for char, count in _CONFUSION.findall(value))
-    if nato_calls and _CALLSIGN.match(value):
-        return spell_nato(value)
-    return value
+                         for char, count in _CONFUSION.findall(cell))
+    if nato_calls and _CALLSIGN.match(cell):
+        return spell_nato(cell)
+    return cell
 
 
 def get():
     """Die Ansage des Hauptfensters (install()), oder None vor dem Start."""
+    return _instance
+
+
+def _live() -> "Announcer":
+    """Die Ansage; nur dort aufrufen, wo sie nach install() sicher da ist (active())."""
+    if _instance is None:
+        raise RuntimeError("Die Ansage ist nicht eingerichtet (install() fehlt).")
     return _instance
 
 
@@ -1060,8 +1069,8 @@ def speakable(text: str, full_paths: bool = False) -> str:
     # Abkürzungen in beiden Sprachen, mit den Buchstabennamen der Stimme.
     text = _ACRONYM_PATTERN.sub(lambda m: speech.spoken(m.group(1), lang=i18n.LANG) + (" " if m.group(2) else ""),
                                 text)
-    for pattern, one, many in _NUMBER_UNITS:
-        text = pattern.sub(lambda m, one=one, many=many: tr(one) if m.group(1) == "1" else f"{m.group(1)} {tr(many)}",
+    for pattern, singular, plural in _NUMBER_UNITS:
+        text = pattern.sub(lambda m, one=singular, many=plural: tr(one) if m.group(1) == "1" else f"{m.group(1)} {tr(many)}",
                            text)
     text = re.sub(r" +([,.])", r"\1", text)
     text = re.sub(r",(\s*,)+", ",", text)  # Pausen nicht doppelt
@@ -1092,8 +1101,8 @@ def speaking() -> bool:
 def _tone_playing() -> bool:
     """Läuft gerade ein kurzer Morseton (bis TONE_WAIT_MAX_S), auf den die
     Ansage warten soll?"""
-    remaining = audio.tone_remaining()
-    return 0 < remaining <= TONE_WAIT_MAX_S
+    left = audio.tone_remaining()
+    return 0 < left <= TONE_WAIT_MAX_S
 
 
 def when_quiet(then) -> None:
@@ -1115,7 +1124,7 @@ def remaining() -> float:
     return max(_instance.speaking_until - time.time(), 0.0)
 
 
-_spoken_vars = {}  # Name der Tk-Variable -> (angezeigter Text, gesprochene Fassung)
+_spoken_vars: dict[str, tuple[str, str]] = {}  # Name der Tk-Variable -> (angezeigter Text, gesprochene Fassung)
 
 
 def show(var, shown: str, spoken: str) -> None:

@@ -60,7 +60,7 @@ class MessageDialog:
             message.pack(anchor="w")
         # Große Schrift lässt den Umbruch mitwachsen (theme.scale_wraps); das Fenster
         # bleibt dabei schmaler als der Bildschirm.
-        message._mt_room = top.winfo_screenwidth() - taken
+        setattr(message, "_mt_room", top.winfo_screenwidth() - taken)  # Platz fürs Umbrechen, siehe theme._set_wrap
         buttons = ttk.Frame(frame)
         buttons.pack(fill="x", pady=(14, 0))
         if question:

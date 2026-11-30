@@ -10,7 +10,7 @@ Alle drei sind Stufenlinien: Der Wert gilt, bis er sich ändert. Beim
 seinen Werten und Siegeln."""
 import math
 import tkinter as tk
-from tkinter import ttk
+from typing import Any
 
 from morsetrainer.core import awards, diploma, koch, lifeline
 from morsetrainer.i18n import N_, tr
@@ -42,7 +42,7 @@ EMPTY_TEXT = {
 HEIGHT = len(PANELS) * (PANEL_TITLE + PANEL_PLOT + PANEL_GAP) + SEAL_ROW + AXIS_ROW
 
 
-def _ticks(key, values):
+def _ticks(key, values: list[float]):
     if key == LESSON:
         return LESSON_TICKS[0], LESSON_TICKS[-1], LESSON_TICKS
     low, high, step = nice_range(values, step=max(5, math.ceil(max(values) / 20) * 5))
@@ -50,7 +50,7 @@ def _ticks(key, values):
     return low, high, [low + i * step for i in range(int((high - low) / step) + 1)]
 
 
-def value_text(key, value, koch_done=False) -> str:
+def value_text(key, value, done=False) -> str:
     """Wert einer Linie als Text: Sterne, Lektion (mit „Koch geschafft“) oder
     Tempo; „–“ ohne Wert."""
     if value is None:
@@ -59,7 +59,7 @@ def value_text(key, value, koch_done=False) -> str:
         return f"{value} ★"
     if key == LESSON:
         text = tr("Lektion {n}").format(n=value)
-        return text + " (" + tr("Koch geschafft") + ")" if koch_done else text
+        return text + " (" + tr("Koch geschafft") + ")" if done else text
     return f"{value} WPM"
 
 
@@ -113,7 +113,7 @@ class LifelinePanel:
                                 highlightthickness=theme.BORDER_WIDTH + 1, highlightcolor=theme.FOCUS,
                                 highlightbackground=theme.SURFACE)
         self.canvas.pack(fill="x", pady=(4, 0))
-        self.line = {"days": []}
+        self.line: dict[str, Any] = {"days": []}
         self.xs = []
         self.day_index = None  # mit der Tastatur gewählter Tag
         self.canvas.bind("<Configure>", lambda e: self.draw())
@@ -175,8 +175,8 @@ class LifelinePanel:
             return
         low, high, ticks = _ticks(key, known)
 
-        def y_of(value):
-            return y1 - (value - low) / (high - low) * (y1 - y0)
+        def y_of(amount):
+            return y1 - (amount - low) / (high - low) * (y1 - y0)
 
         for tick in ticks:
             c.create_line(x0, y_of(tick), x1, y_of(tick), fill=theme.GRID)
@@ -196,7 +196,8 @@ class LifelinePanel:
             c.create_line(*coords, fill=theme.ACCENT, width=2, joinstyle="round", capstyle="round")
         c.create_text(x1 + 8, coords[-1], text=f"{known[-1]:g}", anchor="w", fill=theme.TEXT, font=theme.HEADING)
 
-    def _seal_y(self):
+    @staticmethod
+    def _seal_y():
         return len(PANELS) * (PANEL_TITLE + PANEL_PLOT + PANEL_GAP) + SEAL_ROW / 2
 
     def _draw_seals(self):

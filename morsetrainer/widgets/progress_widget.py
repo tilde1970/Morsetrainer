@@ -55,7 +55,7 @@ class _LineChart:
 
     def _plot_box(self):
         width = self.canvas.winfo_width()
-        return (MARGIN["left"], MARGIN["top"], width - MARGIN["right"], CHART_HEIGHT - MARGIN["bottom"])
+        return MARGIN["left"], MARGIN["top"], width - MARGIN["right"], CHART_HEIGHT - MARGIN["bottom"]
 
     def draw(self):
         """Zeichnet Raster, Linie und Punkte auf die aktuelle Breite; ohne Werte
@@ -73,8 +73,8 @@ class _LineChart:
         low, high, step = self.fixed_range or nice_range(self.values)
         span = high - low
 
-        def y_of(value):
-            return y1 - (value - low) / span * (y1 - y0)
+        def y_of(amount):
+            return y1 - (amount - low) / span * (y1 - y0)
 
         # Raster und y-Beschriftung (dezent, 1 px, durchgezogen).
         tick = low

@@ -18,6 +18,7 @@ import tkinter as tk
 import webbrowser
 from pathlib import Path
 from tkinter import ttk
+from typing import Optional
 
 from morsetrainer import i18n
 from morsetrainer.i18n import N_, tr
@@ -86,7 +87,7 @@ def search_patterns(needle: str):
             yield _loose(word[:length]), word[:length], True  # Anfang: „Tastatur…“
 
 
-def doc_path(name: str, lang: str = None) -> Path:
+def doc_path(name: str, lang: Optional[str] = None) -> Path:
     """Pfad von `name`, in einer anderen Sprache als Deutsch die Fassung
     „<Name>.<Sprache>.md“, sofern es sie gibt."""
     base = getattr(sys, "_MEIPASS", None)
@@ -240,7 +241,7 @@ class HelpWindow:
     version = None  # installierte Version (setzt das Hauptfenster); ohne: neuester Stand
 
     @classmethod
-    def show(cls, root, topic: str = None) -> None:
+    def show(cls, root, topic: Optional[str] = None) -> None:
         """Öffnet das Hilfefenster oder holt das schon offene nach vorn; mit
         `topic` (Name eines Reiters, wie angezeigt) gleich an dessen Abschnitt
         in der Anleitung."""
@@ -334,7 +335,7 @@ class HelpWindow:
             for key in ("f", "F"):  # auch mit Feststelltaste
                 self.top.bind(f"<{modifier}-{key}>", lambda e: handled(self.focus_search))
 
-    def show_topic(self, topic: str = None) -> None:
+    def show_topic(self, topic: Optional[str] = None) -> None:
         """Anleitung zeigen und, falls es eine Überschrift `topic` gibt (etwa
         „Am Stück“ oder „7. Netzwerk: Üben in der Gruppe“), dorthin rollen."""
         self.notebook.select([name for _, name in DOCS].index(GUIDE))

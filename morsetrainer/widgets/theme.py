@@ -16,6 +16,7 @@ import re
 import tkinter as tk
 from tkinter import font as tkfont
 from tkinter import ttk
+from typing import Any
 
 from morsetrainer.i18n import tr
 from morsetrainer.widgets import tkcompat
@@ -115,7 +116,7 @@ _base_sizes = {}  # Schriftname -> Größe bei 100 %
 INDICATOR_SIZE = 10  # Kästchen von Schaltern bei 100 % (wie clam)
 ARROW_SIZE = 14  # Pfeile, Breite der Rollbalken, Dicke der Schieberegler bei 100 % (wie clam)
 SLIDER_LENGTH = 30  # Griff der Schieberegler bei 100 % (wie clam)
-_scale = 100
+_scale: int = 100
 
 
 def _named_fonts(root) -> None:
@@ -208,7 +209,7 @@ def scale_wraps(widget) -> None:
                 base = int(float(str(child.cget("wraplength"))))
             except (tk.TclError, ValueError):
                 base = 0
-            child._mt_wrap = base
+            setattr(child, "_mt_wrap", base)  # ursprüngliche Breite am Widget merken
         if base:
             _set_wrap(child, base)
         scale_wraps(child)
@@ -254,7 +255,7 @@ def _right_pad(widget) -> int:
     manager = widget.winfo_manager()
     if manager not in ("pack", "grid"):
         return 0
-    pad = (widget.pack_info() if manager == "pack" else widget.grid_info()).get("padx", 0)
+    pad: Any = (widget.pack_info() if manager == "pack" else widget.grid_info()).get("padx", 0)
     if isinstance(pad, (tuple, list)):
         pad = pad[-1] if pad else 0
     try:
@@ -361,10 +362,10 @@ def apply(root) -> None:
     # In Textfeldern (Notizen, eigener Text) führt Tab weiter, statt ein
     # Tabzeichen einzufügen; wie Tk selbst über tk::TabToWindow, damit das
     # Ziel <<TraverseIn>> bekommt (Fokus-Ansage).
-    root.bind_class("Text", "<Tab>", lambda e: (_tab_to(e.widget.tk_focusNext()), "break")[1])
+    root.bind_class("Text", "<Tab>", lambda e: _tab_from(e, forward=True))
     for back in ("<Shift-Tab>", "<Shift-ISO_Left_Tab>"):  # X11 meldet Umschalt+Tab als ISO_Left_Tab
         try:
-            root.bind_class("Text", back, lambda e: (_tab_to(e.widget.tk_focusPrev()), "break")[1])
+            root.bind_class("Text", back, lambda e: _tab_from(e, forward=False))
         except tk.TclError:
             pass
 
@@ -472,6 +473,12 @@ def apply(root) -> None:
     root.bind_class("Toplevel", "<Map>", _on_window_shown, add="+")
 
 
+def _tab_from(event, forward: bool) -> str:
+    """Tab bzw. Umschalt+Tab im Textfeld: zum nächsten bzw. vorigen Feld, ohne Tabzeichen."""
+    _tab_to(event.widget.tk_focusNext() if forward else event.widget.tk_focusPrev())
+    return "break"
+
+
 def _tab_to(widget) -> None:
     if widget is not None:
         widget.tk.call("tk::TabToWindow", widget)
@@ -528,7 +535,7 @@ def fit_columns(tree, widths: dict) -> None:
     bar = tree._mt_xbar = ttk.Scrollbar(tree.master, orient="horizontal", command=tree.xview)
     tree.configure(xscrollcommand=lambda first, last: _show_xbar(tree, bar, first, last))
     for key, step in (("<Left>", -1), ("<Right>", 1)):
-        tree.bind(key, lambda e, step=step: (tree.xview_scroll(step * scaled(X_SCROLL_STEP), "units"), "break")[1])
+        tree.bind(key, lambda e, direction=step: (tree.xview_scroll(direction * scaled(X_SCROLL_STEP), "units"), "break")[1])
     _size_columns(tree)
 
 
