@@ -11,6 +11,7 @@ behandeln die Module selbst; hier landet nur, was keiner erwartet hat."""
 import threading
 import traceback
 from datetime import datetime
+from typing import Optional
 
 from morsetrainer import DATA_DIR
 
@@ -22,7 +23,7 @@ _lock = threading.Lock()
 # Zahl der protokollierten Fehler, die das Hauptfenster noch nicht gemeldet hat.
 unseen = 0
 # Kurzfassung des letzten Fehlers, der nicht ins Protokoll geschrieben werden konnte (sonst None).
-unwritten = None
+unwritten: Optional[str] = None
 
 
 def record(exc_type, exc, tb, version="") -> bool:

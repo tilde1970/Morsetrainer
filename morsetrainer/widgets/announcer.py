@@ -1126,7 +1126,7 @@ def show(var, shown: str, spoken: str) -> None:
     _spoken_vars[str(var)] = (shown, spoken)
 
 
-def spoken_value(var) -> str:
+def spoken_value(var: tk.Variable) -> str:
     """Inhalt von `var` zum Vorlesen: die mit show() gemerkte Fassung, solange
     die Anzeige noch dieselbe ist, sonst der angezeigte Text."""
     text = var.get()

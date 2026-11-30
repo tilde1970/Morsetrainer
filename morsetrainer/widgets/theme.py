@@ -55,6 +55,31 @@ PALETTES = {
     },
 }
 PALETTE = "light"
+# Die Farben setzt set_palette() aus der Palette ins Modul; die Typangaben machen die Namen
+# für Editor und Typprüfung bekannt.
+BG: str
+SURFACE: str
+BORDER: str
+BUTTON: str
+BUTTON_ACTIVE: str
+TEXT: str
+MUTED: str
+DISABLED: str
+ACCENT: str
+ACCENT_ACTIVE: str
+FOCUS: str
+EDGE: str
+THUMB: str
+THUMB_ARROW: str
+SELECT: str
+OK: str
+ERROR: str
+OK_BG: str
+ERROR_BG: str
+GRID: str
+TROUGH: str
+STATION_COLORS: tuple
+BORDER_WIDTH: int
 globals().update(PALETTES[PALETTE])
 
 

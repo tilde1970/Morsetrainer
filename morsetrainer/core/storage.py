@@ -15,6 +15,7 @@ import sys
 import tempfile
 from datetime import datetime
 from pathlib import Path
+from typing import Container, TypeGuard
 
 
 def write_text_atomic(path: Path, text: str) -> None:
@@ -63,7 +64,7 @@ def load_json(path: Path, default):
     return data
 
 
-def is_key(value, table) -> bool:
+def is_key(value: object, table: Container[str]) -> TypeGuard[str]:
     """Ist `value` ein Text, der in `table` (Wörterbuch) vorkommt? Gespeicherte
     Einstellungen können beliebiges JSON enthalten; `[] in {...}` würde sonst
     mit einem TypeError abbrechen."""
