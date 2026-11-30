@@ -66,7 +66,7 @@ def _certificates() -> str:
     chosen = certs.use_system_certificates()
     count = ssl.create_default_context().cert_store_stats()["x509_ca"]
     paths = ssl.get_default_verify_paths()
-    if not count and not certs._usable(paths):
+    if not count and not certs.usable(paths):
         return f"Keine Zertifikate für HTTPS (gesucht: {paths.openssl_cafile}, {paths.openssl_capath})."
     # Ein Ordner (capath) wird erst bei Bedarf gelesen und zählt hier noch nicht.
     print(f"Zertifikate: {count or 'Ordner ' + str(paths.capath)}" + (f" aus {chosen}" if chosen else ""))

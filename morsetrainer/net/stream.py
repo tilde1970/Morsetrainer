@@ -87,22 +87,26 @@ def evaluate(entries, start: float, typed: str, key_times, stopped_at=None):
         if group not in kept:
             continue
         if op.kind == align.OpKind.INSERT:
-            typed_in[group] += op.received_char  # überzählige Taste: gehört zur Gruppe davor
+            typed_in[group] += op.received_char or ""  # überzählige Taste: gehört zur Gruppe davor
             continue
+        if op.expected_index is None:
+            continue  # außer bei INSERT immer gesetzt
         end = ends[op.expected_index]
         if op.kind == align.OpKind.DELETE:
             if stopped_at is None or end <= stopped_at - STOP_GRACE_SECONDS:
-                chars.append((op.expected_char, "", False, None))
+                chars.append((op.expected_char or "", "", False, None))
             continue
+        if op.received_index is None:
+            continue  # bei MATCH und SUBSTITUTE immer gesetzt
         key_time = key_times[op.received_index]
         if not plausible(key_time, end):
-            chars.append((op.expected_char, "", False, None))  # vorausgeraten oder viel zu spät
+            chars.append((op.expected_char or "", "", False, None))  # vorausgeraten oder viel zu spät
             continue
         reaction = max(key_time - end, 0.001)
         previous_key = key_times[op.received_index - 1] if op.received_index else None
-        chars.append((op.expected_char, op.received_char, op.kind == align.OpKind.MATCH,
+        chars.append((op.expected_char or "", op.received_char or "", op.kind == align.OpKind.MATCH,
                       char_latency(key_time, end, previous_key)))
-        typed_in[group] += op.received_char
+        typed_in[group] += op.received_char or ""
         last_latency[group] = (op.expected_index, reaction)
     last_index = {}
     for index, (_, _, group) in enumerate(entries):

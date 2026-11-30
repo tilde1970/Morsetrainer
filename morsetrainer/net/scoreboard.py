@@ -19,6 +19,7 @@ import csv
 import io
 import statistics
 from dataclasses import dataclass, field
+from typing import Optional
 
 from morsetrainer.core import align, tempo
 from morsetrainer.core.morse import MORSE_CODE, display_text
@@ -57,9 +58,9 @@ class Result:
     correct: bool
     correct_chars: int
     total: int
-    latency: float = None  # Tonende bis Enter in Sekunden
+    latency: Optional[float] = None  # Tonende bis Enter in Sekunden
     replayed: bool = False  # erst nach „Für alle wiederholen“ beantwortet
-    _chars: list = field(default=None, init=False, repr=False, compare=False)
+    _chars: Optional[list] = field(default=None, init=False, repr=False, compare=False)
 
     @property
     def slow(self) -> bool:
@@ -105,7 +106,7 @@ class Scoreboard:
         self.replayed = set()  # Nummern, die für alle wiederholt wurden
         self.paper = set()  # Namen, deren Antworten vom Papier abgetippt sind
         self.quieter = {}   # Name -> Nummern, bei denen die Störungen leiser waren
-        self._summaries = {}  # Name -> summary(), bis sich für ihn etwas ändert
+        self._summaries: dict[str, dict] = {}  # Name -> summary(), bis sich für ihn etwas ändert
 
     def add_participant(self, name: str) -> None:
         """Nimmt `name` auf (nichts, wenn schon dabei)."""

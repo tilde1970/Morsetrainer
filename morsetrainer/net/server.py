@@ -34,6 +34,7 @@ import queue
 import socket
 import threading
 import time
+from typing import Optional
 
 from morsetrainer.net import protocol
 
@@ -103,12 +104,12 @@ class TrainerServer:
         self.banned = set()    # hinausgeworfene Adressen (kick)
         self.open_count = 0    # offene Verbindungen, mit und ohne Anmeldung
         self.pending = {}      # Adresse -> Verbindungen noch ohne Anmeldung
-        self.listener = None
-        self.discovery = None
+        self.listener: Optional[socket.socket] = None
+        self.discovery: Optional[socket.socket] = None
         self._discovery_seen = {}  # Absender -> Zeiten der letzten Antworten (nur im Suchthread benutzt)
         self.running = False
         self.stopped = threading.Event()
-        self.port = None
+        self.port: Optional[int] = None
 
     # --- Starten und Beenden ----------------------------------------------------
     def start(self, port: int = protocol.DEFAULT_PORT) -> None:

@@ -20,7 +20,7 @@ SYSTEM_CA_FILES = ("/etc/ssl/cert.pem", "/etc/ssl/certs/ca-certificates.crt",
                    "/etc/pki/tls/certs/ca-bundle.crt", "/etc/ssl/ca-bundle.pem")
 
 
-def _usable(paths) -> bool:
+def usable(paths) -> bool:
     """Ob OpenSSL von sich aus Zertifikate findet (Datei oder Ordner, jeweils mit Inhalt)."""
     try:
         if paths.cafile:
@@ -36,7 +36,7 @@ def use_system_certificates(candidates=SYSTEM_CA_FILES) -> str | None:
     Datei zurück (sonst None)."""
     if sys.platform == "win32" or os.environ.get("SSL_CERT_FILE") or os.environ.get("SSL_CERT_DIR"):
         return None
-    if _usable(ssl.get_default_verify_paths()):
+    if usable(ssl.get_default_verify_paths()):
         return None
     for path in candidates:
         if os.path.isfile(path):

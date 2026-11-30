@@ -537,7 +537,7 @@ class MorseTrainerApp:
             self.root.after(UPDATE_POLL_MS, self.show_whats_new)  # erst nach dem Hinweis
             return
         seen = self.saved_state.get("seen_version")
-        versions = sorted(WHATS_NEW, key=update.parse_version)
+        versions = sorted(WHATS_NEW, key=lambda v: update.parse_version(v) or ())
         notes = [tr(WHATS_NEW[version]) for version in versions
                  if (seen is None or update.is_newer(version, seen)) and not update.is_newer(version, __version__)]
         if notes:

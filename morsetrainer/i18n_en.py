@@ -1137,9 +1137,9 @@ MEANINGS = {
     # Q-Gruppen
     "QRG": "frequency", "QRL": "busy / is the frequency in use?", "QRM": "interference from other stations",
     "QRN": "atmospheric noise", "QRO": "high power", "QRP": "low power",
-    "QRQ": "send faster", "QRS": "send slower", "QRT": "closing down",
+    "QRS": "send slower", "QRT": "closing down",
     "QRU": "nothing more for you", "QRV": "ready", "QRX": "please wait",
-    "QRZ": "who is calling?", "QSB": "fading", "QSK": "full break-in (listening between characters)",
+    "QSB": "fading", "QSK": "full break-in (listening between characters)",
     "QSL": "confirmation", "QSO": "contact", "QSY": "change of frequency",
     "QTH": "location", "QTR": "time",
     "QSP": "relay (pass a message on to a third station)",

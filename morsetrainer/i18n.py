@@ -30,7 +30,7 @@ def _stored() -> str:
         lang = json.loads((DATA_DIR / "window_state.json").read_text(encoding="utf-8")).get(SETTING_KEY)
     except (OSError, ValueError, AttributeError):
         lang = None
-    return lang if lang in LANGUAGES else DEFAULT
+    return lang if isinstance(lang, str) and lang in LANGUAGES else DEFAULT
 
 
 def _configured() -> str:

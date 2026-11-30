@@ -26,6 +26,7 @@ import threading
 import time
 import urllib.request
 from pathlib import Path
+from typing import Optional
 
 REPO = "tilde1970/Morsetrainer"
 WINDOWS_ASSET = "Morsetrainer.exe"
@@ -58,7 +59,7 @@ class UpdateError(Exception):
 NET_ERRORS = (OSError, ValueError, http.client.HTTPException)
 
 
-def parse_version(text):
+def parse_version(text: object) -> Optional[tuple[int, ...]]:
     """"2.15" -> (2, 15); None, wenn es keine Versionsnummer ist."""
     if not isinstance(text, str) or not VERSION_RE.fullmatch(text):
         return None
@@ -126,7 +127,7 @@ def latest_release(timeout: float = CHECK_TIMEOUT_S, lang: str = "de"):
         raise UpdateError(str(exc)) from exc
     tag = data.get("tag_name") if isinstance(data, dict) else None
     version = tag[1:] if isinstance(tag, str) and tag.startswith("v") else None
-    if parse_version(version) is None:
+    if version is None or parse_version(version) is None:
         raise UpdateError(f"unerwartete Antwort: {tag!r}")
     return version, release_notes(data.get("body"), lang)
 
