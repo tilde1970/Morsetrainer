@@ -852,7 +852,7 @@ class ReviewTest(unittest.TestCase):
         self.assertFalse(daily.prosign_hint_due(state, 42, ""))     # schon bei den Betriebszeichen
         self.assertFalse(daily.prosign_hint_due(state, 41, "AB+"))  # AR in der Lernkartei
         state[daily.PROSIGN_HINT] = TODAY.isoformat()
-        self.assertFalse(daily.prosign_hint_due(state, 41, ""))
+        self.assertFalse(daily.prosign_hint_due(state, 41, "", TODAY))  # heute schon gekommen
 
     def test_prosign_hint_repeats_after_14_days_at_most_three_times(self):
         from datetime import timedelta

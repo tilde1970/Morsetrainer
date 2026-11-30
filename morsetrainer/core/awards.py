@@ -16,7 +16,7 @@ Fächer der Lernkartei heißen hier wie in der Oberfläche 1–6 (`box` 0–5)."
 import re
 import sys
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 
 from morsetrainer.i18n import N_
@@ -157,6 +157,9 @@ class Digest:
 
 
 # Steigt, wenn sich ändert, was im Auszug steht oder wie er gezählt wird:
+# Platzhalter für „kein Auszug übergeben“ (Session bildet ihn dann aus den Zeilen).
+_NO_DIGEST = Digest({}, 0, [], {}, {})
+
 # Gespeicherte Auszüge einer anderen Fassung werden neu berechnet.
 # 3: erneute Abfragen nach einem Fehler (`retry`) zählen nicht mehr.
 DIGEST_VERSION = 3
@@ -219,12 +222,12 @@ class Session:
     day: date
     config: dict
     summary: dict
-    chars: list = ()   # [(gesendet, getippt, richtig) oder mit der Ursache als viertem Wert]
-    groups: list = ()  # [(gesendet, getippt, erster Versuch richtig oder None)]
-    digest: Digest = None
+    chars: list = field(default_factory=list)   # [(gesendet, getippt, richtig) oder mit der Ursache als viertem Wert]
+    groups: list = field(default_factory=list)  # [(gesendet, getippt, erster Versuch richtig oder None)]
+    digest: Digest = field(default_factory=lambda: _NO_DIGEST)  # fehlt er, wird er in __post_init__ gebildet
 
     def __post_init__(self):
-        if self.digest is None:
+        if self.digest is _NO_DIGEST:
             self.digest = digest_of(self.chars, self.groups)
 
 

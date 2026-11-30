@@ -850,19 +850,29 @@ def lesson_outlook(state: dict, today: date, refresh: bool = False):
     return {"lesson": lesson + 1, "missing": missing, **known}
 
 
-def prosign_hint_due(state: dict, header_lesson: int, learned: str, today: date = None) -> bool:
+def _days_since(text: object, today: date) -> Optional[int]:
+    """Tage seit dem gespeicherten Datum `text` (ISO-Text); None, wenn keins oder kein gültiges da ist."""
+    if not isinstance(text, str):
+        return None
+    try:
+        return (today - date.fromisoformat(text)).days
+    except ValueError:
+        return None
+
+
+def prosign_hint_due(state: dict, header_lesson: int, learned: str, today: Optional[date] = None) -> bool:
     """True, wenn die Abendbilanz auf die Lektionen 42–45 hinweisen soll: Die
     Tagesübung hat Lektion 41 bestanden (vorgemerkt oder schon nach Koch), und wer
     schon bei den Betriebszeichen ist (Kopfleiste oder Lernkartei `learned`),
     braucht ihn nicht. Kam der Hinweis schon, wiederholt er sich (mit `today`)
     nach PROSIGN_REPEAT_DAYS, höchstens PROSIGN_HINT_MAX-mal insgesamt."""
     last = state.get(PROSIGN_HINT)
+    today = today or date.today()
     if last:
         count = state.get(PROSIGN_HINT_COUNT)
         count = count if isinstance(count, int) and not isinstance(count, bool) else 1
-        try:
-            since = (today - date.fromisoformat(last)).days
-        except (TypeError, ValueError):
+        since = _days_since(last, today)
+        if since is None:
             return False
         if count >= PROSIGN_HINT_MAX or since < PROSIGN_REPEAT_DAYS:
             return False
@@ -903,12 +913,9 @@ def plateau_due(state: dict, today: date) -> bool:
     dieselbe Lektion hatten (steigt die Lektion, geht es voran, auch wenn das
     Tempo im Koch-Teil fest bleibt) und der Hinweis in den letzten
     PLATEAU_REPEAT_DAYS Tagen nicht kam."""
-    last = state.get(PLATEAU_HINT)
-    try:
-        if last and (today - date.fromisoformat(last)).days < PLATEAU_REPEAT_DAYS:
-            return False
-    except (TypeError, ValueError):
-        pass
+    since = _days_since(state.get(PLATEAU_HINT), today)
+    if since is not None and since < PLATEAU_REPEAT_DAYS:
+        return False
     recent = [(entry.get("tempo"), entry.get("lesson")) for _, entry in sorted(state.get("days", {}).items())
               if isinstance(entry, dict) and entry.get("tempo")][-PLATEAU_DAYS:]
     return len(recent) >= PLATEAU_DAYS and len(set(recent)) == 1
@@ -1004,11 +1011,8 @@ def today_numbers(state: dict, today: date) -> dict:
 def extra_qso_due(state: dict, today: date) -> bool:
     """Ist das letzte geprüfte Zusatz-QSO mindestens EXTRA_QSO_DAYS Tage her
     (oder gab es noch keins)? Ein abgebrochenes oder ausgeschlagenes zählt nicht."""
-    last = state.get(EXTRA_QSO)
-    try:
-        return (today - date.fromisoformat(last)).days >= EXTRA_QSO_DAYS
-    except (TypeError, ValueError):
-        return True
+    since = _days_since(state.get(EXTRA_QSO), today)
+    return since is None or since >= EXTRA_QSO_DAYS
 
 
 def extra_offer(state: dict, today: date, lesson: int, confusion_chars: str, qso_minutes=None):
