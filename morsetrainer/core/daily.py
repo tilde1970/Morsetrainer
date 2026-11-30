@@ -39,7 +39,7 @@ import math
 from dataclasses import dataclass, field
 from datetime import date
 from statistics import NormalDist
-from typing import Optional
+from typing import Optional, Union
 
 from morsetrainer.core import db, koch, review, tempo
 
@@ -127,7 +127,7 @@ LESSON_UP, TEMPO_UP, BAND_UP, BOX_PREFIX = "lesson_up", "tempo_up", "band_up", "
 
 WARMUP, MAIN, OUTRO = "warmup", "main", "outro"
 BAND = "band"  # Ausklang mit Bandbedingungen (Modus des Blocks: "continuous")
-BAND_RANK = {"light": 1, "medium": 2, "heavy": 3}
+BAND_RANK: dict[str, int] = {"light": 1, "medium": 2, "heavy": 3}
 
 
 @dataclass
@@ -329,7 +329,8 @@ def _band_replay(state: dict, today: date):
             share = correct / total
             # Zwischendurch leichter gestellt: zählt nicht für den Aufstieg und
             # löscht keinen Fehlversuch, wohl aber zählt ein Scheitern trotzdem.
-            held = BAND_RANK.get(block.get("band_min"), 0) >= BAND_RANK[level]
+            band_min = block.get("band_min")
+            held = (BAND_RANK.get(band_min, 0) if isinstance(band_min, str) else 0) >= BAND_RANK[level]
             if level == BAND_LEVELS[0]:
                 if held and share >= BAND_UP_SHARE:
                     up_days.add(day)
@@ -456,7 +457,7 @@ def current_tempo(state: dict, wpm: int, fw, refresh: bool = False) -> dict:
     return initial_tempo(wpm, fw)
 
 
-def next_tempo(current: dict, result: dict, allow_up=True) -> dict:
+def next_tempo(current: dict, result: dict, allow_up: Union[bool, str] = True) -> dict:
     """Tempo für die nächste Tagesübung nach dem Hauptteil: ab
     TEMPO_UP_SHARE beim ersten Versuch eins schneller (nur mit `allow_up`;
     "pauses": nur die Pausen, solange das effektive Tempo unter dem
@@ -467,8 +468,8 @@ def next_tempo(current: dict, result: dict, allow_up=True) -> dict:
         return dict(current)
     share = correct / total
     if allow_up == "pauses":
-        allow_up = (current["effective"] < current["wpm"] and total >= PAUSES_MIN_CHARS
-                    and share >= PAUSES_UP_SHARE)
+        allow_up = bool(current["effective"] < current["wpm"] and total >= PAUSES_MIN_CHARS
+                        and share >= PAUSES_UP_SHARE)
     delta = 1 if share >= TEMPO_UP_SHARE and allow_up else -1 if share < TEMPO_DOWN_SHARE else 0
     if not delta:
         return dict(current)
@@ -677,7 +678,7 @@ def group_shares(first: date, last: date) -> dict:
     return data
 
 
-def _median(values):
+def _median(values: list[float]) -> float:
     ordered = sorted(values)
     middle = len(ordered) // 2
     return ordered[middle] if len(ordered) % 2 else (ordered[middle - 1] + ordered[middle]) / 2
@@ -866,8 +867,8 @@ def prosign_hint_due(state: dict, header_lesson: int, learned: str, today: Optio
     schon bei den Betriebszeichen ist (Kopfleiste oder Lernkartei `learned`),
     braucht ihn nicht. Kam der Hinweis schon, wiederholt er sich (mit `today`)
     nach PROSIGN_REPEAT_DAYS, höchstens PROSIGN_HINT_MAX-mal insgesamt."""
-    last = state.get(PROSIGN_HINT)
     today = today or date.today()
+    last = state.get(PROSIGN_HINT)
     if last:
         count = state.get(PROSIGN_HINT_COUNT)
         count = count if isinstance(count, int) and not isinstance(count, bool) else 1

@@ -17,6 +17,7 @@ import json
 import os
 from datetime import datetime
 from pathlib import Path
+from typing import Optional
 
 from morsetrainer.core import db, storage
 
@@ -123,7 +124,7 @@ def _import(path: Path) -> None:
         _import_session(path)
 
 
-def run(stats_dir: Path = None) -> int:
+def run(stats_dir: Optional[Path] = None) -> int:
     """Übernimmt die alten Dateien aus `stats_dir` (Standard: der Ordner
     der Datenbank) und gibt ihre Zahl zurück; 0, wenn es keine gibt. Wirft
     db.Error oder OSError, wenn das Einlesen scheitert; die Datenbank

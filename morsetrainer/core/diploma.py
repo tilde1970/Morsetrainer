@@ -9,6 +9,7 @@ import html
 import math
 import re
 from pathlib import Path
+from typing import Optional
 
 from morsetrainer.core.morse import MORSE_CODE
 
@@ -246,7 +247,7 @@ def motif_svg(key: str, css_class: str) -> str:
 
 
 def diploma_html(name: str, level_name: str, colors: tuple, condition: str, date_text: str,
-                 call: str = "", holder: str = "", labels: dict = None, number: str = "",
+                 call: str = "", holder: str = "", labels: Optional[dict] = None, number: str = "",
                  motif: str = "", stamp: str = "") -> str:
     """HTML-Seite eines Diploms. `level_name` leer bei Diplomen ohne Stufen;
     `call` (groß) und `holder` (Name, darunter) beide leer: ohne

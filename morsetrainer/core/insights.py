@@ -10,7 +10,8 @@ statt eine Auswertung zu stören."""
 import math
 import statistics
 from collections import Counter
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
+from typing import Any, Optional
 
 from morsetrainer.core import db
 from morsetrainer.core import review
@@ -95,7 +96,7 @@ def lag_chars(data=None, now=None) -> dict:
     aufgezeichnet haben."""
     now = now or datetime.now()
     split = now - timedelta(days=RECENT_DAYS)
-    result = {"recent": [], "before": []}
+    result: dict[str, Any] = {"recent": [], "before": []}
     right = {"recent": [0, 0], "before": [0, 0]}
     untyped = {"recent": 0, "before": 0}
     for start, config, chars in load(now) if data is None else data:
@@ -137,10 +138,10 @@ def causes_by_week(data=None, now=None) -> list:
     now = now or datetime.now()
     monday = now.date() - timedelta(days=now.weekday())
     first = monday - timedelta(weeks=WEEKS_SHOWN - 1)
-    weeks = {first + timedelta(weeks=i): {"counts": {}, "chars": 0, "unrecognised": Counter()}
+    weeks: dict[date, dict[str, Any]] = {first + timedelta(weeks=i): {"counts": {}, "chars": 0, "unrecognised": Counter()}
              for i in range(WEEKS_SHOWN)}
     sessions = load(now, days=(now.date() - first).days + 1) if data is None else data
-    earliest = min((start.date() for start, _config, _chars in sessions), default=None)
+    earliest: Optional[date] = min((start.date() for start, _config, _chars in sessions), default=None)
     for start, config, chars in sessions:
         week = weeks.get(start.date() - timedelta(days=start.weekday()))
         if week is None:
@@ -185,8 +186,8 @@ def fatigue(data=None, now=None, mode=None) -> dict:
     Mit `mode` nur die Durchgänge dieses Modus (sonst alle). Zeichen ohne Zeitmessung
     zählen nicht, die Reaktion kommt wie in der Vergleichszeile nur aus Einzelzeichen
     (stats.REACTION_MODE)."""
-    thirds = [{"good": 0, "wrong": 0, "latencies": []} for _ in range(3)]
-    drops = []
+    thirds: list[dict[str, Any]] = [{"good": 0, "wrong": 0, "latencies": []} for _ in range(3)]
+    drops: list[float] = []
     sessions = 0
     for _start, config, chars in load(now) if data is None else data:
         if mode is not None and config.get("mode") != mode:
@@ -326,9 +327,9 @@ def confusion_trend(data=None, now=None) -> list:
 
     def order(item):
         """Die schwersten Paare zuerst (stats.confusion_order): Quote der Fehler an den Sendungen beider Zeichen."""
-        key, count = item
-        sent_total = sum(sent["recent"][c] + sent["before"][c] for c in key)
-        return stats.confusion_order(count, sent_total, *sorted(key))
+        members, hits = item
+        sent_total = sum(sent["recent"][c] + sent["before"][c] for c in members)
+        return stats.confusion_order(hits, sent_total, *sorted(members))
     rows = []
     for key, _ in sorted(by_pair.items(), key=order)[:PAIRS_SHOWN]:
         for char, typed in sorted(((c, t) for c, t in totals if frozenset((c, t)) == key), key=lambda p: -totals[p]):
@@ -391,7 +392,7 @@ def char_trend(data=None, now=None) -> list:
     erscheinen. Das Urteil zählt Durchgänge (cluster_verdict)."""
     now = now or datetime.now()
     split = now - timedelta(days=RECENT_DAYS)
-    cells = {}  # (Zeichen, Modus, Seite) -> [[falsch, Antworten] je Durchgang]
+    cells: dict[tuple, list] = {}  # (Zeichen, Modus, Seite) -> [[falsch, Antworten] je Durchgang]
     for start, config, chars in load(now) if data is None else data:
         mode = config.get("mode")
         mode = mode if isinstance(mode, str) else ""

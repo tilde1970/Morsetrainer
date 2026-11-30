@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import threading
 import time
+from typing import Any, Optional
 
 import numpy as np
 
@@ -26,8 +27,8 @@ _UNSET = 0xFFFFFFFF
 _IDLE_CHUNK_SECONDS = 0.02
 _SINK_POLL_SECONDS = 2.0
 
-_lib = None
-_loaded = False
+_lib: Optional[Any] = None  # ctypes-Bibliothek libpulse-simple
+_loaded: bool = False
 
 
 class _SampleSpec(ctypes.Structure):
@@ -49,8 +50,8 @@ def _load():
     _loaded = True
     path = ctypes.util.find_library("pulse-simple")
     try:
-        lib = ctypes.CDLL(path or "libpulse-simple.so.0")
-        pulse = ctypes.CDLL(ctypes.util.find_library("pulse") or "libpulse.so.0")
+        lib: Any = ctypes.CDLL(path or "libpulse-simple.so.0")
+        pulse: Any = ctypes.CDLL(ctypes.util.find_library("pulse") or "libpulse.so.0")
     except OSError:
         return None
     vp, ip, c_int = ctypes.c_void_p, ctypes.POINTER(ctypes.c_int), ctypes.c_int
@@ -73,8 +74,16 @@ def available() -> bool:
     return _load() is not None
 
 
+def _library() -> Any:
+    """Die geladene libpulse-simple; PulseError, wenn es sie nicht gibt."""
+    lib = _load()
+    if lib is None:
+        raise PulseError("PulseAudio: libpulse-simple nicht geladen")
+    return lib
+
+
 def _fail(what: str, code: int) -> PulseError:
-    text = _lib.strerror(code)
+    text = _library().strerror(code)
     return PulseError(f"PulseAudio: {what}: {text.decode(errors='replace') if text else code}")
 
 
@@ -110,7 +119,7 @@ class PulseStream:
         with self._lock:
             if self._handle is None:
                 raise PulseError("PulseAudio: Strom geschlossen")
-            if _lib.pa_simple_write(self._handle, data, len(data), ctypes.byref(error)) < 0:
+            if _library().pa_simple_write(self._handle, data, len(data), ctypes.byref(error)) < 0:
                 raise _fail("Schreiben", error.value)
         return False
 
@@ -119,20 +128,20 @@ class PulseStream:
         error = ctypes.c_int(0)
         with self._lock:
             if self._handle is not None:
-                _lib.pa_simple_flush(self._handle, ctypes.byref(error))
+                _library().pa_simple_flush(self._handle, ctypes.byref(error))
 
     def stop(self) -> None:
         """Wartet, bis der Puffer ausgespielt ist."""
         error = ctypes.c_int(0)
         with self._lock:
             if self._handle is not None:
-                _lib.pa_simple_drain(self._handle, ctypes.byref(error))
+                _library().pa_simple_drain(self._handle, ctypes.byref(error))
 
     def close(self) -> None:
         with self._lock:
             handle, self._handle = self._handle, None
             if handle:
-                _lib.pa_simple_free(handle)
+                _library().pa_simple_free(handle)
 
 
 def default_sink():

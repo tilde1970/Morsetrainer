@@ -20,6 +20,7 @@ import random
 import re
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Optional
 
 from morsetrainer.modes.callsign_mode import load_callsigns
 from morsetrainer.core.morse import BK, KN, MORSE_CODE, SK
@@ -75,7 +76,7 @@ class Country:
     qths: tuple
     # QTHs je Rufzeichenziffer, wo die Ziffer das Bundesland festlegt (OE);
     # fehlt die Ziffer hier, gelten `qths`.
-    qths_by_district: dict = field(default=None, hash=False, compare=False)
+    qths_by_district: Optional[dict] = field(default=None, hash=False, compare=False)
     # Ziffern, die für erzeugte Rufzeichen infrage kommen (VK0/VK9 und VE0 sind andere Gebiete).
     digits: str = "0123456789"
 
@@ -595,16 +596,23 @@ _filtered_pools = {}
 _COUNTRY_RE = re.compile("|".join(f"(?P<c{i}>{country.pattern})" for i, country in enumerate(COUNTRIES)))
 
 
-def _country_of(call: str):
+def _country_of(call: str) -> Optional[Country]:
     match = _COUNTRY_RE.match(call)
-    return COUNTRIES[int(match.lastgroup[1:])] if match else None
+    if match is None or match.lastgroup is None:
+        return None
+    return COUNTRIES[int(match.lastgroup[1:])]
 
 
 def _load_pool():
     global _call_pool
     if _call_pool is None:
         calls, _release = load_callsigns()
-        _call_pool = [(c, country) for c in calls if "/" not in c and (country := _country_of(c))]
+        pool = []
+        for call in calls:
+            country = _country_of(call) if "/" not in call else None
+            if country:
+                pool.append((call, country))
+        _call_pool = pool
     return _call_pool
 
 
@@ -626,7 +634,7 @@ def _generated_call(country: Country) -> str:
 
 
 _station_call = ""        # eigenes Rufzeichen aus den Einstellungen
-_station_position = None  # (Breite, Länge) aus dem Locator in den Einstellungen
+_station_position: Optional[tuple[float, float]] = None  # (Breite, Länge) aus dem Locator in den Einstellungen
 
 
 def set_station_call(call: str):
@@ -716,7 +724,7 @@ def _with_suffix(call: str) -> str:
     return call
 
 
-def _pick_call(exclude=(), countries=None, arrl_dx=None, home="", slash=False):
+def _pick_call(exclude=(), countries=None, arrl_dx=None, home="", slash=False) -> tuple[str, Country]:
     """Zufälliges Rufzeichen, optional nur aus bestimmten Ländern (Keys); mit
     `arrl_dx` nur DX- (True) oder nur W/VE-Stationen (False) im Sinne des ARRL DX.
     Das Land wird nach dem Standort `home` (sonst dem eigenen Rufzeichen aus den
@@ -744,7 +752,8 @@ _JA_CALL = re.compile(r"(?:J[A-S]|[78][J-N])([0-9])")
 def _district(call: str) -> str:
     """Bezirksziffer des Rufzeichens: bei japanischen Rufzeichen die Ziffer nach dem Präfix
     (7K1ABC ist Bezirk 1, nicht 7), sonst die erste Ziffer."""
-    if match := _JA_CALL.match(call):
+    match = _JA_CALL.match(call)
+    if match:
         return match.group(1)
     return next((ch for ch in call if ch.isdigit()), "1")
 
@@ -762,7 +771,7 @@ def _province(call: str) -> tuple:
 # Gebiete mit US-Rufzeichen, die im ARRL DX als DX zählen: Hawaii und andere
 # Pazifikgebiete (KH, AH, NH, WH), Alaska (KL, AL, NL, WL), Puerto Rico und
 # Jungferninseln (KP, NP, WP), Guantanamo (KG4), Guam (KG6).
-_US_TERRITORY = re.compile(r"(?:[KNWA][HL]|[KNW]P|KG[46])")
+_US_TERRITORY = re.compile(r"[KNWA][HL]|[KNW]P|KG[46]")
 
 
 def _arrl_dx(call: str, country: Country) -> bool:
@@ -812,10 +821,12 @@ def cq_zone(call: str, country: Country) -> int:
     Für große Länder ist es eine Näherung: Die Ziffer sagt nicht, in welchem
     Bundesstaat die Station sitzt."""
     district = _district(call)
-    if island := _island_zones(call):
+    island = _island_zones(call)
+    if island:
         return island[0]
     if country.key == "W":
-        if territory := _us_territory_zones(call):
+        territory = _us_territory_zones(call)
+        if territory:
             return territory[0]
         # Zone 4 umfasst auch W8 (außer West Virginia, dem kleineren Teil).
         return {"6": 3, "7": 3, "5": 4, "8": 4, "9": 4, "0": 4}.get(district, 5)
@@ -839,10 +850,12 @@ def itu_zone(call: str, country: Country) -> int:
     """ITU-Zone der Station `call`; in USA, Kanada, Russland und Australien nach
     der Ziffer im Rufzeichen (US-Gebiete eigens), Inselgebiete nach Präfix."""
     district = _district(call)
-    if island := _island_zones(call):
+    island = _island_zones(call)
+    if island:
         return island[1]
     if country.key == "W":
-        if territory := _us_territory_zones(call):
+        territory = _us_territory_zones(call)
+        if territory:
             return territory[1]
         # IL, IN und WI (W9) liegen überwiegend östlich von 90° W, in Zone 8.
         return {"6": 6, "7": 6, "5": 7, "0": 7}.get(district, 8)
@@ -878,7 +891,8 @@ def _qth_for(call: str, country: Country, length: int = LENGTH_NORMAL) -> str:
                               "VY1": ("WHITEHORSE", "DAWSON"), "VY2": ("CHARLOTTETOWN", "SUMMERSIDE"),
                               "VY0": ("IQALUIT", "RANKIN INLET")}.get(call[:3], country.qths))
     by_district = country.qths_by_district
-    return random.choice(_for_length((by_district and by_district.get(_district(call))) or country.qths, length))
+    in_district = by_district.get(_district(call)) if by_district else None
+    return random.choice(_for_length(in_district or country.qths, length))
 
 
 def _make_station(exclude=(), slash=False, length: int = LENGTH_NORMAL) -> Station:
@@ -1060,6 +1074,7 @@ class _Exchange:
         self.call = call
         self.country = country
         self.serial = first_serial
+        self.fixed: Optional[tuple[str, str]] = None
         if kind == "wag" and country.key == "DL":
             dok = ("NM" if random.random() < WAG_NM_PROBABILITY
                    else f"{random.choice(DOK_LETTERS)}{random.randint(1, 60):02d}")
@@ -1078,7 +1093,7 @@ class _Exchange:
         else:  # WPX, WAG ohne DOK
             self.fixed = None
 
-    def next(self):
+    def next(self) -> tuple[str, str]:
         """Nächster Austausch als (Text, Art): fester Wert (Zone, DOK, Bundesstaat,
         Leistung) oder die nächste Seriennummer."""
         if self.fixed is not None:
@@ -1089,14 +1104,16 @@ class _Exchange:
 
 
 def _pick_contest_call(kind: str, exclude, countries, hq_probability: float, arrl_dx=None, home="",
-                       slash=False):
+                       slash=False) -> tuple[str, Country]:
     """Wie _pick_call; im IARU HF Contest ist es mit `hq_probability` eine
     HQ-Station."""
     if kind == "iaru" and random.random() < hq_probability:
         free = [c for c in IARU_HQ_STATIONS if c not in exclude]
         if free:
             call = random.choice(free)
-            return call, _country_of(call)
+            country = _country_of(call)
+            if country is not None:
+                return call, country
     return _pick_call(exclude, countries, arrl_dx, home, slash)
 
 
@@ -1137,12 +1154,12 @@ def _generate_contest(kind: str, count: int, pileup_probability: float = 0.0, sl
     used = {run}
     txs = []
 
-    def send(station, text):
+    def send(speaker, text):
         # Folgt z. B. auf „TU“ direkt ein neuer CQ-Ruf, ist das ein Durchgang.
-        if txs and txs[-1][0] == station:
-            txs[-1] = (station, f"{txs[-1][1]} {text}")
+        if txs and txs[-1][0] == speaker:
+            txs[-1] = (speaker, f"{txs[-1][1]} {text}")
         else:
-            txs.append((station, text))
+            txs.append((speaker, text))
     # Wechselt der Austausch der Run-Station (Seriennummer), wird er nicht abgefragt.
     rows = [(tr("Run-Station"), ((run, TEXT), run_exchange.fixed))]
 
@@ -1253,7 +1270,7 @@ def contest_caller(kind: str, my_call: str, exclude, slash: bool = False):
     arrl_dx = None
     if kind == "arrldx":
         # W/VE arbeiten den Rest der Welt und umgekehrt.
-        arrl_dx = bool(my_country) and not _arrl_dx(my_call, my_country)
+        arrl_dx = my_country is not None and not _arrl_dx(my_call, my_country)
     elif kind == "wag" and not (my_country and my_country.key == "DL"):
         # Im WAG arbeiten Nicht-DL-Stationen nur DL.
         countries = {"DL"}

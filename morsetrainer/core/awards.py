@@ -18,6 +18,7 @@ import sys
 from collections import deque
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
+from typing import Optional
 
 from morsetrainer.i18n import N_
 from morsetrainer.core import daily, db, errorlog, koch, practice, review, stats, words
@@ -58,7 +59,7 @@ class Award:
     condition: str
     targets: tuple          # Schwelle je Stufe; ohne Stufen genau eine
     unit: str = ""          # Einheit des Fortschritts („Buchstaben“, „WPM“ …)
-    from_lesson: int = None
+    from_lesson: Optional[int] = None
     levels: bool = True
     two_days: bool = False  # Silber und höher erst an zwei verschiedenen Tagen
     stepped: bool = False   # Stufen aus mehreren Bedingungen: Fortschritt ist die Stufe selbst
@@ -156,10 +157,10 @@ class Digest:
     legacy_ok: dict   # {gesendete Gruppe: richtig, ohne Angabe zum ersten Versuch (ältere Daten)}
 
 
-# Steigt, wenn sich ändert, was im Auszug steht oder wie er gezählt wird:
 # Platzhalter für „kein Auszug übergeben“ (Session bildet ihn dann aus den Zeilen).
 _NO_DIGEST = Digest({}, 0, [], {}, {})
 
+# Steigt, wenn sich ändert, was im Auszug steht oder wie er gezählt wird:
 # Gespeicherte Auszüge einer anderen Fassung werden neu berechnet.
 # 3: erneute Abfragen nach einem Fehler (`retry`) zählen nicht mehr.
 DIGEST_VERSION = 3
@@ -240,7 +241,7 @@ class Data:
     results: list   # Ergebnisse (stats.log_result) mit "day"
     review: dict
     practice: dict
-    daily: dict = None  # Stand der Tagesübung (daily.load())
+    daily: Optional[dict] = None  # Stand der Tagesübung (daily.load())
 
 
 # Abgeschlossene Durchgänge ändern sich nicht mehr: einmal gelesen, bleiben
@@ -414,10 +415,10 @@ class Status:
     nah die nächste ist."""
     dates: list           # Tag je Stufe oder None
     value: float          # aktueller Stand (bester Wert bzw. Summe; bei `stepped` die erreichte Stufe)
-    progress: tuple = None  # (erreicht, nötig) zur nächsten Stufe, wenn sich das zählen lässt
+    progress: Optional[tuple] = None  # (erreicht, nötig) zur nächsten Stufe, wenn sich das zählen lässt
     second_day: bool = False  # Schwelle der nächsten Stufe erreicht, fehlt nur der zweite Tag
-    hint: tuple = None      # (Text mit Platzhaltern, Werte): wie nah man der nächsten Stufe ist
-    level_progress: list = None  # je Stufe (erreicht, nötig) oder None, wo sich nichts zählen lässt
+    hint: Optional[tuple] = None      # (Text mit Platzhaltern, Werte): wie nah man der nächsten Stufe ist
+    level_progress: Optional[list] = None  # je Stufe (erreicht, nötig) oder None, wo sich nichts zählen lässt
 
     @property
     def next_level(self):
@@ -465,8 +466,8 @@ def _koch(data: Data) -> list:
 def _best_day(entry: dict, fallback: date) -> date:
     """Tag, an dem das für die Diplome zählende Fach erreicht wurde."""
     try:
-        return date.fromisoformat(entry.get("award_day") or entry.get("best_day") or entry.get("day"))
-    except (TypeError, ValueError):
+        return date.fromisoformat(str(entry.get("award_day") or entry.get("best_day") or entry.get("day")))
+    except ValueError:
         return fallback
 
 
@@ -591,7 +592,7 @@ def _qrn_hint(runs: list, level: int):
     rank = level + 1
     best = max(((share, r) for _, r, share in runs if r >= rank), default=None)
     if best is None:
-        return (N_("Noch kein Lauf ab Band {band}, der die übrigen Bedingungen erfüllt"), {"band": BAND_NAMES[rank]})
+        return N_("Noch kein Lauf ab Band {band}, der die übrigen Bedingungen erfüllt"), {"band": BAND_NAMES[rank]}
     return (N_("Bester Lauf ab Band {band}: {share} % (nötig {need} %)"),
             {"band": BAND_NAMES[rank], "share": int(best[0] * 100), "need": round(_qrn_need(rank) * 100)})
 
@@ -692,8 +693,8 @@ def _wpx(data: Data) -> list:
     beim ersten Versuch richtig und Contest-Calls ohne Rückfrage."""
     first_day = {}
 
-    def add(call, day):
-        prefix = wpx_prefix(call)
+    def add(callsign, day):
+        prefix = wpx_prefix(callsign)
         if prefix and prefix not in first_day:
             first_day[prefix] = day
 
@@ -911,18 +912,16 @@ def _confusion_hint(state, today: date):
     """Hinweis für „Verwechslung überwunden“: das offene Paar, das dem Ziel am
     nächsten ist, als (Text mit Platzhaltern, Werte)."""
     _, open_pairs, attempts, confusions = state
-    if not open_pairs:
-        return (N_("Noch kein Paar unter deinen häufigsten Verwechslungen"), {})
-    best = None
+    candidates = []
     for pair, last_problem in open_pairs.items():
         start = max(last_problem + timedelta(days=1), today - timedelta(days=CLEAN_DAYS - 1))
         tries = _window_sum(attempts, start, today)
         days_left = max(0, (last_problem + timedelta(days=CLEAN_DAYS) - today).days)
         fewest = min(tries.get(ch, 0) for ch in pair)
-        candidate = (days_left, -min(fewest, CLEAN_ATTEMPTS), pair, fewest)
-        if best is None or candidate[:2] < best[:2]:
-            best = candidate
-    days_left, _, pair, fewest = best
+        candidates.append((days_left, -min(fewest, CLEAN_ATTEMPTS), pair, fewest))
+    if not candidates:
+        return N_("Noch kein Paar unter deinen häufigsten Verwechslungen"), {}
+    days_left, _, pair, fewest = min(candidates, key=lambda candidate: candidate[:2])
     return (N_("Nächstes Paar {pair}: noch {days} Tage ohne Verwechslung, {tries} / {need} Versuche je Zeichen"),
             {"pair": "/".join(sorted(pair)), "days": days_left, "tries": fewest, "need": CLEAN_ATTEMPTS})
 
@@ -1020,10 +1019,12 @@ def _digits(data: Data, today: date) -> list:
     return [(day, n) for n, day in enumerate(reached, 1)]
 
 
-def evaluate(data: Data = None, today: date = None) -> dict:
+def evaluate(data: Optional[Data] = None, today: Optional[date] = None) -> dict:
     """Stand aller Diplome aus den gespeicherten Daten: {Schlüssel: Status}."""
-    data = data or load_data()
-    today = today or date.today()
+    return _evaluate(data or load_data(), today or date.today())
+
+
+def _evaluate(data: Data, today: date) -> dict:
     qrn_runs = _guarded("qrn", lambda: _qrn_runs(data), [])
     contest_runs = _guarded("contest", lambda: _contest_runs(data), [])
     confusion = _guarded("confusion", lambda: _confusion_state(data), None)
@@ -1104,7 +1105,7 @@ def seals_of(state: dict, key: str) -> dict:
     return out
 
 
-def check(today: date = None, data: Data = None, statuses: dict = None):
+def check(today: Optional[date] = None, data: Optional[Data] = None, statuses: Optional[dict] = None):
     """Neue Siegel eintragen. Rückgabe (neu, nachgetragen): `neu` ist eine
     Liste (Schlüssel, Stufe) für das Diplom-Fenster; beim allerersten Aufruf
     wird still nachgetragen und `nachgetragen` ist die Zahl der Diplome
@@ -1129,7 +1130,7 @@ def check(today: date = None, data: Data = None, statuses: dict = None):
     return new, None
 
 
-def overview(state: dict = None, statuses: dict = None) -> list:
+def overview(state: Optional[dict] = None, statuses: Optional[dict] = None) -> list:
     """[(Diplom, Status)] für die Übersicht. Die Tage der Siegel kommen aus
     dem Protokoll, wo es sie schon gibt; was noch nicht eingetragen ist,
     zeigt den Tag aus der Auswertung. Diplome, die nur gemeinsam mit

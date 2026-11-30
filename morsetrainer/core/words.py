@@ -13,6 +13,7 @@ load_words) und kommen zu den eingebauten dazu."""
 import random
 import statistics
 from pathlib import Path
+from typing import Optional
 
 from morsetrainer import DATA_DIR, i18n
 from morsetrainer.i18n import N_, tr
@@ -186,8 +187,9 @@ def shown_meaning(word: str, meaning: str) -> str:
     return meaning
 
 
-def phrases_for_charset(charset: str, phrases=PHRASES) -> list[str]:
+def phrases_for_charset(charset: str, phrases=None) -> list[str]:
     """Wendungen, deren Zeichen (ohne Leerzeichen) alle im Zeichensatz sind."""
+    phrases = PHRASES if phrases is None else phrases
     allowed = set(charset) | {" "}
     return sorted(p for p in phrases if set(p) <= allowed)
 
@@ -209,7 +211,7 @@ def parse_user_words(text: str) -> tuple[dict, list[str]]:
     return found, skipped
 
 
-def load_words(path: Path = None) -> tuple[dict, dict, list[str]]:
+def load_words(path: Optional[Path] = None) -> tuple[dict, dict, list[str]]:
     """Eingebaute plus eigene Wörter: ({Wort: Bedeutung} gesamt, nur die
     eigenen, übersprungene Zeilen). Fehlt die Datei, gibt es nur die
     eingebauten."""
@@ -232,7 +234,7 @@ def load_words(path: Path = None) -> tuple[dict, dict, list[str]]:
     return combined, user, skipped
 
 
-def ensure_user_file(path: Path = None) -> Path:
+def ensure_user_file(path: Optional[Path] = None) -> Path:
     """Legt woerter.txt mit Anleitung an, falls es sie noch nicht gibt."""
     path = path or USER_WORDS_FILE
     if not path.exists():
@@ -254,8 +256,9 @@ def enough_words(found, minimum: int = MIN_WORDS) -> bool:
     return sum(1 for w in found if len(w) > 1) >= minimum
 
 
-def first_lesson_with_words(words=WORDS, minimum: int = MIN_WORDS):
+def first_lesson_with_words(words=None, minimum: int = MIN_WORDS):
     """Erste Koch-Lektion mit mindestens `minimum` Wörtern, oder None."""
+    words = WORDS if words is None else words
     from morsetrainer.core import koch
     for lesson in range(1, koch.MAX_LESSON + 1):
         if sum(1 for w in words_for_charset(koch.lesson_charset(lesson), words) if len(w) > 1) >= minimum:
@@ -263,8 +266,9 @@ def first_lesson_with_words(words=WORDS, minimum: int = MIN_WORDS):
     return None
 
 
-def words_for_charset(charset: str, words=WORDS) -> list[str]:
+def words_for_charset(charset: str, words=None) -> list[str]:
     """Alle Wörter aus `words`, die nur aus Zeichen von `charset` bestehen."""
+    words = WORDS if words is None else words
     allowed = set(charset)
     return sorted(w for w in words if set(w) <= allowed)
 
@@ -327,11 +331,11 @@ class WordPicker:
             candidates = pool
             scores = [1.0] * len(pool)
         else:
-            weight = dict(zip(self.char_picker.charset, self.char_picker.weights()))
+            weight: dict[str, float] = dict(zip(self.char_picker.charset, self.char_picker.weights()))
             candidates = random.sample(pool, min(self.CANDIDATES, len(pool)))
             # Leerzeichen (Wendungen) haben kein Gewicht.
             scores = [0.5 * max(weight[ch] for ch in w if ch in weight)
-                      + 0.5 * statistics.mean(weight[ch] for ch in w if ch in weight)
+                      + 0.5 * float(statistics.mean(weight[ch] for ch in w if ch in weight))
                       for w in candidates]
             cap = min(scores) * self.MAX_SCORE_RATIO
             scores = [min(score, cap) for score in scores]

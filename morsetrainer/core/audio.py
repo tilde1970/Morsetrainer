@@ -29,6 +29,8 @@ import re
 import sys
 import threading
 import time
+from collections.abc import Callable
+from typing import Any, Optional
 
 import sounddevice as sd
 
@@ -41,8 +43,8 @@ ERRORS = (getattr(sd, "PortAudioError", OSError), OSError, ValueError)
 # Ausgabeweg: unter Linux zuerst PulseAudio direkt (pipewire-pulse bedient es
 # mit), sonst PortAudio über ALSA. MORSETRAINER_AUDIO=portaudio schaltet
 # PulseAudio ab, =pulse erzwingt es nicht, nur den Versuch.
-_pulse_failed = False
-_player = None
+_pulse_failed: bool = False
+_player: Optional[pulse.Player] = None
 
 
 def _use_pulse() -> bool:
@@ -112,7 +114,7 @@ _HINTS = {
 }
 
 
-def _error_code(exc: Exception):
+def _error_code(exc: Exception) -> Optional[int]:
     """PortAudio-Fehlercode aus `exc` (zweites Argument oder „[PaErrorCode -9985]“), sonst None."""
     if len(exc.args) > 1 and isinstance(exc.args[1], int):
         return exc.args[1]
@@ -127,9 +129,10 @@ def describe(exc: Exception) -> str:
     """Lesbare Meldung für einen Fehler der Tonausgabe (`exc` aus ERRORS):
     bei bekannten Fehlern mit dem nächsten Schritt, der rohe Text dahinter
     für Fehlerberichte."""
-    hint = _HINTS.get(_error_code(exc))
+    code = _error_code(exc)
+    hint = _HINTS.get(code) if code is not None else None
     # PortAudio hängt den Code manchmal selbst zweimal an.
-    error = re.sub(r"(\[PaErrorCode -?\d+\])(?:\s*\1)+", r"\1", str(exc))
+    error = re.sub(r"(\[PaErrorCode -?\d+])(?:\s*\1)+", r"\1", str(exc))
     if hint:
         message = tr("Keine Tonausgabe möglich. {hint} ({error})").format(hint=tr(hint), error=error)
     else:
@@ -152,7 +155,8 @@ def _reinit() -> bool:
     Standardgerät kennt. Schließt alle offenen Ströme (auch den stillen von
     keep_awake, der danach neu geöffnet wird). False, wenn das nicht geht."""
     global _keepalive
-    terminate, initialize = getattr(sd, "_terminate", None), getattr(sd, "_initialize", None)
+    terminate: Optional[Callable[[], Any]] = getattr(sd, "_terminate", None)
+    initialize: Optional[Callable[[], Any]] = getattr(sd, "_initialize", None)
     if terminate is None or initialize is None:
         return False
     with _lock:
@@ -276,10 +280,10 @@ def output_stream():
                 stream.close()
 
 
-_keepalive = None
+_keepalive: Optional[Any] = None  # stiller sounddevice-Strom von keep_awake()
 
 
-def _silence(outdata, frames, time_info, status) -> None:
+def _silence(outdata, _frames, _time_info, _status) -> None:
     outdata.fill(0)
 
 

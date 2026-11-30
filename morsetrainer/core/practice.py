@@ -5,6 +5,7 @@ Gezählt wird die Zeit, in der irgendein Trainingsmodus läuft (zwischen
 Start und Stop), gespeichert als {"2026-09-26": Sekunden, …} in
 der Datenbank unter "practice". Die Gesamtstatistik zurückzusetzen lässt sie stehen."""
 from datetime import date
+from typing import Optional
 
 from morsetrainer.core import db
 
@@ -18,7 +19,7 @@ def load() -> dict:
     return {k: float(v) for k, v in data.items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
 
 
-def add(seconds: float, day: date = None) -> None:
+def add(seconds: float, day: Optional[date] = None) -> None:
     """Zählt `seconds` zur Übungszeit von `day` (Standard: heute) hinzu.
     Scheitert das Speichern, geht die Übung ohne Fehlermeldung weiter."""
     if seconds <= 0:

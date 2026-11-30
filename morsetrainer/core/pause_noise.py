@@ -10,6 +10,7 @@ aus dem Original berechnen kann. Fehler der Tonausgabe übergeht er still:
 Ohne Pausengeräusch geht die Übung trotzdem weiter."""
 import threading
 import time
+from typing import Any, Optional
 
 import numpy as np
 
@@ -33,13 +34,13 @@ class PauseNoise:
 
     def __init__(self):
         self.lock = threading.Lock()
-        self.thread = None
+        self.thread: Optional[threading.Thread] = None
         # Stoppsignal des laufenden Threads; jeder Thread hat sein eigenes,
         # damit ein close() mit gleich folgendem start() den alten sicher
         # beendet und kein zweiter Strom mitläuft.
-        self.stop_event = None
-        self.source = None  # BandConditions-Kopie, die gerade klingt
-        self.pending = None  # (Kopie, time.time(), ab der sie klingen soll)
+        self.stop_event: Optional[threading.Event] = None
+        self.source: Optional[Any] = None  # BandConditions-Kopie, die gerade klingt
+        self.pending: Optional[tuple] = None  # (Kopie, time.time(), ab der sie klingen soll)
         self.gain = 0.0
         self.target = 0.0
 

@@ -74,5 +74,6 @@ def can_advance(charset: str, correct: int, total: int) -> bool:
     Betriebszeichen-Lektionen 42–44. Von 41 zu den Betriebszeichen geht es
     nur von Hand; wer dort angefangen hat, bekommt sie danach einzeln."""
     lesson = lesson_of(charset)
-    return (lesson is not None and lesson != FINAL_LESSON and lesson < MAX_LESSON
-            and passed(correct, total))
+    if lesson is None:
+        return False
+    return lesson != FINAL_LESSON and lesson < MAX_LESSON and passed(correct, total)

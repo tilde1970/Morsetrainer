@@ -9,9 +9,10 @@ import atexit
 import os
 import sys
 from pathlib import Path
+from typing import Optional
 
 DIR_NAME = ".fenster"
-_mine = None  # die Datei dieses Fensters, solange es angemeldet ist
+_mine: Optional[Path] = None  # die Datei dieses Fensters, solange es angemeldet ist
 
 
 def _alive(pid: int) -> bool:

@@ -82,8 +82,8 @@ class CharPicker:
 
     def _error_rate(self, ch: str) -> float:
         good = wrong = 0.0
-        recent = self.recent.get(ch) or {}
-        total = self.all_time.get(ch) or {}
+        recent: dict = self.recent.get(ch) or {}
+        total: dict = self.all_time.get(ch) or {}
         good += recent.get("good", 0) + OLD_WEIGHT * max(total.get("good", 0) - recent.get("good", 0), 0)
         wrong += recent.get("wrong", 0) + OLD_WEIGHT * max(total.get("wrong", 0) - recent.get("wrong", 0), 0)
         e = self._session_chars().get(ch)
@@ -150,7 +150,7 @@ class CharPicker:
         die Langsamkeit als auch für die Latenz unsicherer Antworten."""
         known = [lat for lat in (self._mean_latency(ch, measured_only=True) for ch in self.charset)
                  if lat is not None]
-        return statistics.median(known) if known else None
+        return float(statistics.median(known)) if known else None
 
     def weights(self):
         """Gewicht je Zeichen in der Reihenfolge von `charset`: Grundgewicht plus

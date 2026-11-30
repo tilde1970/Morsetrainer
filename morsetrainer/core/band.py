@@ -45,6 +45,7 @@ import functools
 import math
 import random
 import time
+from typing import Optional
 
 import numpy as np
 
@@ -212,11 +213,11 @@ FILTER_FFT_SIZE = 2 ** 15
 # Mithörton ohne Filter, QSB und AGC, aber eigens abbrechbar.
 VOICE = "voice"
 
-_noise_loop = None
-_flat_noise_loop = None
-_ssb_loop = None
-_smps_loop = None
-_plc_loop = None
+_noise_loop: Optional[np.ndarray] = None
+_flat_noise_loop: Optional[np.ndarray] = None
+_ssb_loop: Optional[np.ndarray] = None
+_smps_loop: Optional[np.ndarray] = None
+_plc_loop: Optional[np.ndarray] = None
 
 
 def _passband_gain(f: np.ndarray) -> np.ndarray:

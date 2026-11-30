@@ -49,9 +49,9 @@ def align(expected: str, received: str) -> list[AlignOp]:
         lo.append(first)
         rows.append([inf] * (last - first + 1))
 
-    def cell(i, j):
-        k = j - lo[i]
-        return rows[i][k] if 0 <= k < len(rows[i]) else inf
+    def cell(row, col):
+        offset = col - lo[row]
+        return rows[row][offset] if 0 <= offset < len(rows[row]) else inf
 
     for j in range(len(rows[0])):
         rows[0][j] = j
@@ -94,7 +94,7 @@ def char_results(expected: str, received: str) -> list[tuple[str, str, Optional[
     ausgelassen, Index im getippten Text oder None). Überzählige getippte
     Zeichen gehören zu keinem gesendeten und fehlen daher."""
     return [
-        (op.expected_char, op.received_char or "", op.received_index)
+        (op.expected_char or "", op.received_char or "", op.received_index)
         for op in align(expected, received)
         if op.kind != OpKind.INSERT
     ]

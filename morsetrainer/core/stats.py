@@ -136,8 +136,9 @@ class SessionStats:
 
         # Lässt sich das Protokoll nicht schreiben (Platte voll, keine
         # Schreibrechte), geht die Übung ohne Protokoll weiter.
-        self.log_error = None
-        self.session_id = None
+        self.log_error: Optional[str] = None
+        self.session_id: Optional[int] = None
+        self.duration_s = 0.0
         config = {
             "type": "config",
             "mode": mode,
@@ -453,7 +454,7 @@ ALL_TIME_OPTIONAL = ("untimed", "correct_reaction_time_s", "correct_timed_count"
                      "latency_count", "assumed_latency_s", "assumed_latency_count")
 
 
-def _is_number(value) -> bool:
+def _is_number(value: object) -> bool:
     return type(value) in (int, float) and math.isfinite(value) and value >= 0
 
 
@@ -603,7 +604,7 @@ MIN_COMPARE_COUNT = 10
 RECENT, BEFORE = "recent", "before"
 
 
-def _new_period() -> dict:
+def _new_period() -> dict[str, Any]:
     return {"good": 0, "wrong": 0, "latency_s": 0.0, "latency_count": 0, "latencies": []}
 
 
@@ -611,7 +612,7 @@ def measured(obj: dict) -> Optional[float]:
     """Gemessene Reaktion einer richtigen Antwort, gekappt; sonst None."""
     latency = obj.get("latency_s")
     if (obj.get("correct") is not True or obj.get("latency_assumed") or type(latency) not in (int, float)
-            or not math.isfinite(latency)):
+            or latency is None or not math.isfinite(latency)):
         return None
     return min(max(latency, 0.0), LATENCY_CAP_S)
 
@@ -631,7 +632,7 @@ def period_comparison(now=None) -> dict:
     char_trend() lesen."""
     now = now or datetime.now()
     split = now - timedelta(days=COMPARE_DAYS)
-    result = {RECENT: _new_period(), BEFORE: _new_period(), "chars": {}, "modes": {}, "before_days": BEFORE_DAYS,
+    result: dict[str, Any] = {RECENT: _new_period(), BEFORE: _new_period(), "chars": {}, "modes": {}, "before_days": BEFORE_DAYS,
               "sessions": {RECENT: {}, BEFORE: {}}}
     earliest = split
     for start, mode, obj in _char_events(after_reset(split - timedelta(days=BEFORE_DAYS)), completed_only=True):
@@ -788,21 +789,21 @@ def _times(n: int) -> str:
     return {2: tr("zweimal"), 3: tr("dreimal")}.get(n) or tr("{n}-mal").format(n=n)
 
 
-def error_review_line(review: dict) -> str:
+def error_review_line(errors: dict) -> str:
     """„Woran es lag: Von 9 Fehlern waren 5 Verwechslungen (B für 6 dreimal), 3
     zu langsam, 1 verpasst.“ oder "" bei zu wenigen Fehlern."""
-    total = review["total"]
-    if total < REVIEW_MIN_ERRORS or total < REVIEW_MIN_SHARE * review["answers"]:
+    total = errors["total"]
+    if total < REVIEW_MIN_ERRORS or total < REVIEW_MIN_SHARE * errors["answers"]:
         return ""
-    known = sorted(((cause, n) for cause, n in review["causes"].items() if cause in REVIEW_ORDER and n),
+    known = sorted(((cause, n) for cause, n in errors["causes"].items() if cause in REVIEW_ORDER and n),
                    key=lambda item: (-item[1], REVIEW_ORDER.index(item[0])))
     parts = []
     for cause, n in known[:REVIEW_MAX_CAUSES]:
         if cause == HEARD:
             text = tr("{n} Verwechslung") if n == 1 else tr("{n} Verwechslungen")
             text = text.format(n=n)
-            if review["pair"]:
-                sent, typed, count = review["pair"]
+            if errors["pair"]:
+                sent, typed, count = errors["pair"]
                 text += " (" + tr("{sent} für {typed} {times}").format(
                     sent=display_text(sent), typed=display_text(typed), times=_times(count)) + ")"
         else:
@@ -822,16 +823,16 @@ REVIEW_PARTS = {
 }
 
 
-def error_review_tip(review: dict, relaxed_hint: bool = True) -> str:
+def error_review_tip(errors: dict, relaxed_hint: bool = True) -> str:
     """Ein Tipp zur Ursache, die mindestens die Hälfte der Fehler ausmacht;
     "" sonst. `relaxed_hint` False: kein Hinweis auf die entspannte Tagesübung
     (steht schon anderswo)."""
-    if not error_review_line(review):
+    if not error_review_line(errors):
         return ""
-    total = review["total"]
-    causes = review["causes"]
+    total = errors["total"]
+    causes = errors["causes"]
     if causes.get(HEARD, 0) * 2 >= total:
-        if not review.get("similar", True):
+        if not errors.get("similar", True):
             return ""  # nur Tippfehler-Paare: dort gäbe es nichts zu üben
         return tr("Tipp: Diese Verwechslungen kannst du im Reiter Statistik gezielt üben.")
     if causes.get("late", 0) * 2 >= total and relaxed_hint:

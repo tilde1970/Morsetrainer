@@ -11,6 +11,7 @@ Die Gewichte sind die Standardwerte aus py-fsrs (Anki-Daten von
 Faktenwissen), nicht an Morsezeichen angepasst. Bewertung (rating): 1 Again,
 2 Hard, 3 Good; Easy gibt es hier nicht."""
 import math
+from typing import Any
 
 WEIGHTS = (0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796,
            1.4835, 0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542)
@@ -82,7 +83,7 @@ def report(log: list) -> dict:
     entries = [e for e in log if isinstance(e, dict)]
     usable = [e for e in entries if _num(e.get("p")) and _num(e.get("share")) and isinstance(e.get("from"), int)]
     days = sorted(str(e["day"]) for e in entries if isinstance(e.get("day"), str))
-    result = {"entries": len(entries), "predicted": len(usable), "first": days[0] if days else None,
+    result: dict[str, Any] = {"entries": len(entries), "predicted": len(usable), "first": days[0] if days else None,
               "last": days[-1] if days else None, "brier": None, "bins": [], "boxes": [], "verdict": "few"}
     if not usable:
         return result

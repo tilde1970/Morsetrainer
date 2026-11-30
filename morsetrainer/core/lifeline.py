@@ -16,6 +16,7 @@ Dazu die Siegel der Diplome an ihrem Tag.
 
 Alle Quellen bleiben beim Zurücksetzen der Gesamtstatistik stehen."""
 from datetime import date, timedelta
+from typing import Any, Optional
 
 from morsetrainer.core import awards, daily, koch, practice
 
@@ -69,11 +70,11 @@ def build(state: dict, sessions: list, awards_state: dict, practice_data: dict, 
         if lesson and lesson >= 1:
             lessons[day] = max(lessons.get(day, 0), min(lesson, koch.FINAL_LESSON))
 
-    known = [d for d in (*daily_days, *seals, *lessons, *filter(None, map(_day, practice_data))) if d <= today]
+    known: list[date] = [d for d in (*daily_days, *seals, *lessons, *filter(None, map(_day, practice_data))) if d <= today]
     if not known:
         return {"days": [], "stars": [], "lesson": [], "tempo": [], "seals": {}, "koch_done": None}
     koch_done = awards.seals_of(awards_state, "koch").get(KOCH_DONE_LEVEL)
-    out = {"days": [], "stars": [], "lesson": [], "tempo": [], "seals": seals, "koch_done": koch_done}
+    out: dict[str, Any] = {"days": [], "stars": [], "lesson": [], "tempo": [], "seals": seals, "koch_done": koch_done}
     stars, lesson, tempo = 0, None, None
     day = min(known)
     while day <= today:
@@ -90,7 +91,7 @@ def build(state: dict, sessions: list, awards_state: dict, practice_data: dict, 
     return out
 
 
-def load(today: date = None) -> dict:
+def load(today: Optional[date] = None) -> dict:
     """Lebenslinie aus allen gespeicherten Daten bis `today` (Standard: heute),
     fertig für die Anzeige; siehe build()."""
     return build(daily.load(), awards.load_data().sessions, awards.load(), practice.load(), today or date.today())

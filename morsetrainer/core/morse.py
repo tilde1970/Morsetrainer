@@ -84,7 +84,10 @@ def shaped_tone(freq: float, duration: float, amplitude: float = AMPLITUDE, harm
         delta, tau = chirp
         # Integral der Momentanfrequenz freq + delta * exp(-t / tau).
         phase = phase + 2 * np.pi * delta * tau * (1 - np.exp(-t / tau))
-    wave = sum(np.sin(h * phase) for h in harmonics) / len(harmonics)
+    wave = np.zeros(n)
+    for h in harmonics:
+        wave += np.sin(h * phase)
+    wave /= len(harmonics)
     ramp_len = min(int(SAMPLE_RATE * RAMP_SECONDS), n // 2)
     if ramp_len > 0:
         ramp = 0.5 * (1 - np.cos(np.pi * np.arange(ramp_len) / ramp_len))

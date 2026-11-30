@@ -308,7 +308,7 @@ def by_box(data=None) -> list:
     for ch, e in data.items():
         if "due" in e:
             boxes[min(max(e.get("box", 0), 0), len(INTERVALS) - 1)].append(ch)
-    return ["".join(sorted(chars, key=lambda ch: (not ch.isalpha(), not ch.isdigit(), ch))) for chars in boxes]
+    return ["".join(sorted(chars, key=lambda char: (not char.isalpha(), not char.isdigit(), char))) for chars in boxes]
 
 
 def due_chars(data=None, today=None, known=None) -> str:

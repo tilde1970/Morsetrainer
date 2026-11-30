@@ -37,6 +37,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
+from typing import Optional
 
 DB_FILE_NAME = "morsetrainer.db"
 SCHEMA_VERSION = 1
@@ -104,24 +105,24 @@ CREATE TABLE IF NOT EXISTS meta (
 # Übungen schreiben aus dem Tk-Hauptthread; die Sperre hält auch dann,
 # wenn das einmal anders sein sollte.
 _lock = threading.RLock()
-_path = None
-_conn = None
-_conn_path = None
+_path: Optional[Path] = None
+_conn: Optional[sqlite3.Connection] = None
+_conn_path: Optional[Path] = None
 # Zählt jedes Öffnen einer Datenbank mit. Wer Durchgänge nach ihrer id
 # zwischenspeichert, erkennt daran eine andere Datei (Tests, Import einer
 # Sicherung), in der dieselbe id einen anderen Durchgang meint.
 generation = 0
 # Wohin die letzte kaputte Datei gelegt wurde (None: nichts beiseitegelegt).
-aside_file = None
+aside_file: Optional[Path] = None
 ASIDE_KEY = "aside"  # meta: Tag, an dem eine defekte Datei beiseitegelegt wurde (die neue Datei ist leer)
 _failures = {}  # Datei -> "too_new"/"migration": nicht bei jedem Lesen neu öffnen
-_depth = 0  # Tiefe verschachtelter transaction()-Blöcke
-_checkpoint_due = False  # Abgleich der WAL steht aus, bis die äußerste transaction() endet
+_depth: int = 0  # Tiefe verschachtelter transaction()-Blöcke
+_checkpoint_due: bool = False  # Abgleich der WAL steht aus, bis die äußerste transaction() endet
 # Gelesene config/summary abgeschlossener Durchgänge, {id: (config, summary)}:
 # Die ändern sich nicht mehr, sessions() muss sie nicht jedes Mal neu aus
 # JSON lesen. Gilt nur für die Datei der Generation in _heads_generation.
 _heads = {}
-_heads_generation = [None]
+_heads_generation: list[Optional[int]] = [None]
 # Ebenso die Zeilen abgeschlossener Durchgänge, {id: [Zeilen]}: Die Auswertungen nach einem
 # Durchgang lesen dieselben Durchgänge mehrfach (14, 37 und 90 Tage), und das JSON-Lesen ist
 # der Hauptteil ihrer Zeit. Begrenzt auf EVENTS_CACHE_MAX Zeilen insgesamt (danach wird nichts
@@ -146,8 +147,8 @@ class Session:
     seine Zeilen (events)."""
     id: int
     config: dict
-    summary: dict    # None, solange der Durchgang läuft (oder abgebrochen ist)
-    events: list     # None, wenn nicht mitgelesen
+    summary: Optional[dict]    # None, solange der Durchgang läuft (oder abgebrochen ist)
+    events: Optional[list]     # None, wenn nicht mitgelesen
 
 
 def path() -> Path:
@@ -242,10 +243,17 @@ NETWORK_FILESYSTEMS = ("nfs", "nfs4", "cifs", "smb", "smb2", "smb3", "smbfs", "a
 MOUNT_TIMEOUT_S = 3
 
 
+_OCTAL = re.compile(r"\\([0-7]{3})")
+
+
+def _octal_char(match: re.Match[str]) -> str:
+    return chr(int(match.group(1), 8))
+
+
 def _unescape_mount(text: str) -> str:
     """/proc/mounts schreibt Leerzeichen, Tabulator, Zeilenumbruch und
     Rückwärtsstrich als dreistellige Oktalzahl (\\040 …)."""
-    return re.sub(r"\\([0-7]{3})", lambda m: chr(int(m.group(1), 8)), text)
+    return _OCTAL.sub(_octal_char, text)
 
 
 def _run_mount() -> str:
@@ -547,7 +555,7 @@ def _write(sql: str, params=()) -> int:
     """Einen Befehl ausführen (außerhalb von transaction() sofort
     festgeschrieben); liefert die id der eingefügten Zeile."""
     with transaction():
-        return _connection().execute(sql, params).lastrowid
+        return _connection().execute(sql, params).lastrowid or 0
 
 
 def _read(sql: str, params=(), strict: bool = False) -> list:

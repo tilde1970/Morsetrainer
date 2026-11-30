@@ -30,6 +30,7 @@ import zipfile
 import zlib
 from datetime import date, datetime
 from pathlib import Path, PurePosixPath
+from typing import Optional
 
 from morsetrainer import DATA_DIR
 from morsetrainer.core import db
@@ -151,7 +152,7 @@ def _auto_files(folder: Path, today: date) -> list:
     return [path for _day, path in sorted(found)]
 
 
-def auto_backup_due(data_dir: Path = DATA_DIR, today: date = None) -> bool:
+def auto_backup_due(data_dir: Path = DATA_DIR, today: Optional[date] = None) -> bool:
     """Ist eine automatische Sicherung fällig: Datenbank da, keine beiseitegelegt
     (die neue wäre leer und verdrängte die guten) und die letzte mindestens
     AUTO_INTERVAL_DAYS her?"""
@@ -162,7 +163,7 @@ def auto_backup_due(data_dir: Path = DATA_DIR, today: date = None) -> bool:
     return not existing or (today - date.fromisoformat(existing[-1].name[5:15])).days >= AUTO_INTERVAL_DAYS
 
 
-def auto_backup(version: str, data_dir: Path = DATA_DIR, today: date = None):
+def auto_backup(version: str, data_dir: Path = DATA_DIR, today: Optional[date] = None):
     """Legt "<data_dir>/auto-sicherung/auto-<Datum>.zip" an, wenn eine fällig ist
     (auto_backup_due); die ältesten über AUTO_KEEP hinaus werden erst gelöscht,
     wenn die neue sich als Sicherung lesen lässt. Gibt den Pfad zurück, sonst

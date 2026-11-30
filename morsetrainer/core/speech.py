@@ -93,12 +93,12 @@ TABLES = {
 }
 
 
-def _tables(alphabet: str, lang: str):
+def _tables(alphabet: str, lang: str) -> tuple[dict, dict, dict]:
     alphabets, digits, signs = TABLES.get(lang, TABLES["de"])
     return alphabets.get(alphabet, alphabets["de"]), digits, signs
 
 
-def _name(ch: str, letters: dict, digits: dict = DIGITS, signs: dict = SIGNS) -> str:
+def _name(ch: str, letters: dict, digits: dict, signs: dict) -> str:
     return letters.get(ch) or digits.get(ch) or signs.get(ch) or ""
 
 
@@ -162,7 +162,7 @@ def resample(samples: np.ndarray, rate: int, target: int = SAMPLE_RATE) -> np.nd
 # busy() an; shut_down() lässt keine neue Arbeit mehr zu und wartet darauf.
 _busy_count = 0
 _idle = threading.Condition()
-_closing = False
+_closing: bool = False
 
 
 @contextlib.contextmanager
