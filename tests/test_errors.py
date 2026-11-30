@@ -237,7 +237,7 @@ class AppErrorTest(AppTestCase):
                 mock.patch.object(app_module.dialog, "showerror", side_effect=RuntimeError("x")), \
                 mock.patch.object(app.root, "after") as later:
             with self.assertRaises(RuntimeError):
-                app._check_errors()
+                app.check_errors()
         later.assert_called_once()
         app.error_shown = False
 
@@ -248,7 +248,7 @@ class AppErrorTest(AppTestCase):
         app.error_shown = False
         with mock.patch.object(errorlog, "take_unseen", return_value=1), \
                 mock.patch.object(app_module.dialog, "showerror") as shown:
-            app._check_errors(poll=False)
+            app.check_errors(poll=False)
         text = shown.call_args.args[1]
         self.assertIn("PermissionError", text)
         self.assertNotIn("Einzelheiten stehen", text)

@@ -14,7 +14,7 @@ import traceback
 from collections.abc import Callable
 from datetime import date, timedelta
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional, Union
 import tkinter as tk
 from tkinter import ttk
 
@@ -258,7 +258,14 @@ WHATS_NEW = {
 _CLOCK = re.compile(r"\b(\d+):(\d{2})\b")
 
 
-def _spoken_clock(match) -> str:
+_PROGRESS = re.compile(r"^(\d+)/(\d+)$")
+
+
+def _spoken_progress(match: re.Match[str]) -> str:
+    return tr("{done} von {total}").format(done=match.group(1), total=match.group(2))
+
+
+def _spoken_clock(match: re.Match[str]) -> str:
     minutes, seconds = int(match.group(1)), int(match.group(2))
     parts = ([f"{minutes} Min."] if minutes else []) + ([f"{seconds} s"] if seconds or not minutes else [])
     return " ".join(parts)
@@ -277,6 +284,12 @@ def _is_shortcut(event) -> bool:
     if sys.platform == "win32":
         return bool(state & STATE_CONTROL) != bool(state & STATE_WIN_ALT)  # beides zugleich ist AltGr
     return bool(state & (STATE_CONTROL | STATE_MOD1))
+
+
+def _handled(action: Callable[..., Any], *args: Any) -> str:
+    """Tastenkürzel ausführen und Tk sagen, dass die Taste verbraucht ist."""
+    action(*args)
+    return "break"
 
 
 def _focusable(widget):
@@ -310,6 +323,10 @@ class MorseTrainerApp:
         self.restart_command = None  # „Jetzt neu starten“ (Sprache, Kontrast): dieser Befehl
         self.groups_offered = set()  # Lektionen, für die der Gruppen-Hinweis schon kam
         self.error_shown = False  # Hinweis auf fehler.log kommt einmal je Sitzung
+        self.settings_restore_focus: Optional[Callable[[], None]] = None  # gibt den Fokus nach dem Einstellungsfenster zurück
+        self.silent_tab: Optional[str] = None  # Reiter, dessen nächster Wechsel nicht angesagt wird (show_mode)
+        self.fsrs_panel: Optional[FsrsPanel] = None  # erst beim Einschalten des Reiters gebaut
+        self.back_buttons: set[str] = set()  # „▲ Nach oben“ in der Statistik: beim Sprung nicht gemeint
         root.title(tr("Morsetrainer von {author}").format(author=__author__))
         self._set_icon()
         self.saved_state = self._load_state()
@@ -389,7 +406,7 @@ class MorseTrainerApp:
                                 (("0", "KP_0", "KP_Insert"), 0)):
             for key in keys:
                 for modifier in ("Control", "Command") if sys.platform == "darwin" else ("Control",):
-                    root.bind_all(f"<{modifier}-{key}>", lambda e, d=direction: self.zoom(d) or "break")
+                    root.bind_all(f"<{modifier}-{key}>", lambda e, d=direction: _handled(self.zoom, d))
         # Die Reiter sind erst nach dem Einlesen der Schriftgröße entstanden:
         # ihre Umbruchbreiten jetzt an die Schriftgröße anpassen.
         theme.scale_wraps(root)
@@ -401,18 +418,18 @@ class MorseTrainerApp:
         # Mac-Programmen üblich.
         for number in range(1, 10) if sys.platform == "darwin" else range(10):
             root.bind_all(f"<{tab_modifier}-Key-{number}>",
-                          lambda e, n=number: self.select_tab(n - 1 if n else -1) or "break")
+                          lambda e, n=number: _handled(self.select_tab, n - 1 if n else -1))
         # Groß und klein, damit es auch mit Feststelltaste geht; auf dem Mac auch Cmd+B.
         for modifier in ("Control", "Command") if sys.platform == "darwin" else ("Control",):
             for key in ("b", "B"):
-                root.bind_all(f"<{modifier}-{key}>", lambda e: self.band_settings.open_window() or "break")
+                root.bind_all(f"<{modifier}-{key}>", lambda e: _handled(self.band_settings.open_window))
         for modifier in ("Control", "Command") if sys.platform == "darwin" else ("Control",):
             for key in ("n", "N"):
-                root.bind_all(f"<{modifier}-Shift-{key}>", lambda e: self.daily.skip_qso() or "break")
-            root.bind_all(f"<{modifier}-comma>", lambda e: self.open_settings() or "break")
+                root.bind_all(f"<{modifier}-Shift-{key}>", lambda e: _handled(self.daily.skip_qso))
+            root.bind_all(f"<{modifier}-comma>", lambda e: _handled(self.open_settings))
             # Versteckter Entwicklerreiter (nicht in der Anleitung): FSRS-Auswertung.
             for key in ("F", "f"):
-                root.bind_all(f"<{modifier}-Shift-{key}>", lambda e: self.toggle_fsrs_tab() or "break")
+                root.bind_all(f"<{modifier}-Shift-{key}>", lambda e: _handled(self.toggle_fsrs_tab))
         # F9 und F11 auch in den anderen Fenstern (Einstellungen,
         # Bandbedingungen, Hilfe, Netzwerk …); im Hauptfenster gilt _dispatch_key.
         for key in (ANNOUNCE_KEY, STATUS_KEY):
@@ -422,7 +439,7 @@ class MorseTrainerApp:
             self._bind_mac_keys()
         else:
             for letter in ("q", "Q"):  # groß und klein, damit es auch mit Feststelltaste geht
-                root.bind_all(f"<Control-{letter}>", lambda e: self._request_close("Strg+Q") or "break")
+                root.bind_all(f"<Control-{letter}>", lambda e: _handled(self._request_close, "Strg+Q"))
 
     def _bind_mac_keys(self):
         """Mac: Cmd+Q und „Einstellungen …“ im App-Menü laufen über Tk
@@ -452,7 +469,8 @@ class MorseTrainerApp:
         except tk.TclError:
             self.icons = []
 
-    def _load_state(self) -> dict:
+    @staticmethod
+    def _load_state() -> dict:
         """window_state.json: Fenstergröße, gemeinsame Einstellungen und die
         Einstellungen der Reiter, die welche speichern (siehe _mode_settings)."""
         return storage.load_json(WINDOW_STATE_FILE, {})
@@ -673,7 +691,6 @@ class MorseTrainerApp:
         window.configure(background=theme.BG)
         window.protocol("WM_DELETE_WINDOW", self.close_settings)
         window.bind("<Escape>", lambda e: self.close_settings())
-        self.settings_restore_focus: Optional[Callable[[], None]] = None
         # Schließen fest unten, der Rest rollt: Bei großer Schrift oder kleinem
         # Bildschirm passt das Fenster sonst nicht auf den Bildschirm.
         bottom = self.settings_bottom = ttk.Frame(window, padding=(10, 6, 10, 10))
@@ -879,7 +896,7 @@ class MorseTrainerApp:
         text = tr("Fenster {title}.").format(title=window.title())
         try:
             focus = window.focus_get()
-            if focus is not None and focus is not window and focus.winfo_toplevel() is window:
+            if isinstance(focus, tk.Misc) and focus is not window and focus.winfo_toplevel() is window:
                 text += " " + announcer.describe(focus)
         except (KeyError, tk.TclError):
             pass
@@ -1098,7 +1115,9 @@ class MorseTrainerApp:
         keinem Fenster von uns, die Taste gilt dann dem Fenster der Klappliste."""
         box = self._popdown_owner(event.widget)
         top = self._window_of(box or event.widget)
-        if top is None or (top is self.root and box is None) or top.bind(f"<{event.keysym}>"):
+        if not isinstance(top, (tk.Tk, tk.Toplevel)):
+            return None
+        if (top is self.root and box is None) or top.bind(f"<{event.keysym}>"):
             return None
         if event.keysym == ANNOUNCE_KEY:
             self.toggle_announce()
@@ -1118,7 +1137,8 @@ class MorseTrainerApp:
         except KeyError:
             return None
 
-    def _window_of(self, widget):
+    @staticmethod
+    def _window_of(widget: Optional[tk.Misc]) -> Optional[Union[tk.Tk, tk.Toplevel]]:
         """Das Fenster von `widget`, None bei Tks eigenen Dialogen."""
         if not isinstance(widget, tk.Misc):
             return None
@@ -1127,14 +1147,15 @@ class MorseTrainerApp:
         except (tk.TclError, KeyError):
             return None
 
-    def read_window(self, top, focus=None, listed=None) -> None:
+    def read_window(self, top: Union[tk.Tk, tk.Toplevel], focus: Optional[tk.Misc] = None,
+                    listed: Optional[str] = None) -> None:
         """F11 in einem anderen Fenster: sein Name und das Bedienelement mit
         dem Fokus („Fenster Einstellungen. Schriftgröße, Klappliste, 100 Prozent.“);
         bei aufgeklappter Liste `listed` auch ihr markierter Eintrag."""
         try:
             text = tr("Fenster {title}.").format(title=top.title())
             focus = focus or top.focus_get()
-            if focus is not None and focus is not top and focus.winfo_toplevel() is top:
+            if isinstance(focus, tk.Misc) and focus is not top and focus.winfo_toplevel() is top:
                 text += " " + announcer.describe(focus)
         except (tk.TclError, KeyError):
             return
@@ -1159,7 +1180,7 @@ class MorseTrainerApp:
             listed = listed or str(self.root.tk.call("focus"))
             box = self._popdown_owner(listed)
             top = self._window_of(box) if box is not None else None
-        if top is not None and top is not self.root:
+        if isinstance(top, (tk.Tk, tk.Toplevel)) and top is not self.root:
             if top.bind(f"<{STATUS_KEY}>"):
                 top.event_generate(f"<{STATUS_KEY}>")
             else:
@@ -1168,7 +1189,7 @@ class MorseTrainerApp:
         if self.daily.active and self.daily.card_open:
             self.announcer.say(self.daily.card_text, force=True)
             return
-        fsrs = getattr(self, "fsrs_panel", None)
+        fsrs = self.fsrs_panel
         if fsrs is not None and self.notebook.select() == str(fsrs.frame):
             self.announcer.say(fsrs.text_var.get(), force=True)
             return
@@ -1187,15 +1208,14 @@ class MorseTrainerApp:
         for attr in ("status_var", "session_info_var", "feedback_var", "live_var", "score_var", "remaining_var",
                      "progress_var"):
             var = getattr(mode, attr, None)
-            text = announcer.spoken_value(var).strip() if var is not None else ""
+            text: str = announcer.spoken_value(var).strip() if var is not None else ""
             if attr in ("live_var", "score_var", "remaining_var"):
                 text = _CLOCK.sub(_spoken_clock, text)
             if (attr == "status_var" and text.startswith(tr("Deine Eingabe?"))
                     and not getattr(mode, "waiting_for_input", True)):
                 text = ""  # schon beantwortet; die Zeile wechselt erst mit dem nächsten Ton
             if attr == "progress_var":  # „3/20“ im Reiter Sprechen
-                text = re.sub(r"^(\d+)/(\d+)$", lambda m: tr("{done} von {total}").format(
-                    done=m.group(1), total=m.group(2)), text)
+                text = _PROGRESS.sub(_spoken_progress, text)
             parts.append(text)
         # Contest: buchstabierter Inhalt des Call- bzw. Austauschfelds mit dem
         # Fokus, zuerst – beim Tippen ist das die Frage, den Rest kennt man.
@@ -1216,7 +1236,7 @@ class MorseTrainerApp:
         gesperrt ist (während eines Durchgangs sind die anderen Reiter
         gesperrt). Eine Ziffer ohne Reiter sagt, wie viele es gibt; die des
         Reiters „Einzeln“ schaltet dort den Inhalt weiter."""
-        fsrs = getattr(self, "fsrs_panel", None)
+        fsrs = self.fsrs_panel
         tabs = [t for t in self.notebook.tabs() if fsrs is None or t != str(fsrs.frame)]  # der versteckte zählt nicht
         if index >= len(tabs):
             announcer.say(tr("Es gibt nur {n} Reiter.").format(n=len(tabs)))
@@ -1236,7 +1256,7 @@ class MorseTrainerApp:
         und zeigen, beim zweiten Mal wieder entfernen. Nicht während einer Übung."""
         if self.running_mode or self.daily.active:  # zwischen zwei Blöcken der Tagesübung ebenso
             return
-        panel = getattr(self, "fsrs_panel", None)
+        panel = self.fsrs_panel
         if panel is not None and str(panel.frame) in self.notebook.tabs():
             if self.notebook.select() == str(panel.frame):
                 self.notebook.select(self.stats_tab)  # zurück zur Statistik
@@ -1352,7 +1372,7 @@ class MorseTrainerApp:
         claimed = getattr(self._active_mode(), "claims_help_key", False)
         button.config(text=tr("Hilfe") if claimed else tr("Hilfe (F1)"))
 
-    def _announce_tab(self, event=None) -> None:
+    def _announce_tab(self, _event=None) -> None:
         if self.silent_tab is not None:
             silent, self.silent_tab = self.silent_tab, None
             if silent == self.notebook.select():
@@ -2037,8 +2057,8 @@ class MorseTrainerApp:
         # Schrift: Diplome, Lebenslinie, Fortschritt); kurze Abschnitte haben ihn nur oben.
         tall = (awards_card, lifeline_card, progress_card)
         for index, (name, card) in enumerate(sections):
-            button = ttk.Button(jump_bar, text=name, command=lambda card=card, name=name: self._jump_to(
-                scroller, card, tr("Abschnitt {name}.").format(name=name)))
+            button = ttk.Button(jump_bar, text=name, command=lambda target=card, label=name: self._jump_to(
+                scroller, target, tr("Abschnitt {name}.").format(name=label)))
             button.grid(row=index // 3, column=index % 3 + 1, sticky="ew", padx=(0, 4), pady=1)
             jump_buttons.append(button)
             first = card.pack_slaves()
@@ -2049,7 +2069,7 @@ class MorseTrainerApp:
                     back.pack(anchor="e", pady=(0, 4), **({"before": first[0]} if first else {}))
                 else:
                     back.pack(anchor="e", pady=(4, 0))
-                back._is_back_button = True
+                self.back_buttons.add(str(back))
                 announcer.name(back, tr("Nach oben zur Sprungzeile"))
 
     def _jump_to(self, scroller, target, spoken: str, focus=None) -> None:
@@ -2057,7 +2077,7 @@ class MorseTrainerApp:
         setzen (sonst bliebe er auf dem Knopf, außer Sicht, und die nächste Tab-Taste
         rollte zurück) und den Abschnitt ansagen."""
         if focus is None:  # der Rücksprungknopf oben im Abschnitt ist nicht das Ziel des Sprungs
-            focus = next((w for w in _focusable(target) if not getattr(w, "_is_back_button", False)), None)
+            focus = next((w for w in _focusable(target) if str(w) not in self.back_buttons), None)
         if focus is not None:
             focus.focus_set()
         scroller.canvas.update_idletasks()
@@ -2118,14 +2138,14 @@ class MorseTrainerApp:
         def follow(field, central):
             last = [central()]
 
-            def update(*_):
+            def refill(*_):
                 value = central()
                 if field.get().strip().upper() in ("", last[0].upper()):
                     field.set(value)
                 last[0] = value
             if not field.get().strip():
                 field.set(last[0])
-            return update
+            return refill
 
         contest_follow = follow(contest, self.station_call)
         network_follow = follow(network, self._station_name)
@@ -2439,7 +2459,6 @@ class MorseTrainerApp:
 
         self.modes = []
         self.mode_titles = []
-        self.silent_tab = None  # Reiter, dessen nächster Wechsel nicht angesagt wird (show_mode)
         self.tab_ids = []  # je Modus der Reiter, in dem er steht (bei „Einzeln“ derselbe)
         self.one_by_one_tab = None
         self.one_by_one_frames = {}
@@ -2455,7 +2474,7 @@ class MorseTrainerApp:
                 tab = ttk.Frame(self.notebook)
                 self.notebook.add(tab, text=tr(TAB_NAMES.get(title, title)))
                 tab_id = str(tab)
-            extra = {"vary_var": self.vary_var} if getattr(frame_cls, "uses_vary", False) else {}
+            extra: dict[str, Any] = {"vary_var": self.vary_var} if getattr(frame_cls, "uses_vary", False) else {}
             if getattr(frame_cls, "uses_band", False):
                 extra["band_settings"] = self.band_settings
             if getattr(frame_cls, "uses_tempo_adjust", False):
@@ -2583,10 +2602,10 @@ class MorseTrainerApp:
         if not getattr(self._active_mode(), "uses_network_hooks", False):
             self._start_practice()
 
-    def _focus_gained(self, event=None) -> None:
+    def _focus_gained(self, _event=None) -> None:
         self.focus_seen = True
 
-    def _focus_maybe_lost(self, event=None) -> None:
+    def _focus_maybe_lost(self, _event=None) -> None:
         """Ein Feld hat den Fokus verloren: Läuft ein Durchgang, kurz danach prüfen, ob er an
         ein fremdes Programm gegangen ist."""
         if self.running_mode and self.focus_seen and self.focus_check_id is None:
@@ -2690,8 +2709,10 @@ class MorseTrainerApp:
         self._unlock_tabs()
         self._refresh_all_time(with_awards=False)
         self._check_awards()
-        self._offer_next_lesson(self._active_mode())
-        self._offer_groups(self._active_mode())
+        mode = self._active_mode()
+        if mode is not None:
+            self._offer_next_lesson(mode)
+            self._offer_groups(mode)
         self.show_pending_seals()
 
     def finish_daily(self):
@@ -2711,7 +2732,7 @@ class MorseTrainerApp:
             if self.charset_var.get() == extended:
                 self.charset_var.set(before)
 
-    def _active_mode(self):
+    def _active_mode(self) -> Optional[Any]:
         current = self.notebook.select()
         if self.one_by_one_tab is not None and current == str(self.one_by_one_tab):
             return self.modes[self.mode_titles.index(self.one_by_one_var.get())]
@@ -2857,7 +2878,7 @@ class MorseTrainerApp:
             return
         self.offer_update(again=False)
 
-    def _update_recently_declined(self, version) -> bool:
+    def _update_recently_declined(self, version: str) -> bool:
         """Hat der Nutzer diese Version vor weniger als UPDATE_ASK_AGAIN_DAYS
         Tagen mit „Später“ abgelehnt?"""
         return (version == self.update_declined and self.update_declined_on is not None
@@ -2951,14 +2972,15 @@ class MorseTrainerApp:
         """Fehler in einem Tk-Callback (Knopf, Taste, after): protokollieren
         und einmal melden, statt ihn ohne Konsole zu verschlucken."""
         errorlog.record(exc_type, exc, tb, version=__version__)
-        self._check_errors(poll=False)
+        self.check_errors(poll=False)
 
-    def thread_exception(self, args):
+    @staticmethod
+    def thread_exception(args) -> None:
         """Fehler in einem Hintergrund-Thread: nur protokollieren; gemeldet
-        wird im Tk-Thread (_check_errors)."""
+        wird im Tk-Thread (check_errors)."""
         errorlog.record(args.exc_type, args.exc_value, args.exc_traceback, version=__version__)
 
-    def _check_errors(self, poll=True):
+    def check_errors(self, poll=True):
         try:
             if errorlog.take_unseen() and not self.error_shown:
                 self.error_shown = True
@@ -2972,7 +2994,7 @@ class MorseTrainerApp:
                 dialog.showerror(tr("Unerwarteter Fehler"), text, parent=self.root)
         finally:
             if poll:
-                self.root.after(ERROR_POLL_MS, self._check_errors)
+                self.root.after(ERROR_POLL_MS, self.check_errors)
 
 
 def _excepthook(*exc) -> None:
@@ -3030,7 +3052,7 @@ def main():
     app = MorseTrainerApp(root)
     root.report_callback_exception = app.report_callback_exception
     threading.excepthook = app.thread_exception
-    root.after(ERROR_POLL_MS, app._check_errors)
+    root.after(ERROR_POLL_MS, app.check_errors)
     if len(sys.argv) == 3 and sys.argv[1] == "--join":
         root.after(300, lambda: app.join_network(sys.argv[2]))
     else:
