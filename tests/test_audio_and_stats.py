@@ -148,7 +148,7 @@ class StatsTest(unittest.TestCase):
         }
         for ch in "B9HN7":
             data[ch] = {"good": 10, "wrong": 0, "confusions": {}}
-        chars = MorseTrainerApp._confusion_charset(data)
+        chars = MorseTrainerApp.confusion_charset(data)
         # "/ → (" entfällt ("(" nie gesendet), "6 → N" klingt verschieden (Tippfehler?),
         # "E → B" kam nur einmal vor. Reihenfolge nach der Quote: 5→H (3 von 20), 8→9, 8→7, dann 6→B (4 von 37).
         self.assertEqual(chars, "5H8976B")

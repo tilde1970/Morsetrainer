@@ -39,6 +39,7 @@ import math
 from dataclasses import dataclass, field
 from datetime import date
 from statistics import NormalDist
+from typing import Optional
 
 from morsetrainer.core import db, koch, review, tempo
 
@@ -878,7 +879,7 @@ PLATEAU_REPEAT_DAYS = 28
 PLATEAU_HINT = "plateau_hint"
 
 
-def tempo_outlook(state: dict, today: date):
+def tempo_outlook(state: dict, today: date) -> Optional[dict]:
     """Tempo für morgen nach dem heutigen Hauptteil: {"tempo", "change" (-1, 0, 1
     für langsamer, gleich, schneller), "share" (Prozent beim ersten Versuch),
     "plateau"} oder None, wenn heute keins vorgemerkt wurde."""
@@ -979,7 +980,7 @@ def sure_before_pause(boxes: dict, charset: str) -> str:
                    and isinstance(boxes[ch].get("box"), int) and boxes[ch]["box"] >= PAUSE_SURE_BOX)
 
 
-def pause_check(result: dict, sure: str):
+def pause_check(result: dict, sure: str) -> Optional[tuple[int, int]]:
     """(geprüft, davon wieder sicher) für die früher sicheren Zeichen `sure`
     nach dem Aufwärmen; None, wenn weniger als zwei geprüft wurden."""
     chars = result.get("chars", {})

@@ -98,6 +98,8 @@ class DailyRunner:
         self.blocks = []
         self.index = -1
         self.mode = None
+        self.today = date.today()  # Tag der laufenden Tagesübung
+        self.due = ""  # fällige Zeichen des Aufwärmens
         self.block_started = None
         self.done_minutes = 0.0
         self.saved_shared = None
@@ -226,7 +228,7 @@ class DailyRunner:
         lesson = self.state["lesson"]
         try:
             wpm = app.wpm_var.get()
-        except Exception:
+        except (tk.TclError, ValueError):  # Feld leer oder kein Tempo
             wpm = koch.RECOMMENDED_WPM
         self.state["tempo"] = daily.current_tempo(self.state, wpm, app.farnsworth_wpm(), self._refresh())
         self.pause_tempo = daily.tempo_after_pause(self.state, self.today)
@@ -264,7 +266,7 @@ class DailyRunner:
             shown = tr(" und ").join(chars)
             self._show_card(title.format(char=shown),
                             [preview_line(self.blocks[0], lesson, self._block_tempo(self.blocks[0]))] + self._pause_lines(),
-                            then=lambda: self.card_open and self.active and app._play_new_char(chars),
+                            then=lambda: self.card_open and self.active and app.play_new_char(chars),
                             spoken_title=title.format(char=tr(" und ").join(announcer.spell(ch) for ch in chars)))
         elif ready_card:
             self._show_card(tr("Gleich geht es los"),
@@ -291,8 +293,9 @@ class DailyRunner:
         if not daily.extra_qso_due(self.state, self.today):
             return None
         tempo = self.state.get("tempo")
-        if not tempo or tempo["effective"] < daily.QSO_HEAD_MIN_EFFECTIVE or not all(
-                ch in learned for ch in koch.PROSIGN_ORDER):
+        if not isinstance(tempo, dict):
+            return None
+        if tempo["effective"] < daily.QSO_HEAD_MIN_EFFECTIVE or not all(ch in learned for ch in koch.PROSIGN_ORDER):
             return None
         fw = tempo["effective"] if tempo["effective"] < tempo["wpm"] else None
         estimate = estimate_minutes(qso_text.RAGCHEW, qso_text.LENGTH_NORMAL, tempo["wpm"], fw, samples=5)
@@ -358,7 +361,7 @@ class DailyRunner:
     def _lesson_field(self) -> int:
         try:
             return self.app.lesson_var.get()
-        except Exception:
+        except (tk.TclError, ValueError):  # Feld leer oder keine Zahl
             return 1
 
     def _shared(self) -> dict:
@@ -507,7 +510,7 @@ class DailyRunner:
         charset = self.app.charset_var.get().upper()
         if block.params.get("focus") == "due":
             return set(self.due)
-        chars = self.app._confusion_charset(stats.recent_char_data(), stats.load_all_time())
+        chars = self.app.confusion_charset(stats.recent_char_data(), stats.load_all_time())
         return {ch for ch in chars if ch in charset}  # leer: nur die Gewichtung schwacher Zeichen
 
     def on_block_end(self, mode) -> None:
@@ -535,7 +538,7 @@ class DailyRunner:
             self.skipping = False
             self._swap_for_callsigns(block)
             return
-        minutes = result.get("minutes", 0.0)
+        minutes = float(result.get("minutes") or 0.0)
         self.done_minutes += minutes
         # Ein Rufz-Durchgang endet nach seinen Rufzeichen, ein QSO mit dem
         # Prüfen der Abfrage, nicht nach der Zeit.
@@ -604,13 +607,14 @@ class DailyRunner:
             strong.append(tr("Neu: {stars}").format(stars=stars_named(new_stars)))
             lines += strong
         check = daily.pause_check(result, self.pause_sure) if block.kind == daily.WARMUP else None
-        if check:
-            if check[1] < check[0]:
+        if check is not None:
+            tried, back = check
+            if back < tried:
                 lines.append(tr("Nach der Pause: von {tried} früher sicheren Zeichen saßen {back} gleich wieder. "
-                                "Der Rest kommt in den nächsten Tagen zurück.").format(tried=check[0], back=check[1]))
+                                "Der Rest kommt in den nächsten Tagen zurück.").format(tried=tried, back=back))
             else:
                 lines.append(tr("Nach der Pause: alle {tried} früher sicheren Zeichen saßen gleich wieder.")
-                             .format(tried=check[0]))
+                             .format(tried=tried))
         spoken_lines = {}  # Zeile -> Fassung zum Vorlesen, wo sie sich unterscheidet
         if block.mode == "single":
             for moment in daily.char_moments(self.today):
@@ -622,7 +626,7 @@ class DailyRunner:
             lines.append(tr("Zu knapp? Unter Einstellungen ({key}) gibt es die „Entspannte Tagesübung“: "
                             "das Aufwärmen ohne Zeitlimit.").format(key=ctrl_key(",")))
         errors = result.get("errors")
-        if errors and stats.error_review_line(errors):
+        if isinstance(errors, dict) and stats.error_review_line(errors):
             # Der Hinweis auf die entspannte Tagesübung gehört nur zum Aufwärmen und nur einmal.
             relaxed_tip = (block.kind == daily.WARMUP and not tight and not self.app.daily_relaxed_var.get())
             lines += [line for line in (stats.error_review_line(errors),
@@ -747,7 +751,7 @@ class DailyRunner:
             lesson = daily.current_lesson(self.state, 1)
             learned = review.boxed_chars()
             charset = daily.lesson_charset(lesson, learned)
-            confusions = app._confusion_charset(stats.recent_char_data(), stats.load_all_time())
+            confusions = app.confusion_charset(stats.recent_char_data(), stats.load_all_time())
             confusions = "".join(ch for ch in confusions if ch in charset)
             offer = daily.extra_offer(self.state, self.today, lesson, confusions,
                                       qso_minutes=self.extra_qso_minutes(learned))
@@ -764,7 +768,7 @@ class DailyRunner:
                 self.state[daily.PROSIGN_HINT_COUNT] = shown + 1
                 daily.save(self.state)
         tempo = daily.tempo_outlook(self.state, self.today) if completed else None
-        if tempo and tempo["plateau"]:
+        if isinstance(tempo, dict) and tempo["plateau"]:
             self.state[daily.PLATEAU_HINT] = self.today.isoformat()
             daily.save(self.state)
         self.summary = EveningSummary(

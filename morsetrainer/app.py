@@ -1706,9 +1706,9 @@ class MorseTrainerApp:
         if koch.lesson_of(self.charset_var.get().strip().upper()) is None:
             self._apply_lesson()
         else:
-            self._play_new_char()
+            self.play_new_char()
 
-    def _play_new_char(self, chars: str = ""):
+    def play_new_char(self, chars: str = ""):
         """Das neueste Zeichen der Lektion dreimal vorspielen; mit `chars` diese
         Zeichen nacheinander, jedes dreimal (Lektion 1 bringt zwei)."""
         if not chars:
@@ -1769,7 +1769,7 @@ class MorseTrainerApp:
                 wpm=wpm, rec=koch.RECOMMENDED_WPM, eff=koch.RECOMMENDED_EFFECTIVE_WPM, min=koch.SLOW_CHAR_WPM)
         if dialog.askyesno(tr("Nächste Koch-Lektion"), text):
             self.charset_var.set(koch.lesson_charset(lesson + 1))
-            self._play_new_char()
+            self.play_new_char()
 
     def _offer_groups(self, mode):
         """Nach einem Einzelzeichen-Durchgang mit Zeitlimit und mindestens
@@ -2346,7 +2346,7 @@ class MorseTrainerApp:
         return "\n".join(lines)
 
     @staticmethod
-    def _confusion_charset(data: dict, sent=None) -> str:
+    def confusion_charset(data: dict, sent=None) -> str:
         """Zeichen der häufigsten Verwechslungspaare aus `data`, in
         Reihenfolge. Nur Paare, die mindestens MIN_CONFUSION_COUNT mal vorkamen
         (ein einzelner Fehler ist noch kein Muster), klanglich verwechselbar
@@ -2368,7 +2368,7 @@ class MorseTrainerApp:
         den Einzelzeichen: ähnlich klingende Zeichen direkt gegeneinander. Die
         Gewichtung wird dafür eingeschaltet; nach dem Durchgang gilt wieder der
         Zeichensatz davor."""
-        self._start_drill(self._confusion_charset(stats.recent_char_data(), stats.load_all_time()),
+        self._start_drill(self.confusion_charset(stats.recent_char_data(), stats.load_all_time()),
                           tr("Noch zu wenige Verwechslungen zum gezielten Üben."))
 
     def _start_drill(self, chars: str, too_few: str):

@@ -698,7 +698,7 @@ class DailyRunnerTest(AppTestCase):
     def test_new_lesson_plays_new_char_first(self):
         state = {"lesson": 12, "lesson_since": date.today().isoformat(), "days": {}}
         daily.save(state)
-        with mock.patch.object(self.app, "_play_new_char") as play:
+        with mock.patch.object(self.app, "play_new_char") as play:
             self.runner.start()
         play.assert_called_once()
         self.assertTrue(self.runner.card_open)
@@ -712,7 +712,7 @@ class DailyRunnerTest(AppTestCase):
         daily.save({"days": {}})
         self.app.lesson_var.set(1)
         self.app.charset_var.set(koch.lesson_charset(1))
-        with mock.patch.object(self.app, "_play_new_char") as play:
+        with mock.patch.object(self.app, "play_new_char") as play:
             self.runner.start()
         self.assertTrue(self.runner.card_open)
         play.assert_called_once_with("KM")
