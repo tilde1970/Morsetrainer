@@ -145,7 +145,7 @@ class GroupModeFrame(SequenceModeFrame):
         return self.charset
 
     def _session_group_len(self):
-        return (self.min_len_var.get(), self.max_len_var.get(), "adaptiv" if self.adaptive else "zufällig")
+        return self.min_len_var.get(), self.max_len_var.get(), "adaptiv" if self.adaptive else "zufällig"
 
     def settings(self) -> dict:
         """Einstellungen zum Speichern: wie SequenceModeFrame, dazu wachsende Länge

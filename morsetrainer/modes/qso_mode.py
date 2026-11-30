@@ -142,7 +142,7 @@ class QsoModeFrame(DailyModeMixin):
         self.running = False
         self.tracking = False      # aktueller Durchlauf wird mitgetippt und ausgewertet
         self.qso = None
-        self.voices = ()           # (wpm, freq) je Stationsindex
+        self.voices: tuple[tuple[int, int], ...] = ()  # (wpm, freq) je Stationsindex
         self.band = None           # BandConditions des aktuellen QSOs
         self.fw = None
         self.current_tx = 0
@@ -245,7 +245,7 @@ class QsoModeFrame(DailyModeMixin):
 
         ttk.Label(box, text=tr("Auswertung:")).grid(row=1, column=0, sticky="w", **row_pad)
         self.eval_var = tk.StringVar(value=EVAL_LABELS[EVAL_QUIZ])
-        self.eval_combo = ChoiceBox(box, self.eval_var, EVAL_LABELS.values(), width=32)
+        self.eval_combo = ChoiceBox(box, self.eval_var, list(EVAL_LABELS.values()), width=32)
         self.eval_combo.grid(row=1, column=1, sticky="w", pady=2)
 
         ttk.Label(box, text=tr("Länge:")).grid(row=2, column=0, sticky="w", **row_pad)
@@ -261,7 +261,7 @@ class QsoModeFrame(DailyModeMixin):
         pileup_row = ttk.Frame(box)
         pileup_row.grid(row=3, column=1, sticky="w", pady=(0, 6))
         self.pileup_var = tk.StringVar(value="aus")
-        self.pileup_combo = ChoiceBox(pileup_row, self.pileup_var, PILEUP_LEVELS, width=10)
+        self.pileup_combo = ChoiceBox(pileup_row, self.pileup_var, list(PILEUP_LEVELS), width=10)
         self.pileup_combo.pack(side="left")
         theme.hint(pileup_row, text=tr("(im Contest rufen weitere Stationen gleichzeitig)")).pack(side="left", padx=(8, 0))
 
@@ -301,7 +301,7 @@ class QsoModeFrame(DailyModeMixin):
         try:
             wpm = self.wpm_var.get()
         except tk.TclError:
-            wpm = None
+            wpm = 0
         if wpm:
             minutes = estimate_minutes(self._kind(), length, wpm, self.farnsworth_wpm())
             parts.append(tr("ca. {minutes} Min. bei {tempo}").format(
@@ -700,26 +700,30 @@ class QsoModeFrame(DailyModeMixin):
         missed = set()
         for op in align.align(sent_str, typed_str):
             if op.kind in (align.OpKind.MATCH, align.OpKind.SUBSTITUTE):
+                expected_index, received_index = op.expected_index, op.received_index
+                if expected_index is None or received_index is None:
+                    continue  # bei MATCH und SUBSTITUTE nie der Fall
+                expected_char = op.expected_char or ""
                 correct = op.kind == align.OpKind.MATCH
-                play_end = self.sent_log[op.expected_index]["end_time"]
-                typed_time = self.typed_log[op.received_index]["time"]
+                play_end = self.sent_log[expected_index]["end_time"]
+                typed_time = self.typed_log[received_index]["time"]
                 if not plausible(typed_time, play_end):
                     # Vorausgeahnt („DE“, „599“) oder viel zu spät: verpasst.
-                    self.session_stats.record_char(op.expected_char, "", False, 0.0, 0.0, cause="late")
-                    missed.add(op.expected_index)
+                    self.session_stats.record_char(expected_char, "", False, 0.0, 0.0, cause="late")
+                    missed.add(expected_index)
                     continue
-                previous_key = self.typed_log[op.received_index - 1]["time"] if op.received_index else None
+                previous_key = self.typed_log[received_index - 1]["time"] if received_index else None
                 latency = char_latency(typed_time, play_end, previous_key)
-                wpm = self.sent_log[op.expected_index].get("wpm")
-                since_start = (tone_seconds(op.expected_char, wpm) if wpm else 0.0) + (latency or 0.0)
+                wpm = self.sent_log[expected_index].get("wpm")
+                since_start = (tone_seconds(expected_char, wpm) if wpm else 0.0) + (latency or 0.0)
                 self.session_stats.record_char(
-                    op.expected_char, op.received_char, correct, since_start,
-                    effective_wpm(op.expected_char, since_start, wpm), latency=latency,
+                    expected_char, op.received_char, correct, since_start,
+                    effective_wpm(expected_char, since_start, wpm), latency=latency,
                 )
                 if not correct:
-                    missed.add(op.expected_index)
+                    missed.add(expected_index)
             elif op.kind == align.OpKind.DELETE:
-                self.session_stats.record_char(op.expected_char, "", False, 0.0, 0.0)
+                self.session_stats.record_char(op.expected_char or "", "", False, 0.0, 0.0)
                 missed.add(op.expected_index)
             # INSERT (Tippen ohne gesendetes Zeichen) zählt für kein Zeichen.
         self.char_marks = (len(sent_str), missed)

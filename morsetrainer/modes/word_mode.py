@@ -52,7 +52,9 @@ class WordModeFrame(SequenceModeFrame):
     def _build_extra_settings(self, parent):
         """Eigene Einstellungen des Reiters: Zahl der passenden Wörter und Knopf zum
         Bearbeiten der eigenen Wörter (woerter.txt)."""
-        self.all_words = dict(words.WORDS)
+        self.all_words: dict[str, str] = dict(words.WORDS)
+        self.words: list[str] = []  # Auswahl für den nächsten Durchgang (siehe _validate_settings)
+        self.charset = ""
         self.user_words, self.skipped = {}, []
         self.words_mtime = -1  # Änderungszeit von woerter.txt beim letzten Einlesen (None = fehlt)
         self.phrase_list, self.phrase_picker = [], None

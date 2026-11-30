@@ -36,6 +36,7 @@ import threading
 import time
 import tkinter as tk
 import tkinter.font as tkfont
+from typing import Optional
 from datetime import datetime
 from tkinter import ttk
 
@@ -64,7 +65,7 @@ from morsetrainer.net.server import TrainerServer
 from morsetrainer.widgets import announcer, dialog, theme
 from morsetrainer.widgets.band_settings import BandSettings, BandToggle, toggle_value
 from morsetrainer.widgets.stats_widget import StatsPanel
-from morsetrainer.widgets.ui_widgets import ChoiceBox, ScrollableFrame
+from morsetrainer.widgets.ui_widgets import ChoiceBox, ScrollableFrame, handled
 
 TRAINER, TRAINEE = "trainer", "trainee"
 # Ablauf: warten, bis alle geantwortet haben, fester Takt (Papier) oder
@@ -172,7 +173,7 @@ class PaperSheet:
                 row=row, column=2 * column, sticky="e", padx=(12 if column else 0, 2))
             entry = ttk.Entry(self.frame, width=12, font=theme.MONO)
             entry.grid(row=row, column=2 * column + 1, sticky="w", pady=1)
-            entry.bind("<Return>", lambda e, i=i: self.focus(i + 1) or "break")
+            entry.bind("<Return>", lambda e, index=i: handled(self.focus, index + 1))
             self.entries[n] = entry
             order.append(entry)
         self.order = order
@@ -283,7 +284,7 @@ class NetworkModeFrame:
         self.run_correct = self.run_total = 0
         self.history = []
         self.paced_results = []  # fester Takt: (Sequenz, Result, wiederholt), gezeigt erst am Ende
-        self.stream = None       # laufender kontinuierlicher Text beim Teilnehmer
+        self.stream: Optional[dict] = None       # laufender kontinuierlicher Text beim Teilnehmer
         self.paper_items = []    # auf Papier mitgeschriebene Sequenzen, abgetippt am Ende
         self.paper_run = None    # (Zeichensatz, Tempo, Farnsworth) des Durchgangs, für die Statistik
         self.trainee_sheet = None
@@ -357,7 +358,7 @@ class NetworkModeFrame:
         ttk.Label(content, text=tr("Inhalt:")).pack(side="left", padx=(0, 4))
         self.content_var = tk.StringVar(value="Gruppen")
         self.count_kind = CONTENTS[self.content_var.get()]
-        ChoiceBox(content, self.content_var, CONTENTS, width=14).pack(side="left")
+        ChoiceBox(content, self.content_var, list(CONTENTS), width=14).pack(side="left")
         self.group_len_label = ttk.Label(content, text=tr("Länge:"))
         self.group_len_var = tk.IntVar(value=5)
         self.group_len_spin = ttk.Spinbox(content, from_=GROUP_LEN_RANGE[0], to=GROUP_LEN_RANGE[1],
@@ -678,7 +679,7 @@ class NetworkModeFrame:
         self.results_tree.pack(fill="x")
         theme.fit_columns(self.results_tree, widths)
         for sequence in ("<Double-Button-1>", "<Return>", "<space>"):
-            self.results_tree.bind(sequence, lambda e: self.play_result() or "break")
+            self.results_tree.bind(sequence, lambda e: handled(self.play_result))
         theme.hint(self.results_card, text=tr("Doppelklick oder Leertaste: noch einmal anhören")).pack(
             anchor="w", pady=(2, 0))
         # Papier: Mitschrift nach dem Durchgang abtippen.
@@ -712,7 +713,7 @@ class NetworkModeFrame:
 
     def _on_content_change(self):
         kind = CONTENTS.get(self.content_var.get())
-        self.pause_var.set(PAUSE_DEFAULTS.get(kind, PAUSE_DEFAULTS["groups"]))
+        self.pause_var.set(PAUSE_DEFAULTS.get(kind or "groups", PAUSE_DEFAULTS["groups"]))
         # Zwischen Sequenzen und QSOs passt die Anzahl nicht: Vorgabe setzen.
         if (kind == "qso") != (self.count_kind == "qso"):
             self.count_var.set(DEFAULT_QSO_COUNT if kind == "qso" else DEFAULT_COUNT)
@@ -1499,7 +1500,7 @@ class NetworkModeFrame:
                     text.insert("end", "    ")
                 tag = f"n{n}"
                 text.insert("end", cell, (tag,))
-                text.tag_bind(tag, "<Button-1>", lambda e, n=n: self.select_solution(n, play=True))
+                text.tag_bind(tag, "<Button-1>", lambda e, number=n: self.select_solution(number, play=True))
             text.insert("end", "\n")
         text.config(state="disabled")
         self.solution_note_var.set(tr("Klick oder Leertaste: anhören · ↻ = für alle wiederholt") if cells else "")
@@ -1594,7 +1595,7 @@ class NetworkModeFrame:
         ttk.Label(frame, textvariable=self.paper_note_var, style="Status.TLabel").pack(anchor="w", padx=10, pady=4)
         self.paper_sheet = PaperSheet(frame, sorted(self.board.items))
         self.paper_sheet.frame.pack(anchor="w", padx=10, pady=(0, 10))
-        name_entry.bind("<Return>", lambda e: self.paper_sheet.focus(0) or "break")
+        name_entry.bind("<Return>", lambda e: handled(self.paper_sheet.focus, 0))
         window.protocol("WM_DELETE_WINDOW", self.close_paper)
         window.bind("<Escape>", lambda e: self.close_paper())
         self.paper_window = window
@@ -1870,7 +1871,7 @@ class NetworkModeFrame:
                                           char_stats=not plain and not band_on)
         # Latenz für richtig, aber unsicher (Wiederholung, zu langsam): wie in
         # sequence_mode doppelt so lang wie üblich, höchstens LATENCY_CAP_S.
-        median = CharPicker(charset, weighted=True).median_latency() if charset else None
+        median = (CharPicker(charset, weighted=True).median_latency() if charset else None) or 0.0
         self.unsure_latency = min(2 * median, LATENCY_CAP_S) if median else LATENCY_CAP_S
         self.run_correct = self.run_total = 0
         self.history = []
@@ -2195,7 +2196,7 @@ class NetworkModeFrame:
         if is_open:
             self.entry.focus_set()
 
-    def on_submit(self, event=None):
+    def on_submit(self, _event=None):
         """Teilnehmer: Enter im Antwortfeld. Läuft der Ton noch, wird nach seinem
         Ende gewertet, sonst sofort."""
         if self.current is None or self.answered:

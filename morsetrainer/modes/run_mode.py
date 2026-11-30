@@ -494,9 +494,9 @@ class RunModeFrame:
         self._on_setup_change()
         total = len(self.log)
         correct = sum(entry["ok"] for entry in self.log)
+        counts = {kind: sum(entry["category"] == kind for entry in self.log) for kind in ("busted", "nil", "exchange")}
         if total:
             minutes = (time.time() - self.started_at) / 60
-            counts = {kind: sum(entry["category"] == kind for entry in self.log) for kind in ("busted", "nil", "exchange")}
             stats.log_result("contest", correct, total, self.wpm, contest=self.kind, activity=self.activity,
                              minutes=round(minutes, 1), **counts,
                              # WPX-Diplom: richtig geloggt, ohne Rückfrage nach dem Call
@@ -624,7 +624,7 @@ class RunModeFrame:
             self.status_var.set(tr("Abgebrochen."))
         return "break"
 
-    def _on_enter(self, event=None):
+    def _on_enter(self, _event=None):
         """ESM: leeres Call-Feld -> CQ; Call noch ohne Austausch -> Austausch;
         Austausch eingetragen -> TU + loggen; sonst Rückfrage."""
         call = self.call_var.get().strip()
@@ -660,7 +660,7 @@ class RunModeFrame:
             return tr("Austausch") + ": " + (announcer.spell_chars(text) if text else tr("leer"))
         return ""
 
-    def _to_exchange(self, event=None):
+    def _to_exchange(self, _event=None):
         self.exch_entry.focus_set()
         self.exch_entry.icursor("end")
         return "break"

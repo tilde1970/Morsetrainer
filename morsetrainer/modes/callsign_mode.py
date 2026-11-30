@@ -606,7 +606,7 @@ class CallsignModeFrame(SequenceModeFrame):
         char_weight = dict(zip(CALL_CHARS, self.char_picker.weights()))
         # Nach dem schwächsten Zeichen: im Mittelwert ginge ein schwaches
         # Zeichen unter fünf sicheren unter.
-        scores = [max(char_weight[ch] for ch in call) for call in candidates]
+        scores: list[float] = [max(char_weight[ch] for ch in call) for call in candidates]
         return random.choices(candidates, weights=scores)[0]
 
     def _latency_charset(self) -> str:
@@ -621,7 +621,7 @@ class CallsignModeFrame(SequenceModeFrame):
         if not self.pool:
             return {"pattern": "prefix(1-2 Buchstaben) + Ziffer + suffix(1-3 Buchstaben)",
                     "learned_only": self.learned_var.get(),
-                    "charset": "".join(sorted(self._allowed())) if self.learned_var.get() else None}
+                    "charset": "".join(sorted(self._allowed() or "")) if self.learned_var.get() else None}
         return {"source": "callsigns.scp", "prefixes": parse_prefixes(self.prefix_var.get()),
                 "pool_size": len(self.pool), "affixes": self.affix_var.get(),
                 "learned_only": self.learned_var.get()}

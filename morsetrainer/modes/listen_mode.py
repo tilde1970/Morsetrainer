@@ -17,11 +17,11 @@ unterwegs. Weil es keine Eingabe gibt, zählt Hören & Sagen nicht für
 Statistik und Lektion, nur für die Übungszeit. F5 startet und stoppt,
 Esc stoppt, die Leertaste spielt den aktuellen Eintrag noch einmal."""
 import threading
-import time
 import tkinter as tk
 from datetime import datetime
 from pathlib import Path
 from tkinter import ttk
+from typing import Optional
 
 import numpy as np
 
@@ -188,7 +188,7 @@ class ListenModeFrame:
             if isinstance(value, kind) and not isinstance(value, bool) and low <= value <= high:
                 var.set(value)
 
-    def _options(self):
+    def _options(self) -> Optional[dict]:
         """Gültige Einstellungen oder None (Meldung steht dann in der Statuszeile)."""
         try:
             count = min(max(self.count_var.get(), COUNT_RANGE[0]), COUNT_RANGE[1])
@@ -252,7 +252,8 @@ class ListenModeFrame:
         rest.append(silence(GAP_AFTER_S))
         return code, silence(self.think_seconds(text, opts["pause"])), voice, np.concatenate(rest)
 
-    def _voice_for(self, opts):
+    @staticmethod
+    def _voice_for(opts):
         wpm, freq = opts["wpm"], opts["freq"]
         return vary_voice(wpm, freq) if opts["vary"] else (wpm, freq)
 

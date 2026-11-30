@@ -922,7 +922,7 @@ class SequenceModeFrame(DailyModeMixin):
         elapsed = max(time.time() - self.play_start_time, 0.001)
         return elapsed / max(len(self._target()), 1), None
 
-    def on_submit(self, event=None):
+    def on_submit(self, _event=None):
         """Enter im Eingabefeld: die Antwort werten (während des Tons erst nach
         dessen Ende); richtig, falsch oder nach zu vielen Versuchen die Lösung."""
         if not self.running or self.style == HEAD:

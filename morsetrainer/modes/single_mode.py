@@ -414,10 +414,10 @@ class SingleModeFrame(DailyModeMixin):
     def _in_session(self, func, *args, **kwargs):
         """`func` für eine Ansage, die später endet: nur wenn derselbe Durchgang
         noch läuft (Esc und gleich F5 soll das erste Zeichen des neuen nicht stören)."""
-        number = self.session_no
+        started = self.session_no
 
         def later():
-            if self.running and number == self.session_no:
+            if self.running and started == self.session_no:
                 func(*args, **kwargs)
         return later
 

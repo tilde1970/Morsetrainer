@@ -164,6 +164,7 @@ class ItemSource:
         """Nächster Eintrag als (Text, Bedeutung); Wörter, Wendungen und Rufzeichen
         nicht zweimal hintereinander."""
         if self.kind == "numbers":
+            text = meaning = ""
             for _ in range(20):
                 text, meaning = self._number()
                 if text != self.last:
@@ -175,6 +176,7 @@ class ItemSource:
             # kleinem Zeichensatz stünde sonst die Antwort fest (K M K M …).
             text = self._draw()
             return text, self.meanings.get(text, "")
+        text = ""
         for _ in range(20):
             text = self._draw()
             if text != self.last:

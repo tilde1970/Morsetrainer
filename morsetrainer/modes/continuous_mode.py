@@ -107,8 +107,8 @@ def grouped_lines(rows, width: int):
     lines, current, used = [], [], 0
 
     def flush():
-        cells = [[cell[i] for cell in group] for group in current for i in range(3)]
-        rows_out = [GROUP_GAP.join("".join(cells[g * 3 + i]) for g in range(len(current))) for i in range(3)]
+        columns = [[cell[i] for cell in entry] for entry in current for i in range(3)]
+        rows_out = [GROUP_GAP.join("".join(columns[g * 3 + i]) for g in range(len(current))) for i in range(3)]
         lines.append((first, rows_out[0], rows_out[1], rows_out[2].rstrip()))
 
     first = 1
@@ -557,10 +557,11 @@ class ContinuousModeFrame(DailyModeMixin):
         rows = []  # (gesendet, getippt, Markierung, Gruppe) für die Gegenüberstellung
         group = 0  # überzählige Tasten gehören zur Gruppe davor
         for op in ops:
-            if (op.kind == align.OpKind.DELETE and stopped_at is not None
+            if (op.kind == align.OpKind.DELETE and stopped_at is not None and op.expected_index is not None
                     and self.sent_log[op.expected_index]["end_time"] > stopped_at - STOP_GRACE_SECONDS):
                 continue  # beim Stoppen gerade erst gesendet
             late = (op.kind in (align.OpKind.MATCH, align.OpKind.SUBSTITUTE)
+                    and op.expected_index is not None and op.received_index is not None
                     and not plausible(self.typed_log[op.received_index]["time"],
                                       self.sent_log[op.expected_index]["end_time"]))
             if op.expected_index is not None:
@@ -568,12 +569,15 @@ class ContinuousModeFrame(DailyModeMixin):
             rows.append((op.expected_char or "–", op.received_char or "–",
                          " " if op.kind == align.OpKind.MATCH and not late else "^", group))
             if op.kind in (align.OpKind.MATCH, align.OpKind.SUBSTITUTE):
-                expected_char = op.expected_char
+                expected_index, received_index = op.expected_index, op.received_index
+                if expected_index is None or received_index is None:
+                    continue  # bei MATCH und SUBSTITUTE nie der Fall
+                expected_char = op.expected_char or ""
                 typed_char = op.received_char
                 correct = op.kind == align.OpKind.MATCH
-                play_end = self.sent_log[op.expected_index]["end_time"]
-                typed_time = self.typed_log[op.received_index]["time"]
-                sent_wpm = self.sent_log[op.expected_index].get("wpm", self.wpm)
+                play_end = self.sent_log[expected_index]["end_time"]
+                typed_time = self.typed_log[received_index]["time"]
+                sent_wpm = self.sent_log[expected_index].get("wpm", self.wpm)
                 # Zeichen, die die Taste hinter dem Tonende kam; auch für zu späte Tasten,
                 # sonst fehlten gerade die größten Rückstände.
                 lag_chars = (typed_time - play_end) * tempo.effective(sent_wpm, getattr(self, "fw", None)) * 5 / 60 \
@@ -584,17 +588,17 @@ class ContinuousModeFrame(DailyModeMixin):
                                                    lag_chars=lag_chars)
                     extra += 1
                     continue
-                previous_key = self.typed_log[op.received_index - 1]["time"] if op.received_index else None
+                previous_key = self.typed_log[received_index - 1]["time"] if received_index else None
                 latency = char_latency(typed_time, play_end, previous_key)
                 since_start = tone_seconds(expected_char, sent_wpm) + (latency or 0.0)
                 self.session_stats.record_char(
                     expected_char, typed_char, correct, since_start,
                     effective_wpm(expected_char, since_start, sent_wpm), latency=latency,
-                    cause="swap" if op.expected_index in swapped else None,
+                    cause="swap" if expected_index in swapped else None,
                     lag_chars=None if latency is None else lag_chars
                 )
             elif op.kind == align.OpKind.DELETE:
-                self.session_stats.record_char(op.expected_char, "", False, 0.0, 0.0)
+                self.session_stats.record_char(op.expected_char or "", "", False, 0.0, 0.0)
             else:
                 # INSERT: Taste ohne gesendetes Zeichen; keinem Zeichen
                 # zuzuordnen, zählt aber für den Aufstieg als Fehler.

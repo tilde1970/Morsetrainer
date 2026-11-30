@@ -60,7 +60,7 @@ class QuizPanel:
         self.grid = ttk.Frame(self.box)
         self.grid.pack(fill="x", pady=(0, 6))
         self.vars, self.entries, self.marks = {}, {}, {}
-        self.typed = {}  # Feld -> Inhalt beim letzten Blick, für das Tipp-Echo
+        self.typed: dict[str, str] = {}  # Feld -> Inhalt beim letzten Blick, für das Tipp-Echo
         self.results = {}  # (Zeile, Spalte) -> richtig? nach „Prüfen“
         self.fixes = []    # [(Zeile, Spalte, erwartet)] der falschen Felder
         self.quiet = None  # (Feld, bis wann) ohne Feldansage beim Fokus, siehe focus_first

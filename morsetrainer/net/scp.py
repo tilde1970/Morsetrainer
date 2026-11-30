@@ -45,8 +45,9 @@ class ScpError(Exception):
     """Laden gescheitert: `kind` (siehe oben), `detail` (technischer Text),
     `code` (HTTP-Status bei SERVER)."""
 
-    def __init__(self, kind: str, detail: str = "", code: int | None = None):
-        super().__init__(detail or kind)
+    def __init__(self, kind: str | None, detail: str = "", code: int | None = None):
+        """`kind` None: unbekannte Art (die Oberfläche zeigt dann den allgemeinen Text)."""
+        super().__init__(detail or kind or "")
         self.kind, self.detail, self.code = kind, detail, code
 
 

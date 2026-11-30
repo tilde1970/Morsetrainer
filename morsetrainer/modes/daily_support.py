@@ -16,6 +16,9 @@ ruft beim Auswerten _remember_result() auf; die längste Serie richtiger
 Antworten beim ersten Hören zählt er in _count_streak()."""
 import time
 import tkinter as tk
+from collections.abc import Callable
+from tkinter import ttk
+from typing import Optional
 
 from morsetrainer.core import review, stats
 from morsetrainer.i18n import number, tr
@@ -25,6 +28,10 @@ from morsetrainer.widgets import announcer
 class DailyModeMixin:
     # Schlüssel aus settings(), die die Tagesübung setzt und danach zurückstellt.
     """Tagesübungs-Schnittstelle eines Reiters (siehe Modulbeschreibung)."""
+    # Was der Reiter selbst mitbringt (nur Typangaben, keine Vorgaben: die Methoden des Reiters bleiben maßgeblich).
+    settings: Callable[[], dict]
+    restore_settings: Callable[[dict], None]
+    start_button: ttk.Button
     daily_keys = ()
     daily_minutes = None   # Dauer des laufenden Tagesübungs-Blocks, sonst None
     last_result = None
@@ -155,10 +162,11 @@ class DailyModeMixin:
             return tr("Gestoppt.")
         text = tr("Durchgang beendet: {correct} von {total} Zeichen richtig ({share} %).").format(
             correct=correct, total=total, share=number(round(correct / total * 100)))
-        why = stats.error_review_line(result["errors"]) if result.get("errors") else ""
+        errors = result.get("errors")
+        why = stats.error_review_line(errors) if isinstance(errors, dict) and errors else ""
         return f"{text} {why}" if why else text
 
-    def _count_streak(self, clean: bool = None) -> None:
+    def _count_streak(self, clean: Optional[bool] = None) -> None:
         """Serie fortsetzen (`clean`: beim ersten Hören richtig, ohne
         Wiederholen) oder abbrechen; None beginnt einen neuen Durchgang."""
         if clean is None:
