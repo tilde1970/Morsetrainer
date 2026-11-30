@@ -15,7 +15,8 @@ from tkinter import ttk
 from morsetrainer.core import awards, diploma, koch, lifeline
 from morsetrainer.i18n import N_, tr
 from morsetrainer.widgets import announcer, theme
-from morsetrainer.widgets.progress_widget import MARGIN, _nice_range
+from morsetrainer.widgets.ui_widgets import handled
+from morsetrainer.widgets.progress_widget import MARGIN, nice_range
 
 PANEL_TITLE = 24   # Titelzeile plus Luft über der obersten Achsenzahl
 PANEL_PLOT = 66
@@ -44,7 +45,7 @@ HEIGHT = len(PANELS) * (PANEL_TITLE + PANEL_PLOT + PANEL_GAP) + SEAL_ROW + AXIS_
 def _ticks(key, values):
     if key == LESSON:
         return LESSON_TICKS[0], LESSON_TICKS[-1], LESSON_TICKS
-    low, high, step = _nice_range(values, step=max(5, math.ceil(max(values) / 20) * 5))
+    low, high, step = nice_range(values, step=max(5, math.ceil(max(values) / 20) * 5))
     low = 0  # Summen und Tempo von null aus: Wachstum nicht übertreiben
     return low, high, [low + i * step for i in range(int((high - low) / step) + 1)]
 
@@ -121,7 +122,7 @@ class LifelinePanel:
         announcer.name(self.canvas, tr("Lebenslinie"), value=lambda: announcer.sentences([self.info_var.get(), tr(
             "Pfeil links und rechts gehen durch die Tage, Bild auf und ab springt eine Woche.")]))
         for key, step in (("Left", -1), ("Right", 1), ("Prior", -7), ("Next", 7), ("Home", None), ("End", None)):
-            self.canvas.bind(f"<{key}>", lambda e, k=key, s=step: self._step(k, s) or "break")
+            self.canvas.bind(f"<{key}>", lambda e, k=key, s=step: handled(self._step, k, s))
 
     def refresh(self):
         """Daten neu laden und neu zeichnen."""

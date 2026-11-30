@@ -23,7 +23,7 @@ MAX_MARKERS = 40
 FONT = theme.SMALL
 
 
-def _nice_range(values, step: int = 5):
+def nice_range(values: list[float], step: int = 5):
     low = min(values) // step * step
     high = -(-max(values) // step) * step
     if high == low:
@@ -70,7 +70,7 @@ class _LineChart:
         x0, y0, x1, y1 = self._plot_box()
         if x1 <= x0:
             return
-        low, high, step = self.fixed_range or _nice_range(self.values)
+        low, high, step = self.fixed_range or nice_range(self.values)
         span = high - low
 
         def y_of(value):
@@ -242,6 +242,6 @@ class ProgressPanel:
             self.table_button.config(text=tr("Diagramm"))
         else:
             self.table.pack_forget()
-            self.table._mt_xbar.pack_forget()
+            theme.hide_xbar(self.table)
             self.charts.pack(fill="x")
             self.table_button.config(text=tr("Tabelle"))

@@ -197,7 +197,7 @@ class Announcer:
         def poll():
             if token != self.token:  # verdrängt: Ablauf nach der neuen Ansage freigeben
                 if then is not None:
-                    self._when_idle(then, time.time() + SUPERSEDED_MAX_WAIT_S)
+                    self.when_idle(then, time.time() + SUPERSEDED_MAX_WAIT_S)
                 return
             index = state["next"]
             if index >= len(chunks):
@@ -217,7 +217,7 @@ class Announcer:
 
         def finish():
             if token != self.token:  # inzwischen eine neue Ansage: erst nach ihr
-                self._when_idle(then, time.time() + SUPERSEDED_MAX_WAIT_S)
+                self.when_idle(then, time.time() + SUPERSEDED_MAX_WAIT_S)
             else:
                 then()
 
@@ -298,7 +298,7 @@ class Announcer:
         self.say(text)
         self.window_token = self.token
 
-    def _when_idle(self, then, deadline: float) -> None:
+    def when_idle(self, then, deadline: float) -> None:
         """`then()`, sobald keine Ansage mehr läuft (die neueste ganz
         abgespielt und verklungen), spätestens zu `deadline`."""
         now = time.time()
@@ -306,7 +306,7 @@ class Announcer:
         if idle or now >= deadline:
             self._after(AFTER_SPEECH_MS if idle else 0, then)
         else:
-            self._after(POLL_MS, self._when_idle, then, deadline)
+            self._after(POLL_MS, self.when_idle, then, deadline)
 
     def render(self, text: str, deliver) -> None:
         """Sprache für `text` im Hintergrund erzeugen und `deliver(samples)`
@@ -1104,7 +1104,7 @@ def when_quiet(then) -> None:
     if not speaking():
         then()
         return
-    _instance._when_idle(then, time.time() + SUPERSEDED_MAX_WAIT_S)
+    _live().when_idle(then, time.time() + SUPERSEDED_MAX_WAIT_S)
 
 
 def remaining() -> float:

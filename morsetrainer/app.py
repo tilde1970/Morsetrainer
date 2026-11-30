@@ -46,7 +46,7 @@ from morsetrainer.widgets.stats_widget import StatsPanel, comparison_text
 from morsetrainer.widgets.updater import DECLINED, HINT, STARTED, Updater
 from morsetrainer.widgets import announcer, dialog, theme
 from morsetrainer.widgets.ui_widgets import (
-    RangedIntVar, ScrollableFrame, focus_keeper, one_tab_stop, settle_on_leave, wrap_pair)
+    RangedIntVar, ScrollableFrame, focus_keeper, handled, one_tab_stop, settle_on_leave, wrap_pair)
 from morsetrainer.widgets import tkcompat
 from morsetrainer.widgets.tkcompat import is_enabled, set_enabled
 
@@ -286,12 +286,6 @@ def _is_shortcut(event) -> bool:
     return bool(state & (STATE_CONTROL | STATE_MOD1))
 
 
-def _handled(action: Callable[..., Any], *args: Any) -> str:
-    """Tastenkürzel ausführen und Tk sagen, dass die Taste verbraucht ist."""
-    action(*args)
-    return "break"
-
-
 def _focusable(widget):
     """Die Bedienelemente in `widget` (Knöpfe, Tabellen, Felder), von oben nach unten."""
     for child in widget.winfo_children():
@@ -406,7 +400,7 @@ class MorseTrainerApp:
                                 (("0", "KP_0", "KP_Insert"), 0)):
             for key in keys:
                 for modifier in ("Control", "Command") if sys.platform == "darwin" else ("Control",):
-                    root.bind_all(f"<{modifier}-{key}>", lambda e, d=direction: _handled(self.zoom, d))
+                    root.bind_all(f"<{modifier}-{key}>", lambda e, d=direction: handled(self.zoom, d))
         # Die Reiter sind erst nach dem Einlesen der Schriftgröße entstanden:
         # ihre Umbruchbreiten jetzt an die Schriftgröße anpassen.
         theme.scale_wraps(root)
@@ -418,18 +412,18 @@ class MorseTrainerApp:
         # Mac-Programmen üblich.
         for number in range(1, 10) if sys.platform == "darwin" else range(10):
             root.bind_all(f"<{tab_modifier}-Key-{number}>",
-                          lambda e, n=number: _handled(self.select_tab, n - 1 if n else -1))
+                          lambda e, n=number: handled(self.select_tab, n - 1 if n else -1))
         # Groß und klein, damit es auch mit Feststelltaste geht; auf dem Mac auch Cmd+B.
         for modifier in ("Control", "Command") if sys.platform == "darwin" else ("Control",):
             for key in ("b", "B"):
-                root.bind_all(f"<{modifier}-{key}>", lambda e: _handled(self.band_settings.open_window))
+                root.bind_all(f"<{modifier}-{key}>", lambda e: handled(self.band_settings.open_window))
         for modifier in ("Control", "Command") if sys.platform == "darwin" else ("Control",):
             for key in ("n", "N"):
-                root.bind_all(f"<{modifier}-Shift-{key}>", lambda e: _handled(self.daily.skip_qso))
-            root.bind_all(f"<{modifier}-comma>", lambda e: _handled(self.open_settings))
+                root.bind_all(f"<{modifier}-Shift-{key}>", lambda e: handled(self.daily.skip_qso))
+            root.bind_all(f"<{modifier}-comma>", lambda e: handled(self.open_settings))
             # Versteckter Entwicklerreiter (nicht in der Anleitung): FSRS-Auswertung.
             for key in ("F", "f"):
-                root.bind_all(f"<{modifier}-Shift-{key}>", lambda e: _handled(self.toggle_fsrs_tab))
+                root.bind_all(f"<{modifier}-Shift-{key}>", lambda e: handled(self.toggle_fsrs_tab))
         # F9 und F11 auch in den anderen Fenstern (Einstellungen,
         # Bandbedingungen, Hilfe, Netzwerk …); im Hauptfenster gilt _dispatch_key.
         for key in (ANNOUNCE_KEY, STATUS_KEY):
@@ -439,7 +433,7 @@ class MorseTrainerApp:
             self._bind_mac_keys()
         else:
             for letter in ("q", "Q"):  # groß und klein, damit es auch mit Feststelltaste geht
-                root.bind_all(f"<Control-{letter}>", lambda e: _handled(self._request_close, "Strg+Q"))
+                root.bind_all(f"<Control-{letter}>", lambda e: handled(self._request_close, "Strg+Q"))
 
     def _bind_mac_keys(self):
         """Mac: Cmd+Q und „Einstellungen …“ im App-Menü laufen über Tk

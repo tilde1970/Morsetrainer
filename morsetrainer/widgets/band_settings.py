@@ -11,7 +11,7 @@ from morsetrainer.core import band
 from morsetrainer.i18n import N_, ctrl_key, tr
 from morsetrainer.widgets import announcer, theme
 from morsetrainer.widgets.band_preview import BandPreview
-from morsetrainer.widgets.ui_widgets import ScrollableFrame, focus_keeper
+from morsetrainer.widgets.ui_widgets import ScrollableFrame, focus_keeper, handled
 from morsetrainer.widgets.tkcompat import set_enabled
 
 # Störungen (Schlüssel aus band.EFFECTS, Beschriftung, Startwert in %).
@@ -437,7 +437,7 @@ class BandSettings:
             theme.hint(bottom, textvariable=self.preview_var, wrap=460).pack(anchor="w", pady=(0, 4))
             for modifier in ("Control", "Command") if sys.platform == "darwin" else ("Control",):
                 for key in ("p", "P"):  # auch mit Feststelltaste
-                    window.bind(f"<{modifier}-{key}>", lambda e: self.toggle_preview() or "break")
+                    window.bind(f"<{modifier}-{key}>", lambda e: handled(self.toggle_preview))
         self._update_window()
         self._show_preview()
         self._fit_window()
@@ -447,7 +447,7 @@ class BandSettings:
         preset_buttons[0].focus_set()
         # F11: wo man ist, dazu welcher Stufe die Einstellung entspricht
         # (der Satz steht sonst nur unten im Fenster).
-        window.bind("<F11>", lambda e: self._read_where() or "break")
+        window.bind("<F11>", lambda e: handled(self._read_where))
         # Kommt mit dem Fensternamen; focus_set allein sagt den Fokus nicht.
         announcer.say(" ".join(part for part in (self.note_var.get(), announcer.describe(preset_buttons[0])) if part))
 

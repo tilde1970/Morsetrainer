@@ -1,11 +1,19 @@
 """Wiederverwendbare Tk-Bausteine: scrollbarer Bereich, übersetzte
 Klappliste und Optionsfelder in einer Reihe."""
+from collections.abc import Callable
 import tkinter as tk
 from tkinter import ttk
+from typing import Any, Optional
 
 from morsetrainer.i18n import tr
 from morsetrainer.widgets import announcer, theme
 from morsetrainer.widgets.tkcompat import is_enabled, set_enabled
+
+
+def handled(action: Callable[..., Any], *args: Any) -> str:
+    """Tastenkürzel ausführen und Tk sagen, dass die Taste verbraucht ist."""
+    action(*args)
+    return "break"
 
 
 class RangedIntVar(tk.IntVar):
@@ -139,7 +147,7 @@ class ChoiceButtons(ttk.Frame):
             button = ttk.Radiobutton(self, text=tr(key), value=key, variable=variable)
             announcer.name(button, f"{role} {tr(key)}")
             for arrow, step in (("Left", -1), ("Up", -1), ("Right", 1), ("Down", 1)):
-                button.bind(f"<{arrow}>", lambda e, d=step: self.step(d) or "break")
+                button.bind(f"<{arrow}>", lambda e, d=step: handled(self.step, d))
             # Größere Schrift ändert die Breite der Felder.
             button.bind("<Configure>", self._reflow, add="+")
             self.buttons.append(button)

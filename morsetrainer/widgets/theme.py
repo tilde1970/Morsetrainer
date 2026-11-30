@@ -575,6 +575,13 @@ def show_xbar(tree) -> None:
     _show_xbar(tree, tree._mt_xbar, *tree.xview())
 
 
+def hide_xbar(tree) -> None:
+    """Rollbalken einer Tabelle mit fit_columns verbergen (die Tabelle selbst wird ausgeblendet)."""
+    bar = getattr(tree, "_mt_xbar", None)
+    if bar is not None:
+        bar.pack_forget()
+
+
 def _show_xbar(tree, bar, first, last) -> None:
     """Waagerechten Rollbalken nur zeigen, wenn die Tabelle nicht passt."""
     bar.set(first, last)

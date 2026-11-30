@@ -22,7 +22,7 @@ from tkinter import ttk
 from morsetrainer import i18n
 from morsetrainer.i18n import N_, tr
 from morsetrainer.widgets import announcer, theme
-from morsetrainer.widgets.ui_widgets import focus_keeper
+from morsetrainer.widgets.ui_widgets import focus_keeper, handled
 
 # Die Anleitung zuerst: Wer Hilfe sucht, will wissen, wie etwas geht; was
 # neu ist, zeigt das Programm ohnehin nach einem Update.
@@ -275,9 +275,9 @@ class HelpWindow:
         announcer.name(self.search_entry, tr("Suchen in der Hilfe"))
         self.search_info_var = tk.StringVar(value=tr("Strg+F, Enter: nächster Treffer"))
         theme.hint(bar, textvariable=self.search_info_var).pack(side="left")
-        self.search_entry.bind("<Return>", lambda e: self.find(1) or "break")
-        self.search_entry.bind("<KP_Enter>", lambda e: self.find(1) or "break")
-        self.search_entry.bind("<Shift-Return>", lambda e: self.find(-1) or "break")
+        self.search_entry.bind("<Return>", lambda e: handled(self.find, 1))
+        self.search_entry.bind("<KP_Enter>", lambda e: handled(self.find, 1))
+        self.search_entry.bind("<Shift-Return>", lambda e: handled(self.find, -1))
         self.search_var.trace_add("write", lambda *_: self._new_search())
         self.matches = []  # (Anfang, Länge) der Treffer im gezeigten Text
         self.match_index = -1
@@ -328,11 +328,11 @@ class HelpWindow:
         buttons.lift()  # Tab-Reihenfolge wie auf dem Bildschirm: die Knöpfe zuletzt
         self.top.bind("<Escape>", self._escape)
         # F1 im Hilfefenster: zurück in den Text an der Leseposition.
-        self.top.bind("<F1>", lambda e: self.start_reading() or "break")
+        self.top.bind("<F1>", lambda e: handled(self.start_reading))
         self.top.bind("<Destroy>", self._forget, add="+")
         for modifier in ("Control", "Command") if sys.platform == "darwin" else ("Control",):
             for key in ("f", "F"):  # auch mit Feststelltaste
-                self.top.bind(f"<{modifier}-{key}>", lambda e: self.focus_search() or "break")
+                self.top.bind(f"<{modifier}-{key}>", lambda e: handled(self.focus_search))
 
     def show_topic(self, topic: str = None) -> None:
         """Anleitung zeigen und, falls es eine Überschrift `topic` gibt (etwa
@@ -379,8 +379,8 @@ class HelpWindow:
     def _bind_reading(self, text: tk.Text) -> None:
         """Pfeil runter/hoch: nächster bzw. voriger Absatz, vorgelesen. Tab
         verlässt den Text über die Klassenbindung aus theme (mit Fokusansage)."""
-        text.bind("<Down>", lambda e: self._read_next(text, 1) or "break")
-        text.bind("<Up>", lambda e: self._read_next(text, -1) or "break")
+        text.bind("<Down>", lambda e: handled(self._read_next, text, 1))
+        text.bind("<Up>", lambda e: handled(self._read_next, text, -1))
 
     def _read_next(self, text: tk.Text, direction: int) -> None:
         line = int(text.index("insert").split(".")[0])
