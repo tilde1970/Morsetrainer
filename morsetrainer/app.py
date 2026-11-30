@@ -11,8 +11,10 @@ import sys
 import threading
 import time
 import traceback
+from collections.abc import Callable
 from datetime import date, timedelta
 from pathlib import Path
+from typing import Optional
 import tkinter as tk
 from tkinter import ttk
 
@@ -496,7 +498,7 @@ class MorseTrainerApp:
             if hasattr(mode, "settings")
         }
 
-    def _save_state(self) -> None:
+    def _save_state(self) -> Optional[str]:
         state = {
             "geometry": self.root.geometry(),
             "shared": self._shared_settings(),
@@ -671,7 +673,7 @@ class MorseTrainerApp:
         window.configure(background=theme.BG)
         window.protocol("WM_DELETE_WINDOW", self.close_settings)
         window.bind("<Escape>", lambda e: self.close_settings())
-        self.settings_restore_focus = None
+        self.settings_restore_focus: Optional[Callable[[], None]] = None
         # Schließen fest unten, der Rest rollt: Bei großer Schrift oder kleinem
         # Bildschirm passt das Fenster sonst nicht auf den Bildschirm.
         bottom = self.settings_bottom = ttk.Frame(window, padding=(10, 6, 10, 10))
