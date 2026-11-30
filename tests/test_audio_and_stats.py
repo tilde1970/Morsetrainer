@@ -407,9 +407,9 @@ class StatsTest(unittest.TestCase):
         self.assertEqual(stats.char_trend(chars(20, 20), "K"), (0.8, 0.5))
 
     def test_a_reaction_is_capped_at_5_seconds(self):
-        self.assertEqual(stats._measured({"correct": True, "latency_s": 4.5}), 4.5)
-        self.assertEqual(stats._measured({"correct": True, "latency_s": 100.0}), 5.0)
-        self.assertEqual(stats._measured({"correct": True, "latency_s": -1.0}), 0.0)
+        self.assertEqual(stats.measured({"correct": True, "latency_s": 4.5}), 4.5)
+        self.assertEqual(stats.measured({"correct": True, "latency_s": 100.0}), 5.0)
+        self.assertEqual(stats.measured({"correct": True, "latency_s": -1.0}), 0.0)
 
     def test_the_list_of_confusions_names_three(self):
         self.assertEqual(stats.format_confusions({"A": 5, "B": 4, "C": 3, "D": 2}), "A (5), B (4), C (3)")
@@ -546,17 +546,17 @@ class StatsTest(unittest.TestCase):
         from datetime import datetime, timedelta
         db.save_state(stats.RESET_KEY, {"time": (datetime.now() + timedelta(days=400)).isoformat()})
         cutoff = datetime.now() - timedelta(days=7)
-        self.assertEqual(stats._after_reset(cutoff), cutoff)
+        self.assertEqual(stats.after_reset(cutoff), cutoff)
         past = datetime.now() - timedelta(days=2)
         db.save_state(stats.RESET_KEY, {"time": past.isoformat()})
-        self.assertEqual(stats._after_reset(cutoff), past)
+        self.assertEqual(stats.after_reset(cutoff), past)
 
     def test_reset_with_timezone_or_garbage_is_ignored(self):
         from datetime import datetime, timedelta
         cutoff = datetime.now() - timedelta(days=7)
         for bad in ("2026-10-01T10:00:00+02:00", "kaputt", 5, []):
             db.save_state(stats.RESET_KEY, {"time": bad})
-            self.assertEqual(stats._after_reset(cutoff), cutoff)
+            self.assertEqual(stats.after_reset(cutoff), cutoff)
 
     def test_negative_or_infinite_sums_in_all_time_are_zeroed(self):
         clean = stats._clean_all_time({"A": {

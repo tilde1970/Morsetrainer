@@ -15,6 +15,7 @@ Durchgänge, auch welche Zeichen stattdessen getippt wurden ("confusions";
 import math
 import statistics
 from datetime import datetime, timedelta
+from typing import Any, Optional
 
 from morsetrainer import DATA_DIR
 from morsetrainer.core import db
@@ -275,7 +276,7 @@ class SessionStats:
             "cpm": _cpm(len(times), sum(times)),
         }
 
-    def _per_char_summary(self):
+    def per_char_summary(self):
         """Je Zeichen: richtig, falsch, mittlere Reaktionszeit, mittleres
         effektives Tempo und Verwechslungen (für die Zusammenfassung)."""
         out = {}
@@ -309,11 +310,11 @@ class SessionStats:
             return None
         summary = {
             "type": "summary", **self.summary(), "duration_s": self.duration_s, **(extra or {}),
-            "per_char": self._per_char_summary(),
+            "per_char": self.per_char_summary(),
         }
-        return self._commit(summary)
+        return self.commit(summary)
 
-    def _commit(self, summary: dict, merge: bool = True, promote=None, events=None):
+    def commit(self, summary: dict, merge: bool = True, promote=None, events=None):
         """Zusammenfassung schreiben und, mit `merge`, in Gesamtstatistik und Lernkartei
         übernehmen, in einer Transaktion: ein Durchgang mit Zusammenfassung ist übernommen,
         einer ohne nicht (daran erkennt recover_unfinished, was fehlt)."""
@@ -352,7 +353,7 @@ def recover_unfinished(now=None) -> int:
     Zusammenfassung. Ohne eine einzige Zeile werden sie entfernt. Gibt die Zahl der
     nachgetragenen Durchgänge zurück."""
     now = now or datetime.now()
-    reset = _after_reset(datetime.min)
+    reset = after_reset(datetime.min)
     done = 0
     for session_id, config in db.unfinished_sessions():
         try:
@@ -382,8 +383,8 @@ def recover_unfinished(now=None) -> int:
             session.session_id = session_id
             session.duration_s = round(sum(r["reaction_time_s"] for r in session.rounds), 1)
             summary = {"type": "summary", **session.summary(), "duration_s": session.duration_s,
-                       "per_char": session._per_char_summary(), "recovered": True}
-            if session._commit(summary, merge=start >= reset, promote=False, events=[]) is not None:
+                       "per_char": session.per_char_summary(), "recovered": True}
+            if session.commit(summary, merge=start >= reset, promote=False, events=[]) is not None:
                 done += 1
         except (TypeError, ValueError, KeyError, AttributeError):
             continue  # unlesbare Zeilen: dieser Durchgang bleibt, wie er ist
@@ -503,7 +504,7 @@ def reset_all_time():
 RECENT_DAYS = 30
 
 
-def _after_reset(cutoff: datetime) -> datetime:
+def after_reset(cutoff: datetime) -> datetime:
     """`cutoff`, aber nicht vor dem letzten Zurücksetzen der Gesamtstatistik."""
     reset = db.load_state(RESET_KEY, {}).get("time")
     try:
@@ -561,7 +562,7 @@ def recent_char_data(days: int = RECENT_DAYS, now=None) -> dict:
     Sitzungen, Klartext und erneute Abfragen nach einem Fehler zählen nicht."""
     now = now or datetime.now()
     data = {}
-    for _start, _mode, obj in _char_events(_after_reset(now - timedelta(days=days))):
+    for _start, _mode, obj in _char_events(after_reset(now - timedelta(days=days))):
         if obj.get("retry"):
             continue  # erneute Abfrage nach einem Fehler: zählt nicht (siehe record_char)
         e = data.setdefault(obj["char"], {"good": 0, "wrong": 0, "confusions": {}, "causes": {},
@@ -606,7 +607,7 @@ def _new_period() -> dict:
     return {"good": 0, "wrong": 0, "latency_s": 0.0, "latency_count": 0, "latencies": []}
 
 
-def _measured(obj: dict):
+def measured(obj: dict) -> Optional[float]:
     """Gemessene Reaktion einer richtigen Antwort, gekappt; sonst None."""
     latency = obj.get("latency_s")
     if (obj.get("correct") is not True or obj.get("latency_assumed") or type(latency) not in (int, float)
@@ -633,7 +634,7 @@ def period_comparison(now=None) -> dict:
     result = {RECENT: _new_period(), BEFORE: _new_period(), "chars": {}, "modes": {}, "before_days": BEFORE_DAYS,
               "sessions": {RECENT: {}, BEFORE: {}}}
     earliest = split
-    for start, mode, obj in _char_events(_after_reset(split - timedelta(days=BEFORE_DAYS)), completed_only=True):
+    for start, mode, obj in _char_events(after_reset(split - timedelta(days=BEFORE_DAYS)), completed_only=True):
         if obj.get("retry") or obj.get("untimed"):
             continue
         side = RECENT if start >= split else BEFORE
@@ -646,7 +647,7 @@ def period_comparison(now=None) -> dict:
         counts[0] += obj.get("correct") is not True
         counts[1] += 1
         char = result["chars"].setdefault(obj["char"], {RECENT: _new_period(), BEFORE: _new_period()})
-        latency = _measured(obj) if mode == REACTION_MODE else None
+        latency = measured(obj) if mode == REACTION_MODE else None
         for period in (result[side], char[side]):
             period["good" if obj.get("correct") is True else "wrong"] += 1
             if latency is not None:
@@ -922,7 +923,7 @@ def log_result(mode: str, correct: int, total: int, wpm: int, **extra) -> None:
         pass
 
 
-def _session_effective_wpm(config: dict, summary: dict) -> int:
+def session_effective_wpm(config: dict, summary: dict) -> int:
     """Effektives Tempo eines Durchgangs für den Verlauf, damit Durchgänge
     mit und ohne Farnsworth vergleichbar sind. Bei mitwachsendem Tempo das
     erreichte; ältere Durchgänge kennen nur das erreichte Zeichentempo."""
@@ -956,7 +957,7 @@ def load_history(min_total: int = 1):
                 "time": datetime.fromisoformat(config["start_time"]),
                 "mode": config["mode"],
                 "accuracy_pct": float(summary["accuracy_pct"]),
-                "wpm": _session_effective_wpm(config, summary),
+                "wpm": session_effective_wpm(config, summary),
                 "total": int(summary["total"]),
             })
         except (KeyError, TypeError, ValueError):

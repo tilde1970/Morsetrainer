@@ -371,7 +371,7 @@ def _farnsworth(config: dict) -> bool:
 
 def _effective_wpm(session: Session) -> float:
     try:
-        return float(stats._session_effective_wpm(session.config, session.summary))
+        return float(stats.session_effective_wpm(session.config, session.summary))
     except (KeyError, TypeError, ValueError):
         return 0.0
 

@@ -64,7 +64,7 @@ def load(now=None, days: int = INSIGHT_DAYS) -> list:
     der letzten `days` Tage seit dem Zurücksetzen, ohne selbst bewertete (wie
     stats._char_events) und ohne Wiederholungsabfragen und unlesbare Zeilen."""
     now = now or datetime.now()
-    since = stats._after_reset(now - timedelta(days=days))
+    since = stats.after_reset(now - timedelta(days=days))
     result = []
     for session in db.sessions(since=since.replace(microsecond=0), events=True):
         config = session.config
@@ -203,7 +203,7 @@ def fatigue(data=None, now=None, mode=None) -> dict:
             size[third] += 1
             right[third] += obj.get("correct") is True
             part["good" if obj.get("correct") is True else "wrong"] += 1
-            latency = stats._measured(obj) if config.get("mode") == stats.REACTION_MODE else None
+            latency = stats.measured(obj) if config.get("mode") == stats.REACTION_MODE else None
             if latency is not None:
                 part["latencies"].append(latency)
         drops.append((right[0] / size[0] - right[2] / size[2]) * 100)
