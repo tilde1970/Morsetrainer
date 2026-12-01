@@ -161,6 +161,23 @@ class ButtonTest(AppTestCase):
         self.assertTrue(announcer.describe(self.mode.scp_button).startswith("Rufzeichenliste aktualisieren"))
         self.assertIn("geladen: 3", self.mode.status_var.get())
 
+    def test_load_makes_qso_and_contest_reload_their_pool(self):
+        from morsetrainer.core import qso_text
+        saved = qso_text._call_pool, dict(qso_text._filtered_pools)
+        self.addCleanup(lambda: (setattr(qso_text, "_call_pool", saved[0]),
+                                 qso_text._filtered_pools.update(saved[1])))
+        qso_text._call_pool = []  # QSO hörte vorher ohne Liste: leerer Pool, erfundene Rufzeichen
+        qso_text._filtered_pools[None] = []
+
+        def download(target):
+            target.write_text("DL4YM\nDK1AB\n")
+            return 2
+        with mock.patch.object(scp, "download", download):
+            self.mode._download_list()
+            self.wait_for_download()
+        self.assertIsNone(qso_text._call_pool)
+        self.assertEqual(qso_text._filtered_pools, {})
+
     def test_list_waits_for_the_end_of_a_running_exercise(self):
         old = list(self.mode.all_calls)
 

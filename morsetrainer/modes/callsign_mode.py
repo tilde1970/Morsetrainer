@@ -297,6 +297,8 @@ class CallsignModeFrame(SequenceModeFrame):
             self._report_scp_error(status["error"])
             return
         self.all_calls, release = load_callsigns(CALLSIGN_FILE)
+        from morsetrainer.core import qso_text  # qso_text importiert dieses Modul
+        qso_text.reset_pool()  # QSO und Contest ziehen ihre Rufzeichen aus derselben Liste
         self._set_list_text(release)
         self._update_pool()
         announcer.problem(self.status_var, tr("Rufzeichenliste geladen: {n} Rufzeichen.").format(

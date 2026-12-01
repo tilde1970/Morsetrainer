@@ -603,6 +603,15 @@ def _country_of(call: str) -> Optional[Country]:
     return COUNTRIES[int(match.lastgroup[1:])]
 
 
+def reset_pool() -> None:
+    """Rufzeichenpool vergessen: Er wird beim nächsten Gebrauch neu geladen (nach dem
+    Laden der Rufzeichenliste, sonst gäbe es in QSO und Contest bis zum Neustart nur
+    erfundene Rufzeichen)."""
+    global _call_pool
+    _call_pool = None
+    _filtered_pools.clear()
+
+
 def _load_pool():
     global _call_pool
     if _call_pool is None:
