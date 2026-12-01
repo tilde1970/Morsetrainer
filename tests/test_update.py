@@ -252,6 +252,18 @@ class InstallTest(unittest.TestCase):
         self.assertEqual(kwargs["env"], {"HOME": "/home/x", "LD_LIBRARY_PATH": "/usr/local/lib",
                                          "PYINSTALLER_RESET_ENVIRONMENT": "1"})
 
+    def test_failed_restart_is_reported_not_silent(self):
+        """Virenscanner oder Datenträger ohne Ausführrecht: Meldung und Protokoll statt wortlosem Ende."""
+        app = mock.Mock(restart_args=["--join", "1234"], restart_command=None)
+        with mock.patch.object(app_module.update, "installed", return_value=(self.target, "x")), \
+                mock.patch.object(app_module.update, "relaunch", side_effect=PermissionError("Zugriff verweigert")), \
+                mock.patch.object(app_module.errorlog, "record") as record, \
+                mock.patch.object(app_module, "_fatal") as fatal:
+            app_module._restart_if_asked(app)  # wirft nicht
+        record.assert_called_once()
+        self.assertIn("Zugriff verweigert", fatal.call_args.args[0])
+        self.assertIn("Neustart nicht möglich", fatal.call_args.args[0])
+
     def test_nothing_to_replace_when_run_from_source(self):
         self.assertIsNone(update.installed())
 

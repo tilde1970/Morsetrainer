@@ -435,6 +435,8 @@ EN.update({
         "system and start again.",
     "Einzelheiten stehen in {path}": "Details are in {path}",
     "Der Morsetrainer kann kein Fenster öffnen: {error}": "The Morsetrainer cannot open a window: {error}",
+    "Neustart nicht möglich: {error}. Bitte den Morsetrainer selbst starten.":
+        "Restart not possible: {error}. Please start the Morsetrainer yourself.",
     "Inhalt {name}": "Content {name}",
     "Inhalt": "Content",
     "Inhalt {name}.": "Content {name}.",

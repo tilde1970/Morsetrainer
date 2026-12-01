@@ -3022,6 +3022,22 @@ def _fatal(text: str) -> None:
             pass
 
 
+def _restart_if_asked(app) -> None:
+    """Nach dem Ende der Hauptschleife das Programm neu starten (Update, Sprache,
+    Kontrast). Scheitert der Start (Virenscanner, Datenträger ohne Ausführrecht),
+    steht es im Protokoll und in einer Meldung: Das Fenster ist schon zu, sonst
+    wäre das Programm wortlos weg."""
+    found = update.installed()
+    try:
+        if app.restart_args is not None and found is not None:
+            update.relaunch(found[0], app.restart_args)
+        elif app.restart_command is not None:
+            update.relaunch(Path(app.restart_command[0]), app.restart_command[1:])
+    except OSError as exc:
+        errorlog.record(*sys.exc_info(), version=__version__)
+        _fatal(tr("Neustart nicht möglich: {error}. Bitte den Morsetrainer selbst starten.").format(error=exc))
+
+
 def main():
     """Startet das Programm: Fehlerprotokoll einrichten, Reste eines Updates
     entfernen, alte Daten übernehmen, Hauptfenster öffnen."""
@@ -3061,11 +3077,7 @@ def main():
         root.after(WHATS_NEW_DELAY_MS, app.show_whats_new)
     root.mainloop()
     idle = speech.shut_down(SPEECH_SHUTDOWN_S)
-    found = update.installed()
-    if app.restart_args is not None and found is not None:
-        update.relaunch(found[0], app.restart_args)
-    elif app.restart_command is not None:
-        update.relaunch(Path(app.restart_command[0]), app.restart_command[1:])
+    _restart_if_asked(app)
     if not idle:
         # Rechnet die Stimme noch, bricht das normale Python-Ende onnxruntime
         # hart ab (Core-Dump). Gespeichert ist alles schon in on_close.
