@@ -37,7 +37,7 @@ import numpy as np
 
 from morsetrainer.core.band import BandConditions, apply_spec, soft_limit
 from morsetrainer.i18n import N_, tr
-from morsetrainer.modes.continuous_mode import plausible
+from morsetrainer.modes.continuous_mode import STOP_GRACE_SECONDS, plausible
 from morsetrainer.modes.daily_support import DailyModeMixin
 from morsetrainer.modes.qso_quiz import QuizPanel
 from morsetrainer.widgets import announcer, theme
@@ -648,7 +648,7 @@ class QsoModeFrame(DailyModeMixin):
         mode = self._eval_mode()
         # Ansage (Barrierefreiheit): was jetzt zu tun ist.
         if self.tracking:
-            accuracy = self._finalize_session()
+            accuracy = self._finalize_session(stopped_at=time.time() if stopped else None)
             self.revealed = True
             self.tracking = False
             self.status_var.set(tr("Ausgewertet – rot markiert: falsch oder verpasst.") + self._adapt_speed(accuracy))
@@ -690,9 +690,11 @@ class QsoModeFrame(DailyModeMixin):
             # Kopfleiste.
             self.quiz.focus_first()
 
-    def _finalize_session(self):
+    def _finalize_session(self, stopped_at=None):
         """Wertet das Mittippen aus; gibt die Trefferquote (0..1) zurück, oder
-        None, wenn es nichts auszuwerten gab."""
+        None, wenn es nichts auszuwerten gab. `stopped_at`: Zeitpunkt eines Stopps von
+        Hand (Esc, Programmende); dann zählen gerade erst gesendete, noch nicht getippte
+        Zeichen nicht als verpasst (wie im Reiter „Am Stück“)."""
         if self.session_stats is None:
             return None
         sent_str = "".join(e["char"] for e in self.sent_log)
@@ -723,6 +725,9 @@ class QsoModeFrame(DailyModeMixin):
                 if not correct:
                     missed.add(expected_index)
             elif op.kind == align.OpKind.DELETE:
+                if (stopped_at is not None and op.expected_index is not None
+                        and self.sent_log[op.expected_index]["end_time"] > stopped_at - STOP_GRACE_SECONDS):
+                    continue  # beim Stoppen gerade erst gesendet
                 self.session_stats.record_char(op.expected_char or "", "", False, 0.0, 0.0)
                 missed.add(op.expected_index)
             # INSERT (Tippen ohne gesendetes Zeichen) zählt für kein Zeichen.
@@ -878,11 +883,12 @@ class QsoModeFrame(DailyModeMixin):
 
     def on_close(self):
         """Programmende: Wiedergabe beenden und den Durchgang speichern."""
+        stopped_at = time.time() if self.running else None
         if self.running:
             self.running = False
             if self.play_thread is not None:
                 self.play_thread.join(timeout=2)
-        self._finalize_session()
+        self._finalize_session(stopped_at=stopped_at)
 
     def on_key(self, event):
         """Esc beendet das QSO; beim Mittippen jedes Morsezeichen mit Zeitpunkt

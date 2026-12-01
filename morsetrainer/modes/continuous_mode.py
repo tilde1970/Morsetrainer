@@ -748,12 +748,14 @@ class ContinuousModeFrame(DailyModeMixin):
         self.full_note_var.set(tr("In die Zwischenablage kopiert."))
 
     def on_close(self):
-        """Programmende: Wiedergabe beenden und den Durchgang speichern."""
+        """Programmende: Wiedergabe beenden und den Durchgang speichern. Wie ein Stopp von
+        Hand: Gerade erst gesendete Zeichen zählen nicht als verpasst."""
+        stopped_at = time.time() if self.running else None
         if self.running:
             self.running = False
             if self.play_thread is not None:
                 self.play_thread.join(timeout=2)
-        self._finalize_session()
+        self._finalize_session(stopped_at=stopped_at)
 
     def on_function_key(self, key: str):
         """F5 startet bzw. beendet den Durchgang."""

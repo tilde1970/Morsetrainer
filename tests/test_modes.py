@@ -1295,6 +1295,15 @@ class ContinuousStopTest(AppTestCase):
         c.sent_log = [{"char": ch, "end_time": t} for ch, t in sent]
         c.typed_log = [{"char": ch, "time": t} for ch, t in typed]
 
+    def test_closing_the_program_counts_like_a_manual_stop(self):
+        c = self.mode("Kontinuierlich")
+        now = time.time()
+        self._session(c, [("K", now - 5), ("M", now - 4), ("K", now - 0.5)],
+                      [("K", now - 4.6), ("M", now - 3.5)])
+        c.running = True
+        c.on_close()
+        self.assertEqual(c.koch_result[1:], (2, 2))  # das gerade gesendete K zählt nicht als verpasst
+
     def test_manual_stop_does_not_count_last_chars_and_shows_diff(self):
         c = self.mode("Kontinuierlich")
         now = time.time()
@@ -1508,6 +1517,17 @@ class PlainTextStatsTest(AppTestCase):
         self.assertFalse(self.mode("Wörter").char_stats)
         self.assertTrue(self.mode("Gruppen").char_stats)
         self.assertTrue(self.mode("Rufzeichen").char_stats)
+
+    def test_qso_copy_stopped_by_hand_does_not_count_the_last_chars(self):
+        """Esc beim Mittippen: das gerade erst gesendete Zeichen zählt nicht als verpasst."""
+        for stopped, expected in ((True, 1.0), (False, 0.5)):
+            q = self.mode("QSO")
+            q.qso = mock.Mock(text=lambda: "DE")
+            q.session_stats = stats.SessionStats("qso", "QSO-Text", 20, 600, char_stats=False)
+            now = time.time()
+            q.sent_log = [{"char": "D", "end_time": now - 5}, {"char": "E", "end_time": now - 0.5}]
+            q.typed_log = [{"char": "D", "time": now - 4.6}]
+            self.assertEqual(q._finalize_session(stopped_at=now if stopped else None), expected, stopped)
 
     def test_qso_copy_ignores_keys_typed_ahead(self):
         q = self.mode("QSO")
