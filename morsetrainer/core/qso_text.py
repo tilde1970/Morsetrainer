@@ -724,6 +724,10 @@ def _with_suffix(call: str) -> str:
     return call
 
 
+# Versuche je Quelle in _pick_call, bevor es auf die nächste ausweicht.
+PICK_TRIES = 300
+
+
 def _pick_call(exclude=(), countries=None, arrl_dx=None, home="", slash=False) -> tuple[str, Country]:
     """Zufälliges Rufzeichen, optional nur aus bestimmten Ländern (Keys); mit
     `arrl_dx` nur DX- (True) oder nur W/VE-Stationen (False) im Sinne des ARRL DX.
@@ -731,19 +735,30 @@ def _pick_call(exclude=(), countries=None, arrl_dx=None, home="", slash=False) -
     Einstellungen) gezogen, dann ein Rufzeichen daraus. Mit `slash` tragen
     einige Rufzeichen den Zusatz /P oder /M."""
     by_country = _pool_by_country(countries)
-    if by_country:
-        pool_countries = [country for country, _ in by_country.values()]
-    else:
-        pool_countries = [k for k in COUNTRIES if countries is None or k.key in countries]
-    weights = _country_weights(pool_countries, *_home_position(home))
-    while True:
-        country = random.choices(pool_countries, weights)[0]
-        call = random.choice(by_country[country.key][1]) if by_country else _generated_call(country)
-        if slash:
-            call = _with_suffix(call)
-        if call not in exclude and call.split("/")[0] not in exclude \
-                and (arrl_dx is None or _arrl_dx(call, country) == arrl_dx):
-            return call, country
+    home_args = _home_position(home)
+
+    def draw(grouped) -> tuple[str, Country]:
+        """Ein Rufzeichen aus `grouped` (oder erzeugt, wenn `grouped` leer ist)."""
+        if grouped:
+            candidates = [country for country, _ in grouped.values()]
+        else:
+            candidates = [k for k in COUNTRIES if countries is None or k.key in countries]
+        country = random.choices(candidates, _country_weights(candidates, *home_args))[0]
+        call = random.choice(grouped[country.key][1]) if grouped else _generated_call(country)
+        return (_with_suffix(call) if slash else call), country
+
+    def fits(call: str, country: Country) -> bool:
+        return call not in exclude and call.split("/")[0] not in exclude \
+            and (arrl_dx is None or _arrl_dx(call, country) == arrl_dx)
+
+    # Eine kleine oder einseitige Liste (nur DL, alles schon benutzt) kann die
+    # Bedingungen nie erfüllen: dann erzeugte Rufzeichen, zuletzt ohne Bedingung.
+    for grouped, tries in ((by_country, PICK_TRIES), ({}, PICK_TRIES)):
+        for _ in range(tries):
+            call, country = draw(grouped)
+            if fits(call, country):
+                return call, country
+    return draw({})
 
 
 _JA_CALL = re.compile(r"(?:J[A-S]|[78][J-N])([0-9])")

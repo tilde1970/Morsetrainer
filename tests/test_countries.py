@@ -1,4 +1,5 @@
 import re
+import signal
 import unittest
 
 from morsetrainer.core import qso_text as q
@@ -242,6 +243,38 @@ class CountryTableTest(unittest.TestCase):
             self.assertGreater(picks.count("DL1AA"), picks.count("JA1AA") * 3)
         finally:
             q._call_pool, q._filtered_pools = saved[0], saved[1]
+
+    def _with_pool(self, pool, test):
+        saved = q._call_pool, dict(q._filtered_pools)
+        q._call_pool, q._filtered_pools = pool, {}
+        signal.alarm(5)  # Endlosschleife: nach 5 s abbrechen statt hängen
+        try:
+            test()
+        finally:
+            signal.alarm(0)
+            q._call_pool, q._filtered_pools = saved[0], saved[1]
+
+    def test_pick_call_with_dl_only_list_for_arrl_dx(self):
+        """Nur DL-Rufzeichen, aber W/VE-Anrufer gefragt: es werden welche erzeugt."""
+        dl = q._country_of("DL1AA")
+        pool = [(f"DL{n}AA", dl) for n in range(1, 6)]
+
+        def check():
+            call, country = q._pick_call(arrl_dx=False)
+            self.assertFalse(q._arrl_dx(call, country))
+            self.assertTrue(q.contest_caller("arrldx", "DL4YM", [])[0])
+        self._with_pool(pool, check)
+
+    def test_pick_call_when_list_is_used_up(self):
+        """Alle Rufzeichen der kleinen Liste sind schon benutzt: es kommt ein anderes."""
+        dl = q._country_of("DL1AA")
+        used = [f"DL{n}AA" for n in range(1, 6)]
+
+        def check():
+            for _ in range(20):
+                self.assertNotIn(q._pick_call(exclude=used)[0], used)
+            self.assertNotIn(q.contest_caller("cqww", "DL4YM", used)[0], used)
+        self._with_pool([(c, dl) for c in used], check)
 
 
 if __name__ == "__main__":
