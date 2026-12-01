@@ -309,6 +309,18 @@ class AppErrorTest(AppTestCase):
         self.assertIs(audio._keepalive, new)
         old.close.assert_called_once()
 
+    def test_keepalive_stream_is_closed_when_it_cannot_start(self):
+        from morsetrainer.core import audio
+        stream = mock.Mock()
+        stream.start.side_effect = audio.ERRORS[0]("Gerät belegt")
+        self.addCleanup(setattr, audio, "_keepalive", audio._keepalive)
+        audio._keepalive = None
+        with mock.patch.object(audio.sd, "OutputStream", return_value=stream), \
+                mock.patch.object(audio, "_use_pulse", return_value=False):
+            audio.keep_awake()  # wirft nicht
+        stream.close.assert_called_once()
+        self.assertIsNone(audio._keepalive)
+
     def test_callback_error_is_logged_and_shown_once(self):
         with mock.patch.object(app_module.dialog, "showerror") as shown:
             for _ in range(2):

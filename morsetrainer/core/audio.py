@@ -309,7 +309,14 @@ def keep_awake() -> None:
         with _lock:
             stream = sd.OutputStream(samplerate=SAMPLE_RATE, channels=1, dtype="float32", latency="high",
                                      callback=_silence)
-            stream.start()
+            try:
+                stream.start()
+            except BaseException:  # Gerät belegt oder weg: den angelegten Strom nicht offen lassen
+                try:
+                    stream.close()
+                except ERRORS:
+                    pass
+                raise
     except (*ERRORS, TypeError, AttributeError):
         return
     _keepalive = stream
