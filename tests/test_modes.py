@@ -1755,6 +1755,25 @@ class ContestLogTest(AppTestCase):
             self.assertIn("nicht geloggt", r.status_var.get())
             r.stop()
 
+    def test_closing_the_program_mid_contest_saves_the_result(self):
+        self.app.station_call_var.set("DL0ABC")
+        r = self.mode("Contest")
+        with mock.patch.object(run_mode.Mixer, "start"), mock.patch.object(run_mode.Mixer, "stop"):
+            r.start()
+            r.log.append({"ok": True, "first": True, "call": "DL1ABC", "category": "ok"})
+            before = len(db.results())
+            r.on_close()
+        results = db.results()
+        self.assertEqual(len(results), before + 1)
+        self.assertEqual(results[-1]["calls"], ["DL1ABC"])
+        self.assertFalse(r.running)
+
+    def test_closing_without_a_running_contest_saves_nothing(self):
+        r = self.mode("Contest")
+        before = len(db.results())
+        r.on_close()
+        self.assertEqual(len(db.results()), before)
+
 
 if __name__ == "__main__":
     unittest.main()

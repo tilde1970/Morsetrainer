@@ -479,6 +479,20 @@ class RunModeFrame:
         self.call_entry.focus_set()
         self.root.after(TICK_MS, self._tick, self.session_id)
 
+    def _log_result(self) -> tuple:
+        """Wertet das Log aus und protokolliert das Ergebnis (nur mit mindestens einem QSO):
+        (Anzahl QSOs, davon richtig, Zähler je Fehlerart)."""
+        total = len(self.log)
+        correct = sum(entry["ok"] for entry in self.log)
+        counts = {kind: sum(entry["category"] == kind for entry in self.log) for kind in ("busted", "nil", "exchange")}
+        if total:
+            minutes = (time.time() - self.started_at) / 60
+            stats.log_result("contest", correct, total, self.wpm, contest=self.kind, activity=self.activity,
+                             minutes=round(minutes, 1), **counts,
+                             # WPX-Diplom: richtig geloggt, ohne Rückfrage nach dem Call
+                             calls=[entry["call"] for entry in self.log if entry["ok"] and entry["first"]])
+        return total, correct, counts
+
     def stop(self):
         """Beendet den Contest, wertet das Log aus (Rate, Fehler) und protokolliert
         das Ergebnis."""
@@ -492,15 +506,8 @@ class RunModeFrame:
             widget.config(state="normal")
         self.kind_combo.config(state="readonly")
         self._on_setup_change()
-        total = len(self.log)
-        correct = sum(entry["ok"] for entry in self.log)
-        counts = {kind: sum(entry["category"] == kind for entry in self.log) for kind in ("busted", "nil", "exchange")}
+        total, correct, counts = self._log_result()
         if total:
-            minutes = (time.time() - self.started_at) / 60
-            stats.log_result("contest", correct, total, self.wpm, contest=self.kind, activity=self.activity,
-                             minutes=round(minutes, 1), **counts,
-                             # WPX-Diplom: richtig geloggt, ohne Rückfrage nach dem Call
-                             calls=[entry["call"] for entry in self.log if entry["ok"] and entry["first"]])
             details = [f"{n} {label}" for n, label in ((counts["busted"], "Busted"), (counts["nil"], "NIL"),
                                                        (counts["exchange"], tr("Austausch falsch"))) if n]
             self.status_var.set(tr("Beendet: {correct} von {total} QSOs richtig geloggt").format(
@@ -911,6 +918,9 @@ class RunModeFrame:
         self._on_setup_change()
 
     def on_close(self):
-        """Programmende: Audio-Thread beenden."""
+        """Programmende: laufenden Contest auswerten und speichern, Audio-Thread beenden."""
+        if self.running:
+            self.running = False
+            self._log_result()
         if self.mixer is not None:
             self.mixer.stop()
