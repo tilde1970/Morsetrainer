@@ -2821,6 +2821,18 @@ class AccessibilityFixesTest(AppTestCase):
         self.root.tk.globalsetvar(str(self.app.wpm_var), "")  # Feld leer getippt
         self.assertEqual(self.app.wpm_var.get(), 25)  # kein TclError beim Start
 
+    def test_infinite_tempo_text_uses_the_last_valid_value(self):
+        from morsetrainer.widgets.ui_widgets import settle_on_leave
+        self.app.wpm_var.set(25)
+        for text in ("inf", "1e400", "-1e400"):
+            self.root.tk.globalsetvar(str(self.app.wpm_var), text)
+            self.assertEqual(self.app.wpm_var.get(), 25, text)  # kein OverflowError beim Start
+        spin = ttk.Spinbox(self.root, textvariable=self.app.wpm_var)
+        settle_on_leave(spin, self.app.wpm_var, "Tempo", "WPM")
+        self.root.tk.globalsetvar(str(self.app.wpm_var), "1e400")
+        spin.event_generate("<FocusOut>")  # darf nicht abbrechen
+        self.assertEqual(self.app.wpm_var.get(), 25)
+
     def test_corrected_value_is_announced(self):
         from morsetrainer.widgets.ui_widgets import settle_on_leave
         self.app.wpm_var.set(100)

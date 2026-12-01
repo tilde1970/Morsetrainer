@@ -30,8 +30,8 @@ class RangedIntVar(tk.IntVar):
     def get(self):
         try:
             self.last = min(max(super().get(), self.low), self.high)
-        except tk.TclError:
-            pass
+        except (tk.TclError, ValueError, OverflowError):
+            pass  # leer, Text oder „inf“/„1e400“: der letzte gültige Wert gilt
         return self.last
 
 
