@@ -24,6 +24,49 @@ class FontScaleTest(AppTestCase):
     def size(self, name):
         return abs(int(tkfont.nametofont(name, root=self.root).cget("size")))
 
+    def test_focus_stays_in_view_when_the_font_changes_with_settings_open(self):
+        """Bei offenem Fenster Einstellungen oder Bandbedingungen bleibt das
+        Element mit dem Fokus nach dem Schriftwechsel im sichtbaren Teil."""
+        def button(root, text):
+            for child in root.winfo_children():
+                if isinstance(child, ttk.Button) and str(child.cget("text")).startswith(text):
+                    return child
+                found = button(child, text)
+                if found is not None:
+                    return found
+
+        def in_view(scroller, widget):
+            # Lage im Inhalt gegen den gerollten Ausschnitt: unabhängig davon, wann Tk die Elemente neu zeichnet.
+            top = widget.winfo_rooty() - scroller.inner.winfo_rooty()
+            shown = scroller.canvas.canvasy(0)
+            return top >= shown and top + widget.winfo_height() <= shown + scroller.canvas.winfo_height()
+        app = self.app
+        self.root.deiconify()  # Fenster über einem verborgenen Hauptfenster werden nie sichtbar
+        self.root.update()
+        for opener, closer, get, text in (
+                (app.open_settings, app.close_settings,
+                 lambda: (app.settings_window, app.settings_scroller), "Sichern"),
+                (app.band_settings.open_window, app.band_settings.close_window,
+                 lambda: (app.band_settings.window, app.band_settings.scroller), "Alle aus")):
+            opener()
+            self.addCleanup(closer)
+            window, scroller = get()
+            target = button(window, text)
+            for percent in (200, 150, 100):
+                app.set_font_scale(100 if percent == 200 else 200)
+                self.root.update()
+                window.update()
+                scroller.show(target)
+                target.focus_force()
+                self.root.update()
+                self.assertIs(window.focus_get(), target)
+                self.assertTrue(in_view(scroller, target), (text, percent, "vorher"))
+                app.set_font_scale(percent)
+                self.root.update()
+                window.update()
+                self.assertTrue(in_view(scroller, target), (text, percent, "nachher"))
+            closer()
+
     def test_zoom_keys_and_reset(self):
         default, status = self.size("TkDefaultFont"), self.size(theme.STATUS)
         self.app.zoom(1)

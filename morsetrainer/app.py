@@ -1481,6 +1481,7 @@ class MorseTrainerApp:
         self.settings_scroller.canvas.config(width=min(body.winfo_reqwidth(), max_width),
                                              height=min(body.winfo_reqheight(), max_height))
         window.geometry("")  # wieder die natürliche Größe, auch nach einer früheren Schriftgröße
+        self.settings_scroller.keep_focus_in_view()
 
     def _header_parts(self):
         """Lektion, Tempo (angezeigt, gesprochen), Tonhöhe und Zeichensatz der Kopfleiste."""

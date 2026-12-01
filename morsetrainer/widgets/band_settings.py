@@ -498,6 +498,7 @@ class BandSettings:
         if self.window is not None:
             self._fit_window()
             self.window.geometry("")
+            self.scroller.keep_focus_in_view()
 
     def close_window(self) -> None:
         """Schließt das Fenster und gibt den Fokus zurück, etwa an das

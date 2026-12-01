@@ -325,6 +325,18 @@ class ScrollableFrame:
                 bottom = both
         self._reveal(top, bottom)
 
+    def keep_focus_in_view(self) -> None:
+        """Nach einer anderen Schriftgröße oder Fenstergröße das Element mit
+        dem Tastaturfokus wieder ins Bild rollen: Die Pixellage verschiebt
+        sich, die Rollposition bleibt, und es läge sonst außerhalb."""
+        try:
+            self.canvas.update_idletasks()
+            focus = self.canvas.focus_get()
+            if focus is not None and str(focus).startswith(str(self.inner) + "."):
+                self.show(focus)
+        except (tk.TclError, KeyError):
+            pass
+
     def show_fit(self, *ranges):
         """Von mehreren Bereichen (je `(oberstes, unterstes)` Element, der größte zuerst) den ersten
         ins Bild rollen, der ganz in den sichtbaren Teil passt; passt keiner, den Anfang des letzten.
