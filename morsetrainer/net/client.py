@@ -34,8 +34,8 @@ def error_reason(exc) -> str:
         return "closed"  # der Trainer hat aufgelegt, je nach Zeitpunkt sauber oder mit Abbruch
     if isinstance(exc, (TimeoutError, socket.timeout)):
         return "timeout"
-    if isinstance(exc, socket.gaierror):
-        return "dns"
+    if isinstance(exc, (socket.gaierror, UnicodeError)):
+        return "dns"  # UnicodeError: unmöglicher Name, etwa „192.168..5“
     if isinstance(exc, OSError) and exc.errno in (errno.ENETUNREACH, errno.EHOSTUNREACH, errno.ENETDOWN):
         return "unreachable"
     return "other"
@@ -62,7 +62,7 @@ class TraineeClient:
         mit Lebenszeichen in beide Richtungen."""
         try:
             sock = socket.create_connection((host, port), timeout=CONNECT_TIMEOUT_S)
-        except OSError as exc:
+        except (OSError, UnicodeError) as exc:
             self.events.put(("error", error_reason(exc), str(exc)))
             return
         # Erst merken, dann prüfen: close() setzt `closing` vor dem Blick auf

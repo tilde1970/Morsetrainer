@@ -436,9 +436,19 @@ class ConnectionTest(unittest.TestCase):
         finally:
             listener.close()
 
+    def test_impossible_address_gives_an_error_event(self):
+        """Ein Tippfehler wie „192.168..5“ (UnicodeError, kein OSError) darf den Thread nicht still beenden."""
+        client = net_client.TraineeClient()
+        self.clients.append(client)
+        client.connect("192.168..5", 7373, "DL4YM", "4711")
+        events = []
+        self.assertTrue(wait_for(lambda: events.extend(client.poll()) or events))
+        self.assertEqual(events[0][:2], ("error", "dns"))
+
     def test_error_reason_sorts_system_errors(self):
         import errno
         self.assertEqual(net_client.error_reason(socket.gaierror(-2, "x")), "dns")
+        self.assertEqual(net_client.error_reason(UnicodeError("label empty")), "dns")
         self.assertEqual(net_client.error_reason(TimeoutError()), "timeout")
         self.assertEqual(net_client.error_reason(OSError(errno.EHOSTUNREACH, "x")), "unreachable")
         self.assertEqual(net_client.error_reason(protocol.ProtocolError("x")), "protocol")
