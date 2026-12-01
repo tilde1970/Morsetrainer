@@ -61,6 +61,11 @@ class WordsTest(unittest.TestCase):
             path.write_bytes("\ufeffUFB = super\nTNX\n".encode("utf-8"))  # BOM gehört nicht zur ersten Zeile
             combined, user, skipped = words.load_words(path)
             self.assertEqual((user, skipped), ({"UFB": "super", "TNX": ""}, []))
+            # Latin-1-Text mit Byte 0x81 (in cp1252 undefiniert): die Wörter gehen nicht verloren.
+            path.write_bytes(b"UFB = super\nGr\xfc\xdfe\nX\x81Y\n")
+            combined, user, skipped = words.load_words(path)
+            self.assertEqual(user, {"UFB": "super", "GRUESSE": ""})
+            self.assertEqual(len(skipped), 1)  # die Zeile mit dem Steuerzeichen, einzeln statt der ganzen Datei
 
     def test_user_words_extend_builtin(self):
         with tempfile.TemporaryDirectory() as tmp:

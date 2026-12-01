@@ -225,7 +225,7 @@ def load_words(path: Optional[Path] = None) -> tuple[dict, dict, list[str]]:
         try:
             text = raw.decode("cp1252")  # ältere Windows-Editoren speichern „ANSI“
         except UnicodeDecodeError:
-            return dict(WORDS), {}, []
+            text = raw.decode("latin-1")  # gelingt immer (ISO-8859-1/-15 mit Bytes, die cp1252 nicht kennt)
     user, skipped = parse_user_words(text)
     combined = dict(WORDS)
     for word, note in user.items():
