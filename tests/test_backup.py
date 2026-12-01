@@ -266,6 +266,17 @@ class DatabaseBackupTest(unittest.TestCase):
         conn.commit()
         conn.close()
 
+    def test_set_aside_day_is_found_in_folders_with_special_characters(self):
+        for name in ("normal", "Club#N47", "wer?", "50%Rabatt", "a b"):
+            data_dir = self.old / name
+            (data_dir / "stats").mkdir(parents=True)
+            conn = sqlite3.connect(data_dir / "stats" / db.DB_FILE_NAME)
+            conn.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+            conn.execute("INSERT INTO meta VALUES (?, ?)", (db.ASIDE_KEY, "2026-11-01"))
+            conn.commit()
+            conn.close()
+            self.assertEqual(backup._aside_since(data_dir), date(2026, 11, 1), name)
+
     def test_backups_from_before_a_set_aside_file_are_not_pushed_out(self):
         folder = self.old / backup.AUTO_DIR
         (self.old / "stats" / db.DB_FILE_NAME).unlink(missing_ok=True)

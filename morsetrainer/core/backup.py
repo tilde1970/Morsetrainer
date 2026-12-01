@@ -211,7 +211,7 @@ def _aside_since(data_dir: Path):
     begonnen wurde (db.ASIDE_KEY), sonst None. Liest die Datei selbst, nur lesend."""
     database = data_dir / STATS / db.DB_FILE_NAME
     try:
-        conn = sqlite3.connect(f"file:{database.as_posix()}?mode=ro", uri=True)
+        conn = sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)
         try:
             row = conn.execute("SELECT value FROM meta WHERE key = ?", (db.ASIDE_KEY,)).fetchone()
         finally:
