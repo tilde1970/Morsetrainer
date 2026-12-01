@@ -1895,6 +1895,10 @@ EN.update({
     "Auswerten": "Evaluate",
     "Durchgang beendet. Tippe jetzt deine Mitschrift ab und dann „Auswerten“.":
         "Run finished. Now type in your copy, then “Evaluate”.",
+    "Neuer Block: Die Mitschrift des vorigen Durchgangs wurde mit {count} abgetippten Sequenzen gewertet.":
+        "New block: your copy of the previous run was scored with {count} typed sequences.",
+    "Neuer Block: Die nicht abgetippte Mitschrift des vorigen Durchgangs verfällt.":
+        "New block: the untyped copy of the previous run is dropped.",
     "Nr. {n} – schreib mit…": "No. {n} – write it down…",
     "Nr. {n} – auf Papier": "No. {n} – on paper",
     "Auflösung": "Solutions",
