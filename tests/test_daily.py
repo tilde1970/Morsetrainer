@@ -328,7 +328,7 @@ class LessonTest(unittest.TestCase):
 
 
 class RefresherTest(unittest.TestCase):
-    """Wiedereinsteiger: schneller Aufstieg und Start mit 15 WPM."""
+    """Wiedereinsteiger: schneller Aufstieg und Start mit 15 WPM effektiv (Zeichen 18 WPM)."""
 
     def test_lessons_per_day_by_first_try_share(self):
         steps = lambda correct, **kw: daily.lesson_steps(main_result(correct, 100, **kw), 20, True)
@@ -357,11 +357,25 @@ class RefresherTest(unittest.TestCase):
         daily.finish_block(state, TODAY, main_block(), main_result(100, 100), refresh=True)
         self.assertEqual(state["pending_lesson"], 15)
 
-    def test_start_tempo_is_15_without_farnsworth_only_when_nothing_saved(self):
-        self.assertEqual(daily.current_tempo({}, 20, 10, refresh=True), {"wpm": 15, "effective": 15})
+    def test_start_tempo_is_15_effective_with_18_char_speed_only_when_nothing_saved(self):
+        self.assertEqual(daily.current_tempo({}, 20, 10, refresh=True),
+                         {"wpm": koch.SLOW_CHAR_WPM, "effective": 15})
         self.assertEqual(daily.current_tempo({}, 20, 10), {"wpm": 20, "effective": 10})
         saved = {"tempo": {"wpm": 22, "effective": 18}}
         self.assertEqual(daily.current_tempo(saved, 20, 10, refresh=True), {"wpm": 22, "effective": 18})
+        # Ein älteres Tempo mit Zeichen unter 18 WPM (früher 15/15) wird angehoben, das effektive bleibt.
+        old = {"tempo": {"wpm": 15, "effective": 15}}
+        for refresh in (True, False):
+            self.assertEqual(daily.current_tempo(old, 20, 10, refresh=refresh),
+                             {"wpm": koch.SLOW_CHAR_WPM, "effective": 15})
+
+    def test_returner_gets_through_the_lessons_at_the_start_tempo(self):
+        # Mehrere Tage mit 100 %: Mit dem Starttempo zählt der Hauptteil für den Aufstieg.
+        state = {"days": {}, "lesson": 12}
+        state["tempo"] = daily.current_tempo(state, 20, 10, refresh=True)
+        daily.finish_block(state, TODAY, main_block(),
+                           main_result(100, 100, wpm=state["tempo"]["wpm"]), refresh=True)
+        self.assertEqual(state["pending_lesson"], 15)
 
     def test_outlook_names_the_regained_characters(self):
         state = {"days": {}, "lesson": 12}

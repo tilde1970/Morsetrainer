@@ -129,7 +129,7 @@ Farnsworth das effektive („≈ 50 ZpM effektiv“ bei 20/10). Unter
 - **Wiedereinsteiger:** für alle, die CW früher konnten. Die Tagesübung
   steigt schneller auf (ab 95 % beim ersten Versuch um drei Lektionen, ab
   85 % um eine) und beginnt, wenn noch kein Tempo gespeichert ist, mit
-  15 WPM ohne Farnsworth. Du kannst den Haken jederzeit wegnehmen. Wie
+  18 WPM Zeichentempo und 15 WPM effektiv (Farnsworth). Du kannst den Haken jederzeit wegnehmen. Wie
   du die Start-Lektion wählst, steht in Abschnitt 4 unter „Du kannst CW
   schon?“.
 - **Bandbedingungen:** Störungen einstellen (Abschnitt 6).
@@ -461,7 +461,7 @@ Ausklang richten sich nach deinem Stand:
   ohne Zeitlimit, und diese Blöcke zählen nicht für die Lernkartei und die
   Diplome, die an ihr hängen.
 - **Tempo:** Im Hauptteil bleibt das Tempo fest (Zeichen mindestens
-  18 WPM, nur der Start als Wiedereinsteiger liegt bei 15 WPM). Angepasst wird einmal am Tag, wirksam ab dem nächsten: Unter 75 %
+  18 WPM, nur der Start als Wiedereinsteiger liegt effektiv bei 15 WPM). Angepasst wird einmal am Tag, wirksam ab dem nächsten: Unter 75 %
   beim ersten Versuch (mindestens 100 Zeichen) wird es 1 WPM langsamer. Nach
   Koch wird es ab 90 % auch 1 WPM schneller. Vorher werden nur die Pausen
   kürzer (effektiv 1 WPM schneller), und zwar ab 95 % an einem Tag ohne
@@ -481,8 +481,8 @@ Ausklang richten sich nach deinem Stand:
   einer Übung. Sterne und Verlauf bleiben, ein vorgemerkter Aufstieg
   entfällt. Beim allerersten Start gilt ohne diese Wahl die Lektion der
   Kopfleiste; danach ändert die Kopfleiste die Tagesübung nicht mehr. Das Tempo
-  beginnt als Wiedereinsteiger bei 15 WPM ohne Farnsworth, auch wenn die
-  Kopfleiste mehr zeigt; nur das Aufwärmen spielt die Zeichen so schnell wie
+  beginnt als Wiedereinsteiger mit 18 WPM Zeichentempo und 15 WPM effektiv
+  (Farnsworth), auch wenn die Kopfleiste mehr zeigt; nur das Aufwärmen spielt die Zeichen so schnell wie
   dort. Die Tagesübung steigt schneller auf (drei Lektionen ab 95 %, eine
   ab 85 % beim ersten Versuch, jeweils mit mindestens 50 Zeichen), und die
   Abendbilanz nennt, wie viele Zeichen du wiedererlangt hast.

@@ -113,8 +113,10 @@ NEW_LESSON_DAYS = 3
 
 # Wiedereinsteiger („Auffrischung“, Haken in den weiteren Optionen): wer CW schon
 # kann, steigt schneller auf – bei mindestens 95 % beim ersten Versuch um drei
-# Lektionen, ab 85 % um eine, sonst nicht – und beginnt mit REFRESH_WPM ohne
-# Farnsworth. Das Tempo bleibt wie sonst bis Koch fest.
+# Lektionen, ab 85 % um eine, sonst nicht – und beginnt mit REFRESH_WPM
+# effektiv, die Zeichen aber nicht langsamer als koch.SLOW_CHAR_WPM (Farnsworth):
+# Unter dieser Grenze zählt der Hauptteil nicht für den Aufstieg. Das Tempo
+# bleibt wie sonst bis Koch fest.
 REFRESH_STEPS = ((95.0, 3), (85.0, 1))
 REFRESH_WPM = 15
 
@@ -447,13 +449,14 @@ def initial_tempo(wpm: int, fw) -> dict:
 def current_tempo(state: dict, wpm: int, fw, refresh: bool = False) -> dict:
     """Tempo der Tagesübung {"wpm", "effective"}: das gespeicherte, wenn es
     gültig ist, sonst ein Startwert aus den Einstellungen (`wpm`, Farnsworth
-    `fw`); als Wiedereinsteiger REFRESH_WPM ohne Farnsworth."""
+    `fw`); als Wiedereinsteiger REFRESH_WPM effektiv. Die Zeichen sind nie
+    langsamer als koch.SLOW_CHAR_WPM, auch in einem älteren gespeicherten Tempo."""
     saved = state.get("tempo")
     if (isinstance(saved, dict) and all(isinstance(saved.get(k), int) for k in ("wpm", "effective"))
             and tempo.LIMITS[0] <= saved["effective"] <= saved["wpm"] <= tempo.LIMITS[1]):
-        return {"wpm": saved["wpm"], "effective": saved["effective"]}
+        return {"wpm": max(saved["wpm"], koch.SLOW_CHAR_WPM), "effective": saved["effective"]}
     if refresh:
-        return {"wpm": REFRESH_WPM, "effective": REFRESH_WPM}
+        return initial_tempo(REFRESH_WPM, None)
     return initial_tempo(wpm, fw)
 
 

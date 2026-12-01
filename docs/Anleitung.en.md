@@ -132,8 +132,8 @@ with Farnsworth the effective speed (“≈ 50 CPM effective” at 20/10).
   will find it harder on the band.
 - **Returning to CW:** for everyone who used to know CW. Daily practice
   moves up faster (from 95 % on the first try by three lessons, from 85 %
-  by one) and, if no speed is saved yet, starts at 15 WPM without
-  Farnsworth. You can untick the box at any time. Section 4 under “Do you
+  by one) and, if no speed is saved yet, starts at 18 WPM character speed
+  and 15 WPM effective (Farnsworth). You can untick the box at any time. Section 4 under “Do you
   already know CW?” says how to choose the starting lesson.
 - **Band conditions:** set up the interference (section 6).
 
@@ -467,7 +467,7 @@ part and wind-down depend on your level:
   then runs without a time limit, and these blocks do not count for the
   review box and the awards that depend on it.
 - **Speed:** the main part keeps a fixed speed (characters at least
-  18 WPM; only the start as a returning learner is at 15 WPM). It changes once a day, effective from the next: below 75 % on
+  18 WPM; only the start as a returning learner is at 15 WPM effective). It changes once a day, effective from the next: below 75 % on
   the first try (at least 100 characters) 1 WPM slower. After Koch, 90 % or
   more also makes it 1 WPM faster. Before that only the pauses get shorter
   (effective speed 1 WPM faster), from 95 % on a day without a lesson step,
@@ -486,8 +486,8 @@ part and wind-down depend on your level:
   it again there at any time, except during an exercise. Stars and history
   stay, a pending step up is dropped. Without this choice, the very first
   start uses the lesson of the header; after that the header no longer
-  changes daily practice. The speed starts at 15 WPM
-  without Farnsworth, even if the header shows more; only the warm-up plays
+  changes daily practice. The speed starts at 18 WPM
+  character speed and 15 WPM effective (Farnsworth), even if the header shows more; only the warm-up plays
   the characters as fast as the header. Daily practice moves up faster
   (three lessons from 95 %, one from 85 % on the first try, each with at
   least 50 characters), and the evening summary says how many characters
