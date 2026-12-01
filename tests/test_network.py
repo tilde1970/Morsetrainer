@@ -580,6 +580,29 @@ class ProtectionTest(unittest.TestCase):
             self.assertEqual(protocol.LineReader(sock).read()["type"], "welcome")
         return sock
 
+    def test_accept_loop_survives_an_aborted_connection(self):
+        """Ein abgebrochener Verbindungsversuch (macOS/Windows) beendet die Annahme nicht."""
+        real_socket = socket.socket
+        failures = []
+
+        class Flaky(real_socket):
+            def accept(self):
+                if not failures:
+                    failures.append(True)
+                    raise ConnectionAbortedError("Gegenstelle brach vor dem Annehmen ab")
+                return super().accept()
+        server = TrainerServer("Kurs", "4711")
+        with mock.patch.object(server_module.socket, "socket", Flaky):
+            server.start(0)
+        self.addCleanup(server.stop)
+        client = net_client.TraineeClient()
+        self.clients.append(client)
+        client.connect("127.0.0.1", server.port, "DL4YM", "4711")
+        events = []
+        self.assertTrue(wait_for(lambda: events.extend(client.poll()) or events, timeout=10))
+        self.assertEqual(events[0][0], "welcome")
+        self.assertEqual(failures, [True])
+
     def test_too_many_wrong_pins_lock_the_address(self):
         for _ in range(server_module.PIN_MAX_FAILS):
             self.assertEqual(self.join("DL4YM", pin="0000")[1], ("reject", "pin", None))

@@ -141,6 +141,12 @@ class TrainerServer:
         except OSError:
             sock.close()
             return
+        ioctl = getattr(sock, "ioctl", None)  # nur Windows
+        if ioctl is not None and hasattr(socket, "SIO_UDP_CONNRESET"):
+            try:
+                ioctl(socket.SIO_UDP_CONNRESET, False)  # sonst bricht recvfrom nach einem Port-unreachable ab
+            except OSError:
+                pass
         self.discovery = sock
         threading.Thread(target=self._discovery_loop, args=(sock,), daemon=True).start()
 
@@ -174,7 +180,12 @@ class TrainerServer:
             except socket.timeout:
                 continue
             except OSError:
-                return
+                # Nur das Schließen durch stop() beendet die Schleife; ein abgebrochener
+                # Verbindungsversuch (macOS/Windows: ConnectionAborted/-Reset) nicht.
+                if not self.running or listener.fileno() == -1:
+                    return
+                self.stopped.wait(0.05)
+                continue
             host = _peer_host(sock)
             with self.lock:
                 admit = (host not in self.banned and self.open_count < MAX_CONNECTIONS
@@ -208,7 +219,11 @@ class TrainerServer:
             except socket.timeout:
                 continue
             except OSError:
-                return
+                # Wie in der Annahme: Windows meldet ConnectionReset, wenn ein Suchender schon weg war.
+                if not self.running or sock.fileno() == -1:
+                    return
+                self.stopped.wait(0.05)
+                continue
             if data.strip() == protocol.DISCOVER_QUERY and self._discovery_allowed(addr[0], time.monotonic()):
                 try:
                     sock.sendto(reply, addr)
