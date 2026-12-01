@@ -335,7 +335,7 @@ class SessionStats:
                     if not self.review_skip:
                         review.update(self.kept_char, promote=promote,
                                       events=self.review_events if events is None else events,
-                                      fast=(self.wpm or 0) >= SLOW_CHAR_WPM)
+                                      fast=(self.wpm or 0) >= SLOW_CHAR_WPM, strict=True)
         except (db.Error, OSError) as exc:
             self.log_error = self.log_error or str(exc)
         return self.session_id if self.log_error is None else None
@@ -497,7 +497,7 @@ def reset_all_time():
     try:
         with db.transaction():
             db.delete_state(ALL_TIME_KEY)
-            review.reset()
+            review.reset(strict=True)  # scheitert das, rollt die Transaktion alles zurück
             db.save_state(RESET_KEY, {"time": datetime.now().isoformat(timespec="seconds")})
     except (db.Error, OSError) as exc:
         return str(exc) or exc.__class__.__name__

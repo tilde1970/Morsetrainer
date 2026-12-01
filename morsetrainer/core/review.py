@@ -110,11 +110,14 @@ def _is_int(value) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
 
 
-def _save(data: dict) -> bool:
-    """Speichert die Lernkartei; False, wenn das nicht ging."""
+def _save(data: dict, strict: bool = False) -> bool:
+    """Speichert die Lernkartei; False, wenn das nicht ging. `strict`: den Fehler
+    weiterreichen (innerhalb einer Transaktion des Aufrufers, die dann zurückrollt)."""
     try:
         db.save_state(STATE_KEY, data)
     except (db.Error, OSError):
+        if strict:
+            raise
         return False
     return True
 
@@ -193,13 +196,15 @@ def _save_log(new: list) -> None:
         errorlog.record(*sys.exc_info(), quiet=True)
 
 
-def update(per_char: dict, promote: bool = False, today=None, events=None, fast: bool = True) -> dict:
+def update(per_char: dict, promote: bool = False, today=None, events=None, fast: bool = True,
+           strict: bool = False) -> dict:
     """Übernimmt die Ergebnisse einer Sitzung (SessionStats.per_char).
     `promote`: Die Sitzung darf Zeichen hochstufen (siehe Modultext).
     `fast`: Zeichentempo ab koch.SLOW_CHAR_WPM; nur dann zählt ein neues
     Fach auch für die Diplome ("award_box").
     `events`: Liste, an die jede Hochstufung als {"char", "box", "first"}
-    angehängt wird; "first": das Fach ist für dieses Zeichen neu."""
+    angehängt wird; "first": das Fach ist für dieses Zeichen neu.
+    `strict`: Scheitert das Speichern, wird der Fehler weitergereicht (siehe `_save`)."""
     today = today or date.today()
     day = today.isoformat()
     data = load()
@@ -218,7 +223,7 @@ def update(per_char: dict, promote: bool = False, today=None, events=None, fast:
             entry["pn"] += attempts
             entry["pfluent"] += fluent
         _decide(char, entry, today, events, fast, log)
-    if _save(data):  # sonst stünde die Entscheidung im Protokoll, aber nicht in der Lernkartei
+    if _save(data, strict):  # sonst stünde die Entscheidung im Protokoll, aber nicht in der Lernkartei
         _save_log(log)
     return data
 
@@ -332,11 +337,12 @@ def next_due(data=None, today=None):
     return first, "".join(ch for day, ch in upcoming if day == first)
 
 
-def reset() -> None:
+def reset(strict: bool = False) -> None:
     """Lernkartei löschen (alle Zeichen wieder neu); Fehler beim Löschen werden
-    übergangen."""
+    übergangen, mit `strict` weitergereicht (innerhalb einer Transaktion des Aufrufers)."""
     try:
         db.delete_state(STATE_KEY)
         db.delete_state(LOG_KEY)
     except (db.Error, OSError):
-        pass
+        if strict:
+            raise

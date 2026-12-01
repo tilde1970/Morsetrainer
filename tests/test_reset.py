@@ -35,6 +35,40 @@ class ResetStatsTest(unittest.TestCase):
         self.assertIn("K", review.load())
         self.assertEqual(db.load_state(stats.RESET_KEY, {}), {})
 
+    def test_failing_review_delete_rolls_everything_back(self):
+        """Scheitert gerade das Löschen der Lernkartei (nicht review.reset als Ganzes), meldet
+        reset_all_time den Fehler und die Gesamtstatistik bleibt erhalten."""
+        real = db.delete_state
+
+        def delete(key):
+            if key == review.STATE_KEY:
+                raise db.Error("Datenbank ist voll")
+            return real(key)
+        with mock.patch.object(db, "delete_state", delete):
+            error = stats.reset_all_time()
+        self.assertEqual(error, "Datenbank ist voll")
+        self.assertEqual(db.load_state(stats.ALL_TIME_KEY, {}), {"chars": {"K": {"good": 3}}})
+        self.assertIn("K", review.load())
+        self.assertEqual(db.load_state(stats.RESET_KEY, {}), {})
+
+    def test_session_end_is_not_half_saved_when_the_review_box_cannot_be_written(self):
+        """Kann die Lernkartei nicht gespeichert werden, werden auch Zusammenfassung und
+        Gesamtstatistik nicht festgeschrieben (der Durchgang bleibt für recover_unfinished offen)."""
+        real = db.save_state
+
+        def save(key, data):
+            if key == review.STATE_KEY:
+                raise db.Error("Datenbank ist gesperrt")
+            return real(key, data)
+        session = stats.SessionStats("single", "K", 20, 600)
+        for _ in range(12):
+            session.record_char("K", "K", True, 0.4, 20.0)
+        with mock.patch.object(db, "save_state", save):
+            self.assertIsNone(session.finalize())
+        self.assertIn("gesperrt", session.log_error)
+        self.assertFalse(db.is_finished(session.session_id))
+        self.assertEqual(db.load_state(stats.ALL_TIME_KEY, {}), {"chars": {"K": {"good": 3}}})
+
     def test_failure_without_a_message_still_names_the_kind_of_error(self):
         with mock.patch.object(db, "delete_state", side_effect=OSError()):
             self.assertEqual(stats.reset_all_time(), "OSError")
