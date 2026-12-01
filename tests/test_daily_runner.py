@@ -859,6 +859,23 @@ class DailyRunnerTest(AppTestCase):
         finally:
             full.close(follow=False)
 
+    def test_evening_summary_ignores_enter_and_space_right_after_opening(self):
+        """Der Fokus liegt auf dem Fenster, nicht auf „Fertig“: sonst löste die Taste vom
+        Ende der letzten Antwort den Knopf sofort aus und umginge die Schonfrist."""
+        from morsetrainer.widgets.daily_panel import EveningSummary
+        with mock.patch.object(ttk.Button, "focus_set") as on_button:
+            summary = EveningSummary(self.app.root, [daily.DABEI], {"status": daily.FEW, "better": []})
+        try:
+            on_button.assert_not_called()
+            summary._enter_closes()  # innerhalb der Schonfrist
+            self.assertIsNotNone(summary.window)
+            summary.opened -= daily_runner.ENTER_GRACE_S
+            summary._enter_closes()
+            self.assertIsNone(summary.window)
+        finally:
+            if summary.window is not None:
+                summary.close(follow=False)
+
     def test_evening_summary_fits_a_small_screen_with_its_button(self):
         from morsetrainer.widgets.daily_panel import EveningSummary
         summary = EveningSummary(self.app.root, [daily.DABEI], {"status": daily.FEW, "better": []},

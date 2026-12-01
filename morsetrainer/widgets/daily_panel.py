@@ -631,7 +631,9 @@ class EveningSummary:
         window.bind("<Return>", lambda e: self._enter_closes())
         window.bind("<Escape>", lambda e: self.close())
         window.protocol("WM_DELETE_WINDOW", self.close)
-        self.done_button.focus_set()
+        # Fokus aufs Fenster, nicht auf „Fertig“: Ein Enter oder eine Leertaste von der letzten
+        # Antwort würde den Knopf sofort auslösen und die Schonfrist umgehen (wie in dialog.py).
+        window.focus_force()
         self.fit_to_screen(window.winfo_screenheight())
         # Ansage (Barrierefreiheit): alles in Sätzen, F11 im Fenster wiederholt.
         self.spoken = self._spoken(title, stars, comparison, outlook, seals, week_stars, completed)

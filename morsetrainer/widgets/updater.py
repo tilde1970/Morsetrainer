@@ -75,7 +75,9 @@ class UpdateDialog:
         top.bind("<F11>", lambda e: announcer.get() and announcer.get().say(self.spoken, force=True))
         top.protocol("WM_DELETE_WINDOW", self._escape)
         top.bind("<Destroy>", self._destroyed, add="+")
-        self.yes_button.focus_set()
+        # Fokus aufs Fenster, nicht auf „Jetzt aktualisieren“: Eine Leertaste aus dem Tippen
+        # davor soll kein Update starten (wie in dialog.py).
+        top.focus_force()
         self.fit_to_screen(top.winfo_screenwidth(), top.winfo_screenheight())
         announcer.say(self.spoken)
 

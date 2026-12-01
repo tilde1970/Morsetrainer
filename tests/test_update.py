@@ -321,6 +321,16 @@ class UpdaterTest(unittest.TestCase):
         self.assertFalse(dialog.ask())
         self.assertEqual(hung, [])
 
+    def test_focus_is_not_on_the_update_button(self):
+        """Eine Leertaste beim Erscheinen darf kein Update starten: der Fokus liegt auf dem Fenster."""
+        from tkinter import ttk
+        with mock.patch.object(ttk.Button, "focus_set") as on_button:
+            dialog = updater_module.UpdateDialog(self.root, "2.16", "Neu.")
+        try:
+            on_button.assert_not_called()
+        finally:
+            dialog.top.destroy()
+
     def test_dialog_shows_and_announces_what_is_new(self):
         from morsetrainer.widgets import announcer
         notes = "- **Am Stück:** Optionsfelder.\n- **Hilfe:** Suche toleranter."
