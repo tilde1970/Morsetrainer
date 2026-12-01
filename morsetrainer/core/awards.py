@@ -1095,11 +1095,15 @@ def save(state: dict) -> None:
 
 
 def seals_of(state: dict, key: str) -> dict:
-    """{Stufe: Tag} der schon vergebenen Siegel eines Diploms."""
+    """{Stufe: Tag} der schon vergebenen Siegel eines Diploms. Stufen außerhalb von
+    LEVEL_NAMES (von Hand geändert, neuere Version) bleiben weg: Die Lebenslinie
+    kennt für sie weder Name noch Farbe."""
     out = {}
     for level, day in state["seals"].get(key, {}).items():
         try:
-            out[int(level)] = date.fromisoformat(day)
+            number = int(level)
+            if 0 <= number < len(LEVEL_NAMES):
+                out[number] = date.fromisoformat(day)
         except (TypeError, ValueError):
             continue
     return out

@@ -693,6 +693,11 @@ class DigestTest(unittest.TestCase):
         self.patch.stop()
         self.tmp.cleanup()
 
+
+    def test_seals_with_unknown_levels_are_ignored(self):
+        """Stufen außerhalb 0–3 (von Hand geändert, neuere Version) würden die Lebenslinie abstürzen lassen."""
+        odd = {"seals": {"koch": {"4": "2026-11-01", "-1": "2026-11-02", "1": "2026-11-03", "x": "2026-11-04"}}}
+        self.assertEqual(awards.seals_of(odd, "koch"), {1: date(2026, 11, 3)})
     def test_digest_counts(self):
         d = awards.digest_of([("K", "K", True), ("K", "R", False), ("S", "H", False), ("H", "S", False),
                               ("M", "", False), ("M", "MM", False)],
