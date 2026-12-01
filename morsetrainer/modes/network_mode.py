@@ -1864,6 +1864,7 @@ class NetworkModeFrame:
         """`kind`: Inhaltsart des Trainers; Klartext zählt nicht für die
         Zeichenstatistik (unbekannt, etwa beim Dazukommen: zählt), ebenso
         wenig ein Durchgang mit Bandbedingungen (`band_on`)."""
+        self._flush_open_paper()
         self._end_client_run()
         self.practice_start()
         plain = isinstance(kind, str) and kind in PLAIN_TEXT
@@ -2280,18 +2281,40 @@ class NetworkModeFrame:
         self.trainee_sheet.focus(0)
         announcer.say(self.trainee_status_var.get())
 
-    def submit_paper(self):
+    def _flush_open_paper(self) -> None:
+        """Der Trainer startet den nächsten Block, bevor der Bogen abgegeben ist:
+        was schon abgetippt ist, wird gewertet und gespeichert (nicht gesendet,
+        beim Trainer läuft schon der neue Block), der Rest verfällt mit Hinweis."""
+        if not self.paper_items or self.trainee_sheet is None or not self.paper_card.winfo_manager():
+            return
+        typed = sum(bool(text.strip()) for text in self.trainee_sheet.values().values())
+        self.submit_paper(late=True)
+        announcer.say(tr("Neuer Block: Die Mitschrift des vorigen Durchgangs wurde mit {count} abgetippten "
+                         "Sequenzen gewertet.").format(count=typed) if typed else
+                      tr("Neuer Block: Die nicht abgetippte Mitschrift des vorigen Durchgangs verfällt."))
+
+    def submit_paper(self, late: bool = False):
         """Abgetippte Mitschrift werten, dem Trainer schicken und in die
         eigene Statistik: nur richtig/falsch je Zeichen, ohne Zeit, und
-        nicht für Gewichtung und Lernkartei (wie Klartext)."""
+        nicht für Gewichtung und Lernkartei (wie Klartext). `late`: der
+        Trainer hat schon den nächsten Block gestartet; dann zählt nur, was
+        abgetippt ist, und es wird nichts gesendet und nichts angezeigt."""
         if not self.paper_items or self.trainee_sheet is None:
             return
         values = self.trainee_sheet.values()
-        charset, wpm, fw = self.paper_run or ("", self.paper_items[0]["wpm"], self.paper_items[0]["fw"])
+        if late:
+            items = [item for item in self.paper_items if values.get(item["n"], "").strip()]
+            self.paper_items = []
+            self.paper_card.pack_forget()
+            if not items:
+                return
+        else:
+            items = self.paper_items
+        charset, wpm, fw = self.paper_run or ("", items[0]["wpm"], items[0]["fw"])
         session = SessionStats(self.session_mode, charset, wpm, self._freq(), farnsworth_wpm=fw, char_stats=False)
         self.paced_results = []
         self.run_correct = self.run_total = 0
-        for item in self.paper_items:
+        for item in items:
             typed = values.get(item["n"], "")
             result = evaluate(item["text"], typed, None, item["replayed"])
             for expected, got, _ in result.char_results:
@@ -2300,8 +2323,11 @@ class NetworkModeFrame:
             self.paced_results.append((item, result, item["replayed"]))
             self.run_total += 1
             self.run_correct += result.correct
-            if self.client is not None and result.typed:
+            if self.client is not None and result.typed and not late:
                 self.client.send({"type": "paper", "n": item["n"], "typed": result.typed})
+        if late:
+            session.finalize()
+            return
         self.stats_panel.refresh(session.summary(), session.char_rows())
         path = session.finalize()
         self.stats_panel.show_saved(path, session.log_error)

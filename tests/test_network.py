@@ -1443,6 +1443,42 @@ class NetworkTabTest(unittest.TestCase):
         self.assertIs(logs[0].config["char_stats"], False)
         self.assertEqual(stats.load_all_time(), {})
 
+    def test_next_block_keeps_what_was_typed_of_the_open_paper_sheet(self):
+        """Startet der Trainer den nächsten Block, bevor der Bogen abgegeben ist, geht das
+        Abgetippte nicht verloren: es wird gewertet und gespeichert, nichts gesendet."""
+        trainee = self.trainee
+        trainee.paper_var.set(True)
+        start = {"type": "start", "kind": "groups", "charset": "KMRSU", "wpm": 20, "fw": None, "signs": False}
+        trainee._on_message(start)
+        for n in (1, 2, 3):
+            trainee._on_message({"type": "item", "n": n, "text": "KMRSU", "wpm": 20, "fw": None, "paced": True})
+        trainee._on_message({"type": "end", "signs": False, "wpm": 20})
+        self.root.update()
+        self.assertEqual(len(trainee.paper_items), 3)
+        self.assertTrue(trainee.paper_card.winfo_manager())
+        trainee.trainee_sheet.entries[1].insert(0, "KMRSU")  # gerade beim Abtippen ...
+        sent = []
+        trainee.client = mock.Mock(send=sent.append)
+        trainee._on_message(start)  # ... da startet der Trainer den nächsten Block
+        self.root.update()
+        self.assertEqual(sent, [])
+        self.assertEqual(trainee.paper_items, [])
+        self.assertFalse(trainee.paper_card.winfo_manager())
+        logs = [log for log in db.sessions(mode="network") if log.summary]
+        self.assertEqual(len(logs), 1)  # die Mitschrift; der Durchgang davor hatte nichts beantwortet
+        self.assertIs(logs[0].config["char_stats"], False)
+
+    def test_next_block_without_typed_paper_discards_it_quietly(self):
+        trainee = self.trainee
+        trainee.paper_var.set(True)
+        start = {"type": "start", "kind": "groups", "charset": "KMRSU", "wpm": 20, "fw": None, "signs": False}
+        trainee._on_message(start)
+        trainee._on_message({"type": "item", "n": 1, "text": "KMRSU", "wpm": 20, "fw": None, "paced": True})
+        trainee._on_message({"type": "end", "signs": False, "wpm": 20})
+        trainee._on_message(start)
+        self.assertEqual(trainee.paper_items, [])
+        self.assertEqual([log for log in db.sessions(mode="network") if log.summary], [])
+
     def test_trainer_enters_paper_sheets(self):
         self.connect()
         self.trainer.pause_var.set(1)
