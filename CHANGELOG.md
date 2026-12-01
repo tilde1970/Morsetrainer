@@ -1,5 +1,60 @@
 # Änderungen
 
+## 2.88
+
+- **Tagesübung, Wiedereinsteiger:** Wer nach einer Pause wieder einsteigt,
+  startet mit 18 WPM Zeichentempo und 15 effektiv. Ein gespeichertes Tempo
+  darunter wird auf diesen Wert angehoben.
+- **Update:** Schließt du das Programm bei offenem Fenster „Update
+  verfügbar“, bleibt kein unsichtbarer Prozess zurück. Eine Leertaste oder
+  Enter im Moment des Erscheinens startet das Update nicht mehr. „Später“
+  bei falsch gestellter Uhr unterdrückt das Angebot nicht mehr bis zu jenem
+  Datum. Scheitert der Neustart nach dem Update, gibt es eine Meldung statt
+  eines wortlosen Endes. Nach einem Update über den Netzwerk-Trainer kommt
+  „Neu in Version …“ beim nächsten normalen Start.
+- **Abendbilanz:** Ein Enter oder eine Leertaste von der letzten Antwort
+  schließt sie nicht mehr gleich nach dem Erscheinen.
+- **Beenden und Daten:** Strg+Q in der Meldung „Daten eingelesen“
+  überschreibt die eingelesenen Einstellungen nicht mehr. Schließt du das
+  Programm mitten im Contest, bleiben Ergebnis und Rufzeichen fürs
+  WPX-Diplom erhalten. Fehlschläge beim Speichern von Ergebnis, Übungszeit
+  und Lernkartei stehen jetzt im Fehlerprotokoll. Scheitert der Start des
+  Hauptfensters, kommt eine Meldung. Eine beiseitegelegte Datenbank wird
+  auch in Ordnern mit `#` oder `?` im Namen gefunden, die letzten guten
+  Sicherungen bleiben geschützt.
+- **Gruppen, Wörter, Rufzeichen:** Ein Wiederholen mit der Leertaste mitten
+  im Ton führt nicht mehr zu doppelter Wertung und zwei parallelen
+  Abläufen. Eine getippte Gruppenlänge außerhalb 1 bis 10 wird abgelehnt.
+- **QSO und Contest:** Bei kleiner oder einseitiger Rufzeichenliste (nur
+  DL, alles schon benutzt) friert das Programm nicht mehr ein; es werden
+  Rufzeichen erzeugt. Nach „Liste aktualisieren“ ziehen QSO und Contest
+  sofort aus der neuen Liste. Beim Stoppen mit Esc im QSO-Mittippen und bei
+  „Am Stück“ beim Programmende zählen gerade erst gesendete Zeichen nicht
+  als verpasst.
+- **Netzwerk:** Eine offene Papier-Mitschrift geht nicht mehr verloren,
+  wenn der Trainer den nächsten Block startet: Das Abgetippte wird
+  gewertet und gespeichert. Ein Tippfehler in der Trainer-Adresse
+  (z. B. 192.168..5) meldet „Adresse falsch“ statt bei „Verbinde …“ zu
+  hängen. Der Trainer nimmt nach einem abgebrochenen Verbindungsversuch
+  weiter Teilnehmer an und bleibt auffindbar. Beim Programmende mit offener
+  Sitzung ertönt kein Schlusszeichen mehr. Im CSV-Export beginnen
+  Fehlerzellen nicht mehr mit `=` oder `+`.
+- **Statistik und Diplome:** Falsche Werte in der Gesamtstatistik lassen
+  nicht mehr jedes Durchgangsende scheitern. Der Verlauf verträgt
+  Zeitpunkte mit Zeitzone und eine Anzahl als Text. Scheitert das Löschen
+  oder Speichern der Lernkartei, wird alles zurückgenommen und gemeldet.
+  Siegel mit unbekannter Stufe bringen die Lebenslinie nicht mehr zum
+  Absturz. Ein Lesefehler lässt keine leeren Zeilen im Zwischenspeicher
+  zurück.
+- **Bedienung:** Nach Esc bei stehender Maus über einem Rollbereich
+  meldet das Mausrad im Hauptfenster keinen Fehler mehr. Das Probehören
+  der Bandbedingungen verträgt schnelles Stopp und Start. „inf“ oder
+  „1e400“ im Tempofeld bricht nichts mehr ab. Eine woerter.txt in Latin-1
+  wird gelesen statt stumm übergangen.
+- **Sprachausgabe und Ton:** Scheitert die Sprachsynthese, steht der erste
+  Fehler im Protokoll, und F9 sowie F11 spielen den Fehlerton statt
+  Stille. Scheitert der Start des stillen Stroms, bleibt kein Strom offen.
+
 ## 2.87
 
 - **Tagesübung, Wörter:** Nach Lektion 41 gehören Wörter wieder zum Ausklang:

@@ -1,5 +1,57 @@
 # Changes
 
+## 2.88
+
+- **Daily practice, returning:** If you come back after a break, you start
+  at 18 WPM character speed and 15 effective. A saved speed below that is
+  raised to this value.
+- **Update:** If you close the program while the “Update available” window
+  is open, no invisible process is left behind. A space or Enter at the
+  moment the window appears no longer starts the update. “Later” with a
+  wrong clock no longer suppresses the offer until that date. If the restart
+  after the update fails, you get a message instead of the program silently
+  disappearing. After an update through the network trainer, “New in
+  version …” appears at the next normal start.
+- **Evening summary:** An Enter or space from the last answer no longer
+  closes it right after it appears.
+- **Closing and data:** Ctrl+Q in the “Data imported” message no longer
+  overwrites the imported settings. If you close the program in the middle
+  of a contest, the result and the callsigns for the WPX award are kept.
+  Failures when saving results, practice time and the review box now show
+  up in the error log. If the main window cannot be built, you get a
+  message. A set-aside database is found in folders with `#` or `?` in their
+  name too, and the last good backups stay protected.
+- **Groups, words, callsigns:** Repeating with the space bar in the middle
+  of the tone no longer causes double scoring and two parallel runs. A typed
+  group length outside 1 to 10 is refused.
+- **QSO and contest:** With a small or one-sided callsign list (only DL,
+  all used up) the program no longer freezes; callsigns are generated
+  instead. After “Update list”, QSO and contest draw from the new list at
+  once. When stopping with Esc in QSO copying and in “Continuous” when the
+  program closes, characters that were only just sent do not count as
+  missed.
+- **Network:** An open paper copy is no longer lost when the trainer starts
+  the next block: what has been typed is scored and saved. A typo in the
+  trainer address (e.g. 192.168..5) reports “wrong address” instead of
+  hanging at “Connecting …”. The trainer keeps accepting participants and
+  stays discoverable after an aborted connection attempt. When the program
+  closes with an open session, no closing sign is played. In the CSV export,
+  error cells no longer start with `=` or `+`.
+- **Statistics and awards:** Wrong values in the overall statistics no
+  longer make every run end fail. The history copes with times with a time
+  zone and a count stored as text. If deleting or saving the review box
+  fails, everything is rolled back and reported. Seals with an unknown level
+  no longer crash the life line. A read error no longer leaves empty rows in
+  the cache.
+- **Operation:** After Esc with the mouse resting over a scroll area, the
+  mouse wheel in the main window no longer reports an error. The band
+  conditions preview copes with quick stop and start. “inf” or “1e400” in
+  the speed field no longer breaks anything. A woerter.txt in Latin-1 is
+  read instead of being silently ignored.
+- **Speech and sound:** If speech synthesis fails, the first error is
+  written to the log, and F9 and F11 play the error tone instead of
+  silence. If the silent stream cannot start, no stream is left open.
+
 ## 2.87
 
 - **Daily practice, words:** After lesson 41, words are part of the outro
