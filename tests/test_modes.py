@@ -169,6 +169,15 @@ class CompactByHeightTest(AppTestCase):
             with mock.patch.object(app, "_geometry_fits_screen", return_value=True):
                 self.assertEqual(app._initial_geometry(), "984x520+10+10")
 
+    def test_absurd_saved_geometry_falls_back_to_the_default(self):
+        """Von Hand veränderte Datei mit riesiger Zahl: int() lehnt über 4300 Ziffern ab, der Start brach ab."""
+        app = self.app
+        with mock.patch.object(app.root, "winfo_screenheight", return_value=1080), \
+                mock.patch.object(app.root, "winfo_screenwidth", return_value=1920):
+            for saved in ("9" * 5000 + "x10", "10x" + "9" * 5000, "800x600+" + "9" * 5000 + "+0", "99999999x99999999"):
+                app.saved_state = {"geometry": saved}
+                self.assertEqual(app._initial_geometry(), "720x900", saved[:20])
+
     def test_saved_height_is_raised_to_a_minimum(self):
         app = self.app
         with mock.patch.object(app.root, "winfo_screenheight", return_value=1080), \

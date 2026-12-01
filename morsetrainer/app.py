@@ -484,10 +484,10 @@ class MorseTrainerApp:
             return (f"{min(max(int(m.group(1)), MIN_WIDTH), max_width)}"
                     f"x{min(max(int(m.group(2)), MIN_HEIGHT), max_height)}")
 
-        return re.sub(r"^(\d+)x(\d+)", clamp, geometry)
+        return re.sub(r"^(\d{1,5})x(\d{1,5})", clamp, geometry)
 
     def _geometry_fits_screen(self, geometry: str) -> bool:
-        match = re.match(r"(\d+)x(\d+)(?:\+(-?\d+)\+(-?\d+))?", geometry)
+        match = re.fullmatch(r"(\d{1,5})x(\d{1,5})(?:\+(-?\d{1,5})\+(-?\d{1,5}))?", geometry)  # kurze Zahlen: int() lehnt sehr lange ab
         if not match:
             return False
         width, height, x, y = match.groups()
@@ -3066,7 +3066,12 @@ def main():
     hint = tkcompat.bitmap_fonts_hint(root)
     if hint and sys.stderr is not None:
         print(hint, file=sys.stderr)
-    app = MorseTrainerApp(root)
+    try:
+        app = MorseTrainerApp(root)
+    except Exception as exc:  # sonst verschwände das Programm unter Windows und macOS wortlos
+        errorlog.record(*sys.exc_info(), version=__version__)
+        _fatal(tr("Der Morsetrainer konnte nicht starten: {error}").format(error=exc))
+        sys.exit(1)
     root.report_callback_exception = app.report_callback_exception
     threading.excepthook = app.thread_exception
     root.after(ERROR_POLL_MS, app.check_errors)
