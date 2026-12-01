@@ -74,6 +74,7 @@ class UpdateDialog:
         top.bind("<Escape>", lambda e: self._escape())
         top.bind("<F11>", lambda e: announcer.get() and announcer.get().say(self.spoken, force=True))
         top.protocol("WM_DELETE_WINDOW", self._escape)
+        top.bind("<Destroy>", self._destroyed, add="+")
         self.yes_button.focus_set()
         self.fit_to_screen(top.winfo_screenwidth(), top.winfo_screenheight())
         announcer.say(self.spoken)
@@ -98,6 +99,17 @@ class UpdateDialog:
         """Enter: jetzt aktualisieren, solange noch nichts entschieden ist."""
         if not self.answer.get():
             self.answer.set("yes")
+
+    def _destroyed(self, event) -> None:
+        """Wird das Fenster von außen zerstört (Hauptfenster geschlossen), gilt das
+        als „Später“; sonst wartet `ask` ewig und das Programm endet nie."""
+        if event.widget is not self.top:
+            return
+        try:
+            if not self.answer.get():
+                self.answer.set("no")
+        except tk.TclError:
+            pass
 
     def _escape(self):
         if self.answer.get() == "failed":

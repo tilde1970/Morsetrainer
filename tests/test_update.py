@@ -311,6 +311,16 @@ class UpdaterTest(unittest.TestCase):
         self.assertEqual(self.offer(installable=False), (updater_module.HINT, 0))
         self.assertIn("releases/tag/v2.16", self.shown[-1])
 
+    def test_ask_returns_when_main_window_is_destroyed(self):
+        """Schließt man das Hauptfenster bei offenem Dialog, darf ask nicht ewig warten."""
+        root = tk.Tk()
+        dialog = updater_module.UpdateDialog(root, "2.16", "Neu.")
+        root.after(100, root.destroy)
+        hung = []
+        root.after(3000, lambda: (hung.append(True), dialog.answer.set("hang")))  # Notbremse
+        self.assertFalse(dialog.ask())
+        self.assertEqual(hung, [])
+
     def test_dialog_shows_and_announces_what_is_new(self):
         from morsetrainer.widgets import announcer
         notes = "- **Am Stück:** Optionsfelder.\n- **Hilfe:** Suche toleranter."
