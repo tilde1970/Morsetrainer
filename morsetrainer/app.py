@@ -313,6 +313,7 @@ class MorseTrainerApp:
         # „Fällige gezielt üben“: (Zeichensatz davor, erweiterter Zeichensatz);
         # nach dem Durchgang kommt der alte zurück, siehe _handle_mode_stop.
         self.drill_restore = None
+        self.keep_seen_version = False  # Neustart mit --join: „Neu in Version …“ kam nicht, also nicht als gesehen speichern
         self.closing = False  # on_close läuft schon (ein Dialog darin darf es nicht erneut auslösen)
         self.keep_files_on_close = False  # Sicherung eingelesen: beim Beenden nichts darüberschreiben
         self.restart_args = None  # nach einem Update: neu starten mit diesen Argumenten
@@ -512,6 +513,15 @@ class MorseTrainerApp:
             if hasattr(mode, "settings")
         }
 
+    def _seen_version_to_save(self) -> str:
+        """Welche Version als „Neuerungen gesehen“ gespeichert wird: die eigene, nur nicht nach
+        dem Neustart mit --join (dort erscheint der Hinweis nicht): dann bleibt der bisherige
+        Stand, und die Neuerungen kommen beim nächsten normalen Start."""
+        seen = self.saved_state.get("seen_version")
+        if self.keep_seen_version and isinstance(seen, str) and seen:
+            return seen
+        return __version__
+
     def _save_state(self) -> Optional[str]:
         state = {
             "geometry": self.root.geometry(),
@@ -522,7 +532,7 @@ class MorseTrainerApp:
             "update_declined_on": self.update_declined_on.isoformat() if self.update_declined_on else None,
             "one_by_one": self.one_by_one_var.get(),
             "header_open": self.header_open,
-            "seen_version": __version__,
+            "seen_version": self._seen_version_to_save(),
         }
         try:
             storage.write_json_atomic(WINDOW_STATE_FILE, state, indent=2)
@@ -2918,6 +2928,7 @@ class MorseTrainerApp:
     def join_network(self, pin: str):
         """Nach dem Neustart durch ein Update (--join PIN): Reiter Netzwerk,
         wieder als Teilnehmer verbinden."""
+        self.keep_seen_version = True
         for title, mode in zip(self.mode_titles, self.modes):
             if hasattr(mode, "rejoin"):
                 self.show_mode(title)
@@ -3076,6 +3087,7 @@ def main():
     threading.excepthook = app.thread_exception
     root.after(ERROR_POLL_MS, app.check_errors)
     if len(sys.argv) == 3 and sys.argv[1] == "--join":
+        app.keep_seen_version = True  # schon vor dem Verbinden: Schließen davor soll die Neuerungen nicht als gesehen verbuchen
         root.after(300, lambda: app.join_network(sys.argv[2]))
     else:
         root.after(UPDATE_CHECK_DELAY_MS, app.check_for_update)

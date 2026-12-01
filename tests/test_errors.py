@@ -109,6 +109,20 @@ class AppErrorTest(AppTestCase):
             self.app.show_whats_new()
             shown.assert_not_called()
 
+    def test_whats_new_is_kept_for_the_next_start_after_a_join_restart(self):
+        """Nach dem Neustart mit --join erscheint „Neu in Version …“ nicht; die Version gilt dann
+        beim Schließen nicht als gesehen, sonst gingen die Neuerungen ganz verloren."""
+        self.app.saved_state = {"seen_version": "2.20"}
+        self.assertEqual(self.app._seen_version_to_save(), app_module.__version__)  # normaler Start
+        network = next(mode for mode in self.app.modes if hasattr(mode, "rejoin"))
+        with mock.patch.object(network, "rejoin") as rejoin:  # nicht wirklich verbinden
+            self.app.join_network("1234")
+        rejoin.assert_called_once_with("1234")
+        self.assertTrue(self.app.keep_seen_version)
+        self.assertEqual(self.app._seen_version_to_save(), "2.20")
+        self.app.saved_state = {}  # frische Installation: nichts zu zeigen
+        self.assertEqual(self.app._seen_version_to_save(), app_module.__version__)
+
     def test_settings_that_cannot_be_saved_are_reported(self):
         with mock.patch.object(app_module.storage, "write_json_atomic", side_effect=PermissionError("schreibgeschützt")), \
                 mock.patch.object(app_module.dialog, "showwarning") as warned:
