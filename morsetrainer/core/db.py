@@ -759,11 +759,16 @@ def sessions(since=None, until=None, mode=None, events=False) -> list:
     if events and out:
         finished_ids = {session_id for session_id, finished in rows if finished}
         todo = [s.id for s in out if s.id not in _events_cache or s.id not in finished_ids]
-        by_id = events_by_session(todo) if todo else {}
+        readable = True
+        try:
+            by_id = events_by_session(todo, strict=True) if todo else {}
+        except (Error, OSError):
+            # Dieses Mal ohne Zeilen, aber nicht merken: sonst blieben sie bis zum Programmende leer.
+            by_id, readable = {session_id: [] for session_id in todo}, False
         for s in out:
             if s.id in by_id:
                 s.events = by_id[s.id]
-                if s.id in finished_ids and _events_cached[0] + len(s.events) <= EVENTS_CACHE_MAX:
+                if readable and s.id in finished_ids and _events_cached[0] + len(s.events) <= EVENTS_CACHE_MAX:
                     _events_cache[s.id] = s.events
                     _events_cached[0] += len(s.events)
             else:

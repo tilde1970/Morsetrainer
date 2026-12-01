@@ -733,6 +733,21 @@ class DbTest(unittest.TestCase):
         self.assertEqual(other, second)
         self.assertEqual([e["char"] for e in db.sessions(events=True)[0].events], ["Z"])
 
+    def test_a_failed_read_does_not_leave_empty_events_in_the_cache(self):
+        first = self._finished("2026-11-01T10:00:00")
+        real = db._read
+
+        def failing(sql, params=(), strict=False):
+            if "FROM events" in sql:
+                if strict:
+                    raise sqlite3.OperationalError("database is locked")
+                return []
+            return real(sql, params, strict)
+        with mock.patch.object(db, "_read", failing):
+            self.assertEqual(db.sessions(events=True)[0].events, [])  # dieses Mal nicht lesbar
+        self.assertNotIn(first, db._events_cache)
+        self.assertEqual([e["char"] for e in db.sessions(events=True)[0].events], ["K", "M"])  # danach wieder da
+
     def test_the_events_cache_stops_growing_at_its_limit(self):
         self._finished("2026-11-01T10:00:00", "KMR")
         with mock.patch.object(db, "EVENTS_CACHE_MAX", 4):
