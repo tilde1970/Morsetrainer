@@ -1445,15 +1445,18 @@ class MorseTrainerApp:
         vor einer Änderung), die sonst eine Leerzeile hinterließen."""
         self.settings_hints_below = below
         for row, controls in self.settings_hinted:
-            controls.grid(row=0, column=0, sticky="w")
-            for hint in row.winfo_children():
-                if hint is not controls:
-                    if below and not self._hint_text(hint):
-                        hint.grid_remove()
-                    elif below:
-                        hint.grid(row=1, column=0, sticky="w", padx=0, pady=(2, 0))
-                    else:
-                        hint.grid(row=0, column=1, sticky="w", padx=(theme.scaled(8), 0), pady=0)
+            hints = [hint for hint in row.winfo_children() if hint is not controls]
+            controls.grid(row=0, column=0, rowspan=1 if below else max(1, len(hints)), sticky="w")
+            line = 0
+            for hint in hints:
+                if below and not self._hint_text(hint):
+                    hint.grid_remove()
+                elif below:
+                    line += 1
+                    hint.grid(row=line, column=0, sticky="w", padx=0, pady=(2, 0))
+                else:
+                    hint.grid(row=line, column=1, sticky="w", padx=(theme.scaled(8), 0), pady=0)
+                    line += 1
 
     @staticmethod
     def _hint_text(hint) -> str:

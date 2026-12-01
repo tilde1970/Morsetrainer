@@ -2533,7 +2533,7 @@ class UsabilityTest(AppTestCase):
         window = app.settings_window
 
         def hints_below():
-            return all(int(hint.grid_info()["row"]) == 1 for row, controls in app.settings_hinted
+            return all(int(hint.grid_info()["row"]) >= 1 for row, controls in app.settings_hinted
                        for hint in row.winfo_children() if hint is not controls and hint.grid_info())
 
         def contrast_hint():
@@ -2560,6 +2560,28 @@ class UsabilityTest(AppTestCase):
             app._fit_settings()
             self.assertFalse(hints_below())
             self.assertEqual(int(app.settings_scroller.canvas.cget("height")), app.settings_body.winfo_reqheight())
+
+    def test_settings_hints_never_share_a_cell(self):
+        """Hat eine Zeile mehrere Hinweise (QSO im Ausklang), liegen sie
+        untereinander, neben wie unter den Bedienelementen."""
+        app = self.app
+        window = app.settings_window
+
+        def cells():
+            found = []
+            for row, controls in app.settings_hinted:
+                found += [(row, hint.grid_info()["row"], hint.grid_info()["column"])
+                          for hint in row.winfo_children() if hint is not controls and hint.grid_info()]
+            return found
+        for width in (4000, 1024):
+            with mock.patch.object(window, "winfo_screenwidth", return_value=width), \
+                    mock.patch.object(window, "winfo_screenheight", return_value=3000):
+                app.font_scale_var.set(200 if width < 2000 else 100)
+                app._fit_settings()
+                window.update_idletasks()
+                used = [(str(row), r, c) for row, r, c in cells()]
+                self.assertEqual(len(used), len(set(used)), width)
+        self.assertGreater(max(len([1 for r, *_ in cells() if r is row]) for row, _ in app.settings_hinted), 1)
 
     def test_data_folder_button_opens_the_folder_or_names_it(self):
         app = self.app
