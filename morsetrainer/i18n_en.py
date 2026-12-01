@@ -1426,6 +1426,7 @@ EN.update({
         "Length adapts ({longer}× correct: longer, {shorter} errors: shorter)",
     "Kein gültiges Zeichen im Zeichensatz!": "No valid character in the character set!",
     "Ungültige Gruppenlänge!": "Invalid group length!",
+    "Die Gruppenlänge muss zwischen 1 und 10 liegen!": "The group length must be between 1 and 10!",
     "Gruppenlänge „von“ darf nicht größer als „bis“ sein!": "Group length “from” must not be greater than “to”!",
     " – länger, weiter so!": " – longer, keep it up!",
     " – etwas kürzer": " – a bit shorter",

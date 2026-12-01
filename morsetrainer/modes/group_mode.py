@@ -103,6 +103,10 @@ class GroupModeFrame(SequenceModeFrame):
         except tk.TclError:
             announcer.problem(self.status_var, tr("Ungültige Gruppenlänge!"))
             return False
+        if not 1 <= low <= 10 or not 1 <= high <= 10:
+            # Getippt geht auch 0 oder 55: eine leere Sequenz ohne Ton bzw. sehr lange Gruppen.
+            announcer.problem(self.status_var, tr("Die Gruppenlänge muss zwischen 1 und 10 liegen!"))
+            return False
         if low > high:
             announcer.problem(self.status_var, tr("Gruppenlänge „von“ darf nicht größer als „bis“ sein!"))
             return False

@@ -281,6 +281,18 @@ class GroupEvaluationTest(AppTestCase):
         self.group.start()
         self.group.running = True
 
+    def test_typed_group_length_outside_1_to_10_is_refused(self):
+        """Getippt sind auch 0 und 55 möglich: sonst leere Sequenz ohne Ton bzw. riesige Gruppen."""
+        g = self.group
+        for low, high in ((0, 5), (2, 55), (-3, 4), (1, 10), (2, 5)):
+            g.min_len_var.set(low)
+            g.max_len_var.set(high)
+            self.assertEqual(g._validate_settings(), 1 <= low <= high <= 10, (low, high))
+        g.min_len_var.set(0)
+        g.max_len_var.set(5)
+        g._validate_settings()
+        self.assertIn("zwischen 1 und 10", g.status_var.get())
+
     def _answer(self, sequence, typed, replayed=False, seconds_after_tone=0.1):
         """Eine neue Sequenz beantworten (erster Versuch)."""
         g = self.group
