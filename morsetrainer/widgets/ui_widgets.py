@@ -249,6 +249,7 @@ FOCUS_MARGIN = 8
 class ScrollableFrame:
     """Frame mit senkrechter Scrollleiste, falls der Inhalt (z. B. ein
     langes Contest-Log samt Klartext) nicht ins Fenster passt."""
+    _wheel_owner: "Optional[ScrollableFrame]" = None  # wer das Mausrad gerade global gebunden hat
 
     def __init__(self, parent):
         self.canvas = tk.Canvas(parent, highlightthickness=0, borderwidth=0, background=theme.BG)
@@ -261,6 +262,7 @@ class ScrollableFrame:
         self.canvas.bind("<Configure>", lambda e: self.canvas.itemconfigure(window, width=e.width))
         self.canvas.bind("<Enter>", lambda e: self._bind_wheel(True))
         self.canvas.bind("<Leave>", lambda e: self._bind_wheel(False))
+        self.canvas.bind("<Destroy>", lambda e: self._bind_wheel(False), add="+")
         # Fokus mit Tab (oder Vorlesen per Tastatur) unterhalb des sichtbaren
         # Teils: hinrollen, sonst arbeitet man bei großer Schrift blind. Die
         # Bindung am Fenster sieht FocusIn aller Bedienelemente darin.
@@ -369,13 +371,24 @@ class ScrollableFrame:
             self.scroll.pack(side="right", fill="y", before=self.canvas)
 
     def _bind_wheel(self, active: bool):
-        for sequence in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
-            if active:
-                self.canvas.bind_all(sequence, self._on_wheel)
-            else:
-                self.canvas.unbind_all(sequence)
+        """Mausrad global an diesen Rollbereich binden (Maus darüber) bzw. lösen;
+        gelöst wird nur, was dieser Rollbereich selbst gebunden hat."""
+        if not active and ScrollableFrame._wheel_owner is not self:
+            return
+        ScrollableFrame._wheel_owner = self if active else None
+        try:
+            for sequence in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+                if active:
+                    self.canvas.bind_all(sequence, self._on_wheel)
+                else:
+                    self.canvas.unbind_all(sequence)
+        except tk.TclError:
+            pass  # Fenster schon zerstört
 
     def _on_wheel(self, event):
+        if not self.canvas.winfo_exists():  # Fenster per Esc geschlossen, ohne dass die Maus es verließ
+            self._bind_wheel(False)
+            return
         # Textfelder und Tabellen scrollen selbst.
         if isinstance(event.widget, (tk.Text, ttk.Treeview)):
             return

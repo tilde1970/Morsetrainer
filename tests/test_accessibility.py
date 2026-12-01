@@ -987,6 +987,32 @@ class KeyboardTest(AppTestCase):
         window.update()
         self.assertLessEqual(panel.speed_label.winfo_x() + panel.speed_label.winfo_reqwidth(), summary.winfo_width())
 
+    def test_mouse_wheel_binding_goes_away_with_the_window(self):
+        """Esc bei stehender Maus über dem Rollbereich: kein verwaistes Mausrad im Hauptfenster."""
+        from morsetrainer.widgets.ui_widgets import ScrollableFrame
+        window = tk.Toplevel(self.root)
+        scroller = ScrollableFrame(window)
+        window.update()
+        scroller.canvas.event_generate("<Enter>")
+        self.assertNotEqual(self.root.bind_all("<Button-4>"), "")
+        window.destroy()
+        self.root.update()
+        self.assertEqual(self.root.bind_all("<Button-4>"), "")
+        self.assertIsNone(ScrollableFrame._wheel_owner)
+
+    def test_leaving_an_old_scroller_keeps_the_new_ones_wheel(self):
+        from morsetrainer.widgets.ui_widgets import ScrollableFrame
+        first_window, second_window = tk.Toplevel(self.root), tk.Toplevel(self.root)
+        self.addCleanup(first_window.destroy)
+        self.addCleanup(second_window.destroy)
+        first, second = ScrollableFrame(first_window), ScrollableFrame(second_window)
+        first._bind_wheel(True)
+        second._bind_wheel(True)
+        first._bind_wheel(False)  # Leave des alten Rollbereichs kommt nach dem Enter des neuen
+        self.assertNotEqual(self.root.bind_all("<Button-4>"), "")
+        second._bind_wheel(False)
+        self.assertEqual(self.root.bind_all("<Button-4>"), "")
+
     def test_selected_table_row_is_scrolled_into_view(self):
         # Eine Tabelle mit eigenem Rollbalken zeigt die gewählte Zeile, und eine
         # Tabelle, die höher ist als das Fenster, rollt die Seite zur Zeile.
