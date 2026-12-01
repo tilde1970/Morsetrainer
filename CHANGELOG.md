@@ -1,5 +1,19 @@
 # Änderungen
 
+## 2.89
+
+- **Einstellungen:** Hat eine Zeile zwei Hinweise (QSO oder Contest-Run im
+  Ausklang der Tagesübung), überdecken sie sich nicht mehr; der zweite steht
+  als eigener Absatz. Die Sprachausgabe liest die Hinweise neben den
+  Elementen bei Fokus und F11 mit vor. Kommst du mit Tab zu einem Element,
+  rollt das Fenster seine Hinweise mit ins Bild.
+- **Große Schrift und kleine Bildschirme:** Änderst du die Schriftgröße bei
+  offenem Fenster Einstellungen oder Bandbedingungen, bleibt das Element mit
+  dem Fokus im Bild. Das Fenster Bandbedingungen wächst mit der Schrift mit,
+  statt rechts abzuschneiden. Auf einem schmalen Bildschirm bleiben beide
+  Fenster innerhalb des Bildschirms; was rechts hinausragt, lässt sich
+  waagerecht rollen.
+
 ## 2.88
 
 - **Tagesübung, Wiedereinsteiger:** Wer nach einer Pause wieder einsteigt,

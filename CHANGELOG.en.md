@@ -1,5 +1,18 @@
 # Changes
 
+## 2.89
+
+- **Settings:** If a row has two hints (QSO or contest run in the daily
+  practice outro), they no longer overlap; the second one stands as its own
+  paragraph. Speech output reads the hints next to the elements along with
+  focus and F11. If you Tab to an element, the window scrolls its hints into
+  view too.
+- **Large type and small screens:** If you change the font size while the
+  Settings or Band conditions window is open, the element with the focus
+  stays in view. The Band conditions window grows with the type instead of
+  cutting off on the right. On a narrow screen both windows stay within the
+  screen; whatever sticks out on the right can be scrolled sideways.
+
 ## 2.88
 
 - **Daily practice, returning:** If you come back after a break, you start
