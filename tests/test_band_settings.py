@@ -1143,6 +1143,44 @@ class PreviewTest(AppTestCase):
         self.assertEqual(self.settings.preview_button.cget("text"), "Probehören (Strg+P)")
         self.assertEqual(len(db.sessions()), sessions)  # kein Durchgang in der Statistik
 
+    def test_quick_stop_and_start_keeps_the_new_run_going(self):
+        """Stopp und gleich wieder Start (Strg+P doppelt): der alte Thread, der noch ausspielt,
+        darf den neuen nicht beenden, und es läuft nie mehr als ein Strom."""
+        import threading
+        import time
+        lock = threading.Lock()
+        state = {"open": 0, "most": 0}
+
+        class SlowStream(FakeStream):
+            def __enter__(self):
+                with lock:
+                    state["open"] += 1
+                    state["most"] = max(state["most"], state["open"])
+                return self
+
+            def __exit__(self, *exc):
+                time.sleep(0.3)  # Ausspielen des Puffers
+                with lock:
+                    state["open"] -= 1
+                return False
+
+        streams = []
+
+        def new_stream():
+            streams.append(SlowStream())
+            return streams[-1]
+        with mock.patch.object(self.band_preview.audio, "output_stream", new_stream):
+            preview = self.settings.preview
+            preview.start()
+            self.assertTrue(streams[0].writing.wait(5))
+            preview.stop()
+            preview.start()  # während der alte noch ausspielt
+            time.sleep(0.6)
+            self.assertTrue(preview.running)
+            self.assertEqual(state["most"], 1)
+            preview.stop()
+            preview.thread.join(5)
+
     def test_runs_without_time_limit(self):
         # Keine Zeitgrenze: auch nach mehr als den früheren 15 Sekunden läuft
         # es weiter, bis es beendet wird.
