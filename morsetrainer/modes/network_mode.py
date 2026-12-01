@@ -876,11 +876,13 @@ class NetworkModeFrame:
         self._refresh_table()
         self._ensure_polling()
 
-    def close_session(self):
+    def close_session(self, closing: bool = False):
         """Trainer: beendet einen laufenden Durchgang, schließt die Sitzung (alle
-        Teilnehmer werden getrennt) und meldet das dem Hauptfenster (Diplome)."""
+        Teilnehmer werden getrennt) und meldet das dem Hauptfenster (Diplome).
+        `closing`: das Programm endet; dann kein Schlusszeichen und kein Diplom-Fenster,
+        das gleich wieder verschwände (neue Siegel zeigt der nächste Start)."""
         if self.run_active:
-            self.stop_run()
+            self.stop_run(closing=closing)
         if self.server is not None:
             self.server.stop()
         self.server = None
@@ -894,7 +896,8 @@ class NetworkModeFrame:
         self.trainer_status_var.set(tr("Sitzung geschlossen."))
         self._lock_role()
         self._refresh_table()
-        self.session_closed()
+        if not closing:
+            self.session_closed()
 
     def _on_server_event(self, event):
         self._handle_server_event(event)
@@ -1188,9 +1191,10 @@ class NetworkModeFrame:
         if self.listen_var.get() or self.run_speaker:
             self._play_here(self.item)
 
-    def stop_run(self):
+    def stop_run(self, closing: bool = False):
         """Trainer: beendet den Durchgang, schickt allen das Ende samt Schlusszeichen
-        und protokolliert ihn."""
+        und protokolliert ihn. `closing`: ohne Schlusszeichen am eigenen Lautsprecher
+        (das Programm endet)."""
         self.close_item()
         if self.run_continuous:
             self._stop_stream()
@@ -1202,7 +1206,7 @@ class NetworkModeFrame:
             spec = self._host_spec()
             self.server.broadcast({"type": "end", "signs": self.run_signs, "wpm": wpm, **band_fields(spec),
                                    "silent": self.run_speaker})
-            if self.run_signs and (self.listen_var.get() or self.run_speaker):
+            if self.run_signs and (self.listen_var.get() or self.run_speaker) and not closing:
                 self._play_signs(END_TEXT, wpm, None, spec)
             self._log_led_run(wpm)
         self.start_button.config(text=tr("Start (F5)"))
@@ -2422,7 +2426,7 @@ class NetworkModeFrame:
         """Programmende: Sitzung schließen bzw. Verbindung trennen und alle
         geplanten Aufrufe abbrechen."""
         if self.server is not None:
-            self.close_session()
+            self.close_session(closing=True)
         if self.client is not None:
             self.client.close()
             self.client = None

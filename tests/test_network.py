@@ -1177,6 +1177,22 @@ class NetworkTabTest(unittest.TestCase):
         self.trainer.close_session()
         self.assertEqual(closed, [True])
 
+    def test_closing_the_program_with_an_open_session_stays_quiet(self):
+        """Programmende mit offener Sitzung und laufendem Durchgang: kein Schlusszeichen, kein
+        Diplom-Fenster, das gleich wieder weg wäre; der Durchgang wird trotzdem beendet und vermerkt."""
+        closed = []
+        self.trainer.session_closed = lambda: closed.append(True)
+        self.trainer.listen_var.set(True)
+        self.connect()
+        self.start_custom("KM\n")
+        self.trainer.run_signs = True  # Schlusszeichen gewünscht (ohne Startzeichen, das den Test bremste)
+        with mock.patch.object(self.trainer, "_play_signs") as signs:
+            self.trainer.on_close()
+        signs.assert_not_called()
+        self.assertEqual(closed, [])
+        self.assertFalse(self.trainer.run_active)
+        self.assertEqual([r["role"] for r in db.results()], ["trainer"])  # Clubabend-Zählung bleibt
+
     def test_trainer_alone_is_no_club_night(self):
         self.trainer.port_var.set(free_port())
         self.trainer.open_session()
