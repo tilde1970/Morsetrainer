@@ -421,11 +421,14 @@ class ScrollableFrame:
 
     def _on_xscroll(self, first, last):
         """Waagerechte Scrollleiste nur zeigen, wenn der Inhalt nicht ganz hineinpasst."""
-        self.xscroll.set(first, last)
-        if float(first) <= 0.0 and float(last) >= 1.0:
-            self.xscroll.pack_forget()
-        elif not self.xscroll.winfo_ismapped():
-            self.xscroll.pack(side="bottom", fill="x", before=self.canvas)
+        try:
+            self.xscroll.set(first, last)
+            if float(first) <= 0.0 and float(last) >= 1.0:
+                self.xscroll.pack_forget()
+            elif not self.xscroll.winfo_ismapped():
+                self.xscroll.pack(side="bottom", fill="x", before=self.canvas)
+        except tk.TclError:
+            pass  # Fenster schon zerstört
 
     def _reveal_x(self, left, right):
         """Den Bereich von `left` bis `right` (im Inhalt) waagerecht ins Bild rollen."""
@@ -444,11 +447,14 @@ class ScrollableFrame:
 
     def _on_scroll(self, first, last):
         """Scrollleiste nur zeigen, wenn der Inhalt nicht ganz hineinpasst."""
-        self.scroll.set(first, last)
-        if float(first) <= 0.0 and float(last) >= 1.0:
-            self.scroll.pack_forget()
-        elif not self.scroll.winfo_ismapped():
-            self.scroll.pack(side="right", fill="y", before=self.canvas)
+        try:
+            self.scroll.set(first, last)
+            if float(first) <= 0.0 and float(last) >= 1.0:
+                self.scroll.pack_forget()
+            elif not self.scroll.winfo_ismapped():
+                self.scroll.pack(side="right", fill="y", before=self.canvas)
+        except tk.TclError:
+            pass  # Fenster schon zerstört
 
     def _bind_wheel(self, active: bool):
         """Mausrad global an diesen Rollbereich binden (Maus darüber) bzw. lösen;
