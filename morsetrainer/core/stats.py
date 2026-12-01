@@ -537,6 +537,12 @@ def clock_ahead(now=None):
     return latest if latest.tzinfo is None and latest > now + CLOCK_TOLERANCE else None
 
 
+def _local_time(moment: datetime) -> datetime:
+    """`moment` in Ortszeit ohne Zeitzone, wie alle gespeicherten Zeitpunkte (ein von Hand
+    oder fremd eingetragener mit Zeitzone ließe sich sonst nicht mit den anderen vergleichen)."""
+    return moment.astimezone().replace(tzinfo=None) if moment.tzinfo is not None else moment
+
+
 def _char_events(since: datetime, completed_only: bool = False):
     """(Startzeit, Modus, Zeile) aller Zeichen-Zeilen der Durchgänge ab
     `since`, ohne selbst bewertete Sitzungen und Klartext (zählen nicht für
@@ -551,8 +557,7 @@ def _char_events(since: datetime, completed_only: bool = False):
             start = datetime.fromisoformat(session.config["start_time"])
         except (KeyError, TypeError, ValueError):
             continue
-        if start.tzinfo is not None:  # von Hand eingetragen: in Ortszeit wie alle anderen
-            start = start.astimezone().replace(tzinfo=None)
+        start = _local_time(start)
         for obj in session.events:
             if obj.get("type") == "char" and "char" in obj:
                 yield start, session.config.get("mode"), obj
@@ -953,16 +958,18 @@ def load_history(min_total: int = 1):
     for session in db.sessions():
         config, summary = session.config, session.summary
         if (not config or not summary or not summary.get("total")
-                or summary["total"] < min_total or config.get("self_assessed")
-                or config.get("in_history") is False):
+                or config.get("self_assessed") or config.get("in_history") is False):
             continue
         try:
+            total = int(summary["total"])  # von Hand als Text eingetragen: ValueError statt Abbruch beim Vergleich
+            if total < min_total:
+                continue
             history.append({
-                "time": datetime.fromisoformat(config["start_time"]),
+                "time": _local_time(datetime.fromisoformat(config["start_time"])),
                 "mode": config["mode"],
                 "accuracy_pct": float(summary["accuracy_pct"]),
                 "wpm": session_effective_wpm(config, summary),
-                "total": int(summary["total"]),
+                "total": total,
             })
         except (KeyError, TypeError, ValueError):
             continue
@@ -972,7 +979,7 @@ def load_history(min_total: int = 1):
             continue
         try:
             history.append({
-                "time": datetime.fromisoformat(obj["time"]),
+                "time": _local_time(datetime.fromisoformat(obj["time"])),
                 "mode": obj["mode"],
                 "accuracy_pct": float(obj["accuracy_pct"]),
                 "wpm": int(obj["wpm"]),

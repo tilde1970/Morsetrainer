@@ -133,6 +133,19 @@ class StatsRobustnessTest(unittest.TestCase):
         self.assertIsNone(session.finalize())
         self.assertEqual(stats.load_all_time()["K"]["good"], 1)
 
+    def test_history_survives_timezone_and_text_total(self):
+        """Von Hand oder fremd eingetragene Zeitpunkte mit Zeitzone und ein total als Text
+        dürfen den Verlauf nicht abbrechen."""
+        for moment in ("2026-11-01T10:00:00", "2026-11-02T10:00:00+02:00"):
+            db.add_result({"time": moment, "mode": "contest", "correct": 1, "total": 2, "accuracy_pct": 50.0,
+                           "wpm": 20})
+        tests.write_session([{"type": "config", "mode": "group", "wpm": 20, "start_time": "2026-11-03T12:00:00"},
+                             {"type": "summary", "total": "12", "accuracy_pct": 90.0}])
+        history = stats.load_history()
+        self.assertEqual(len(history), 3)  # zwei Ergebnisse, dazu die Sitzung mit total "12" (zählt als 12)
+        self.assertTrue(all(entry["time"].tzinfo is None for entry in history))
+        self.assertEqual(len(stats.load_history(min_total=20)), 2)  # die Sitzung ist zu kurz, die Ergebnisse nicht
+
     def test_history_skips_session_without_summary(self):
         done = stats.SessionStats("group", "KM", 20, 600)
         done.record_char("K", "K", True, 0.5, 20.0)
