@@ -194,6 +194,7 @@ class SequenceModeFrame(DailyModeMixin):
         self.band_tracked = False  # Durchgang begann mit Bandbedingungen
         self.band_pitch = None  # Tonhöhe beim Start, für die Einstufung
         self.repeat_pending = False
+        self.play_token = 0  # zählt die Wiedergaben; nur das Ende der letzten gilt
         self.deadline = None   # time.time(), ab der keine neue Sequenz mehr kommt
         self.session_id = 0    # damit ein alter Timer keine neue Sitzung anzeigt
 
@@ -854,7 +855,11 @@ class SequenceModeFrame(DailyModeMixin):
             self.root.focus_set()
             self._set_head_buttons()
         dur_ms = int(len(samples) / SAMPLE_RATE * 1000) + 150 + int(AUDIO_LATENCY * 1000)
-        self._later(dur_ms, on_done or self.on_playback_done)
+        # Ein neues Abspielen (Wiederholen mitten im Ton) macht das Ende des
+        # alten ungültig, sonst würde die Antwort schon im Ton gewertet.
+        self.play_token += 1
+        token = self.play_token
+        self._later(dur_ms, lambda: token == self.play_token and (on_done or self.on_playback_done)())
 
     def _play(self, samples) -> bool:
         """Spielt `samples`; scheitert die Tonausgabe, endet der Durchgang

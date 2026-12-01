@@ -699,6 +699,28 @@ class CallsignTest(AppTestCase):
         self.assertFalse(calls._validate_settings())
 
 
+class RepeatDuringToneTest(AppTestCase):
+    def test_repeat_in_the_tone_cancels_the_old_playback_end(self):
+        """Leertaste mitten im Ton: nur das Ende der letzten Wiedergabe öffnet die Eingabe."""
+        g = self.mode("Gruppen")
+        g.style_var.set(sq.COPY)
+        later = []
+        with mock.patch.object(sq.audio, "play"), mock.patch.object(g, "_later", lambda ms, cb, *a: later.append(cb)):
+            g.start()
+            g.current_sequence = "KMR"
+            later.clear()
+            g.play_current()
+            g.waiting_for_input = False
+            g.input_open = True
+            g.repeat_sequence()  # Wiederholen, bevor der erste Ton zu Ende ist
+            self.assertEqual(len(later), 2)
+            later[0]()  # Ende der ersten Wiedergabe: veraltet
+            self.assertFalse(g.waiting_for_input)
+            later[1]()
+            self.assertTrue(g.waiting_for_input)
+        g.stop()
+
+
 class RufzTest(AppTestCase):
     def _answer(self, g, call, typed):
         g.current_sequence, g.attempts, g.replayed, g.repeat_pending = call, 0, False, False
