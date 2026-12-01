@@ -315,6 +315,36 @@ class AppErrorTest(AppTestCase):
         destroy.assert_called_once()
         self.assertIn("Reiter kaputt", errorlog.LOG_FILE.read_text(encoding="utf-8"))
 
+    def test_close_runs_only_once(self):
+        """Ein zweites Strg+Q in einem Dialog innerhalb von on_close startet es nicht erneut."""
+        with mock.patch.object(app_module.db, "close") as closed, \
+                mock.patch.object(self.root, "destroy") as destroy:
+            self.app.on_close()
+            self.app.on_close()
+        closed.assert_called_once()
+        destroy.assert_called_once()
+
+    def test_close_during_import_message_keeps_imported_files(self):
+        """Strg+Q in der Meldung „Daten eingelesen“ darf die eingelesenen Dateien nicht überschreiben."""
+        saved = mock.Mock()
+        self.app._save_state_or_warn = saved
+        seen = []
+
+        def message(*args, **kwargs):
+            self.app.on_close()  # Strg+Q, während die Meldung steht
+            seen.append(True)
+
+        with mock.patch.object(app_module.instances, "others", return_value=0), \
+                mock.patch.object(app_module.dialog, "askyesno", return_value=True), \
+                mock.patch.object(app_module.dialog, "showinfo", side_effect=message), \
+                mock.patch.object(app_module.backup, "read_info", return_value={"created": "x", "version": "2"}), \
+                mock.patch.object(app_module.backup, "import_data"), \
+                mock.patch.object(self.root, "destroy") as destroy:
+            self.app._read_import("/irgendwo/sicherung.zip")
+        self.assertEqual(seen, [True])
+        saved.assert_not_called()
+        destroy.assert_called_once()
+
     def test_close_writes_the_database_back_before_a_hard_exit(self):
         with mock.patch.object(app_module.db, "close") as closed, mock.patch.object(self.root, "destroy"):
             self.app.on_close()

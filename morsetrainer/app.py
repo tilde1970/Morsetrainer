@@ -313,6 +313,8 @@ class MorseTrainerApp:
         # „Fällige gezielt üben“: (Zeichensatz davor, erweiterter Zeichensatz);
         # nach dem Durchgang kommt der alte zurück, siehe _handle_mode_stop.
         self.drill_restore = None
+        self.closing = False  # on_close läuft schon (ein Dialog darin darf es nicht erneut auslösen)
+        self.keep_files_on_close = False  # Sicherung eingelesen: beim Beenden nichts darüberschreiben
         self.restart_args = None  # nach einem Update: neu starten mit diesen Argumenten
         self.restart_command = None  # „Jetzt neu starten“ (Sprache, Kontrast): dieser Befehl
         self.groups_offered = set()  # Lektionen, für die der Gruppen-Hinweis schon kam
@@ -990,6 +992,7 @@ class MorseTrainerApp:
             dialog.showerror(tr("Daten einlesen"), tr("Einlesen fehlgeschlagen:\n{error}").format(error=exc),
                                  parent=self.root)
             return
+        self.keep_files_on_close = True  # schon während der Meldung: Strg+Q darin darf nichts überschreiben
         dialog.showinfo(tr("Daten einlesen"), tr(
             "Daten eingelesen. Das Programm beendet sich jetzt; beim nächsten Start gelten die eingelesenen "
             "Einstellungen."), parent=self.root)
@@ -2929,6 +2932,10 @@ class MorseTrainerApp:
         # Einstellungen dieses Laufs würden die eingelesenen überschreiben.
         """Programmende: Tagesübung abbrechen, Übungszeit und Einstellungen
         speichern (außer `keep_files`), alle Reiter schließen, Fenster zu."""
+        if self.closing:
+            return
+        self.closing = True
+        keep_files = keep_files or self.keep_files_on_close
         saving = () if keep_files else (self._record_practice, self._save_state_or_warn)
         for step in (lambda: self.daily.abort(quiet=True), *saving,
                      *(mode.on_close for mode in self.modes),
