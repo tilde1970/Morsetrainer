@@ -642,6 +642,19 @@ class DailyRunnerTest(AppTestCase):
         self.assertTrue(daily.load()["days"][date.today().isoformat()][daily.EXTRA])
 
     def _extra_qso(self):
+        """Zusatz-QSO starten; sein Wiedergabe-Thread läuft gegen einen stillen Strom (ohne den
+        Mock bräche er in der Ton-Attrappe der Tests mit TypeError ab und füllte die Ausgabe)."""
+        import contextlib
+        from morsetrainer.modes import qso_mode
+
+        class FakeStream:
+            latency = 0.0
+
+            def write(self, block):
+                time.sleep(0.001)  # nicht schneller als nötig durchlaufen
+        patch = mock.patch.object(qso_mode.audio, "output_stream", lambda: contextlib.nullcontext(FakeStream()))
+        patch.start()
+        self.addCleanup(patch.stop)
         self.app.lesson_var.set(45)
         self.runner.start_extra((daily.QSO_HEAD, 7))
         return self.runner.blocks[0]
