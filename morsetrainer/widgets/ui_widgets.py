@@ -244,6 +244,7 @@ def focus_keeper(root):
 
 # Abstand zum Rand, wenn ein Bedienelement in Sicht gerollt wird (Pixel).
 FOCUS_MARGIN = 8
+NATURAL_PROBE_WIDTH = 10000  # so breit, dass kein umbrechender Text mehr umbricht (natural_width)
 
 
 class ScrollableFrame:
@@ -254,12 +255,16 @@ class ScrollableFrame:
     def __init__(self, parent):
         self.canvas = tk.Canvas(parent, highlightthickness=0, borderwidth=0, background=theme.BG)
         self.scroll = ttk.Scrollbar(parent, orient="vertical", command=self.canvas.yview)
-        self.canvas.config(yscrollcommand=self._on_scroll)
+        # Waagerecht nur, wenn der Inhalt breiter ist als das Fenster (schmaler Bildschirm, große Schrift).
+        self.xscroll = ttk.Scrollbar(parent, orient="horizontal", command=self.canvas.xview)
+        self.canvas.config(yscrollcommand=self._on_scroll, xscrollcommand=self._on_xscroll)
         self.canvas.pack(side="left", fill="both", expand=True)
         self.inner = ttk.Frame(self.canvas)
-        window = self.canvas.create_window((0, 0), window=self.inner, anchor="nw")
-        self.inner.bind("<Configure>", lambda e: self.canvas.config(scrollregion=self.canvas.bbox("all")))
-        self.canvas.bind("<Configure>", lambda e: self.canvas.itemconfigure(window, width=e.width))
+        self._window = self.canvas.create_window((0, 0), window=self.inner, anchor="nw")
+        self.min_width = 0
+        self.inner.bind("<Configure>", lambda e: (self.canvas.config(scrollregion=self.canvas.bbox("all")),
+                                                  self._fit_inner_width()))
+        self.canvas.bind("<Configure>", lambda e: self._fit_inner_width())
         self.canvas.bind("<Enter>", lambda e: self._bind_wheel(True))
         self.canvas.bind("<Leave>", lambda e: self._bind_wheel(False))
         self.canvas.bind("<Destroy>", lambda e: self._bind_wheel(False), add="+")
@@ -324,6 +329,8 @@ class ScrollableFrame:
             if bottom < both <= top + self.canvas.winfo_height() - 2 * FOCUS_MARGIN:
                 bottom = both
         self._reveal(top, bottom)
+        left = widget.winfo_rootx() - self.inner.winfo_rootx()
+        self._reveal_x(left, left + widget.winfo_width())
 
     def keep_focus_in_view(self) -> None:
         """Nach einer anderen Schriftgröße oder Fenstergröße das Element mit
@@ -373,6 +380,57 @@ class ScrollableFrame:
         else:
             return
         self.canvas.yview_moveto(max(target, 0) / total)
+
+    def _fit_inner_width(self) -> None:
+        """Inhalt so breit wie der sichtbare Teil, aber nie schmaler als
+        `min_width`: Sonst würde er gestaucht und abgeschnitten."""
+        try:
+            if self.canvas.winfo_width() <= 1 and not self.min_width:
+                return  # noch nicht angeordnet: der Inhalt behält seine natürliche Breite
+            width = max(self.canvas.winfo_width(), self.min_width)
+            self.canvas.itemconfigure(self._window, width=width)
+        except tk.TclError:
+            pass  # Fenster schon zerstört
+
+    def natural_width(self) -> int:
+        """Breite, die der Inhalt von sich aus braucht. Gemessen bei sehr breitem
+        Rahmen: Umbrechende Texte richten sich nach der Breite ihres Rahmens, bei
+        einem schmalen läge der Wert sonst zu niedrig."""
+        self.min_width = NATURAL_PROBE_WIDTH
+        self._fit_inner_width()
+        self.inner.update_idletasks()
+        width = self.inner.winfo_reqwidth()
+        self.min_width = 0
+        self._fit_inner_width()
+        return width
+
+    def set_min_width(self, width: int) -> None:
+        """Ist der sichtbare Teil schmaler als `width`, rollt der Inhalt waagerecht."""
+        self.min_width = width
+        self._fit_inner_width()
+
+    def _on_xscroll(self, first, last):
+        """Waagerechte Scrollleiste nur zeigen, wenn der Inhalt nicht ganz hineinpasst."""
+        self.xscroll.set(first, last)
+        if float(first) <= 0.0 and float(last) >= 1.0:
+            self.xscroll.pack_forget()
+        elif not self.xscroll.winfo_ismapped():
+            self.xscroll.pack(side="bottom", fill="x", before=self.canvas)
+
+    def _reveal_x(self, left, right):
+        """Den Bereich von `left` bis `right` (im Inhalt) waagerecht ins Bild rollen."""
+        total = self.inner.winfo_width()
+        visible = self.canvas.winfo_width()
+        if total <= visible or visible <= 1:
+            return
+        shown_left = self.canvas.canvasx(0)
+        if left - FOCUS_MARGIN < shown_left:
+            target = left - FOCUS_MARGIN
+        elif right + FOCUS_MARGIN > shown_left + visible:
+            target = min(right + FOCUS_MARGIN - visible, left - FOCUS_MARGIN)
+        else:
+            return
+        self.canvas.xview_moveto(max(target, 0) / total)
 
     def _on_scroll(self, first, last):
         """Scrollleiste nur zeigen, wenn der Inhalt nicht ganz hineinpasst."""

@@ -59,6 +59,7 @@ DEFAULT_PRESET = "light"
 SETTINGS_VERSION = 2
 # Höchstens dieser Anteil der Bildschirmhöhe; was nicht passt, wird gescrollt.
 WINDOW_MAX_SCREEN_SHARE = 0.85
+WINDOW_MARGIN_X = 60  # Rand, den das Fenster neben dem Bildschirmrand lässt (Rahmen, Leisten)
 # So oft schaut das Fenster, ob das Probehören zu Ende ist.
 PREVIEW_POLL_MS = 200
 # Lautstärke der Störgeräusche gegenüber den Zeichen, in Prozent.
@@ -489,8 +490,11 @@ class BandSettings:
         erlaubt; der Rest ist mit der Scrollleiste erreichbar."""
         self.window.update_idletasks()
         limit = int(self.window.winfo_screenheight() * WINDOW_MAX_SCREEN_SHARE) - self.bottom.winfo_reqheight()
-        self.scroller.canvas.config(width=self.content.winfo_reqwidth(),
-                                    height=min(self.content.winfo_reqheight(), limit))
+        need = self.scroller.natural_width()
+        width = min(need, self.window.winfo_screenwidth() - WINDOW_MARGIN_X)
+        self.scroller.set_min_width(need if need > width else 0)
+        self.window.update_idletasks()
+        self.scroller.canvas.config(width=width, height=min(self.content.winfo_reqheight(), limit))
 
     def refit(self) -> None:
         """Nach einer anderen Schriftgröße bei offenem Fenster: wieder so

@@ -1470,16 +1470,20 @@ class MorseTrainerApp:
         wie der Bildschirm: Ist es zu breit, rutschen die Hinweise unter ihre
         Zeile; ist es zu hoch, rollt der Inhalt (Knöpfe bleiben unten)."""
         window, body = self.settings_window, self.settings_body
+        scroller = self.settings_scroller
         self._place_settings_hints(below=False)
         window.update_idletasks()
         max_width = window.winfo_screenwidth() - SCREEN_MARGIN_X
-        if body.winfo_reqwidth() > max_width:
+        need = scroller.natural_width()
+        if need > max_width:
             self._place_settings_hints(below=True)
             window.update_idletasks()
+            need = scroller.natural_width()
+        scroller.set_min_width(need if need > max_width else 0)  # sonst rollt der Rest waagerecht
+        window.update_idletasks()
         max_height = (int(window.winfo_screenheight() * SETTINGS_MAX_SCREEN_SHARE)
                       - self.settings_bottom.winfo_reqheight())
-        self.settings_scroller.canvas.config(width=min(body.winfo_reqwidth(), max_width),
-                                             height=min(body.winfo_reqheight(), max_height))
+        scroller.canvas.config(width=min(need, max_width), height=min(body.winfo_reqheight(), max_height))
         window.geometry("")  # wieder die natürliche Größe, auch nach einer früheren Schriftgröße
         self.settings_scroller.keep_focus_in_view()
 

@@ -67,6 +67,48 @@ class FontScaleTest(AppTestCase):
                 self.assertTrue(in_view(scroller, target), (text, percent, "nachher"))
             closer()
 
+    def test_settings_windows_fit_a_narrow_screen_and_scroll_sideways(self):
+        """Auf schmalem Bildschirm bei 200 % ist kein Fenster breiter als der
+        Bildschirm, und was rechts hinausragt, ist waagerecht erreichbar."""
+        app = self.app
+        self.root.deiconify()
+        self.root.update()
+        for opener, closer, get in (
+                (app.open_settings, app.close_settings, lambda: (app.settings_window, app.settings_scroller)),
+                (app.band_settings.open_window, app.band_settings.close_window,
+                 lambda: (app.band_settings.window, app.band_settings.scroller))):
+            opener()
+            self.addCleanup(closer)
+            window, scroller = get()
+            with mock.patch.object(window, "winfo_screenwidth", return_value=800):
+                app.set_font_scale(200)
+                self.root.update()
+                window.update()
+                canvas = scroller.canvas
+                self.assertLessEqual(int(canvas.cget("width")), 800 - 40)
+                self.assertGreater(scroller.inner.winfo_reqwidth(), canvas.winfo_width())  # es ragt wirklich hinaus
+                self.assertTrue(scroller.xscroll.winfo_ismapped())
+                # Ein Element rechts außen kommt mit show() ins Bild (passt es nicht ganz, zählt sein Anfang),
+                # und ganz nach rechts gerollt ist das Ende des Inhalts zu sehen.
+                leaves = [w for w in self._descendants(scroller.inner)
+                          if w.winfo_viewable() and w.winfo_class() in ("TCheckbutton", "TLabel", "TRadiobutton")]
+                widest = max(leaves, key=lambda w: w.winfo_rootx() - scroller.inner.winfo_rootx() + w.winfo_width())
+                scroller.show(widest)
+                window.update()
+                left = widest.winfo_rootx() - scroller.inner.winfo_rootx()
+                shown = canvas.canvasx(0)
+                self.assertTrue(left + widest.winfo_width() <= shown + canvas.winfo_width() or left >= shown)
+                canvas.xview_moveto(1.0)
+                window.update()
+                self.assertGreaterEqual(canvas.canvasx(0) + canvas.winfo_width(), scroller.inner.winfo_width() - 1)
+            app.set_font_scale(100)
+            closer()
+
+    def _descendants(self, widget):
+        for child in widget.winfo_children():
+            yield child
+            yield from self._descendants(child)
+
     def test_zoom_keys_and_reset(self):
         default, status = self.size("TkDefaultFont"), self.size(theme.STATUS)
         self.app.zoom(1)
