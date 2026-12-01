@@ -131,9 +131,12 @@ class TrainerServer:
         self._start_discovery()
 
     def _start_discovery(self) -> None:
-        """Antwortet auf die Suche der Teilnehmer. Ist der Port belegt (etwa
-        zweiter Trainer auf demselben Rechner), geht es ohne: Teilnehmer
-        geben dann die Adresse von Hand ein."""
+        """Antwortet auf die Suche der Teilnehmer. Ist der Port belegt, geht es
+        ohne: Teilnehmer geben dann die Adresse von Hand ein. Mit
+        SO_REUSEADDR gelingt unter Linux aber auch ein zweites bind auf den
+        UDP-Port: Zwei Trainer auf einem Rechner antworten dann beide auf die
+        Suche (per Broadcast; die Anfrage an 127.0.0.1 erreicht nur einen). Der
+        TCP-Port ist davon nicht betroffen (dort scheitert das zweite bind)."""
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
