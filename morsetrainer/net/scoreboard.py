@@ -351,7 +351,8 @@ class Scoreboard:
                     cells.append("")
             writer.writerow([_cell(name), f"{share:.0f}", f"{data['correct_items']}/{data['items']}",
                              "–" if name in self.paper else f"{data['fluent_items']}/{data['items']}", latency,
-                             format_confusions(self.confusions(3, name)), format_weak(self.weak_chars(3, name))]
+                             _cell(format_confusions(self.confusions(3, name))),
+                             _cell(format_weak(self.weak_chars(3, name)))]
                             + [_cell(cell) for cell in cells])
         return out.getvalue()
 

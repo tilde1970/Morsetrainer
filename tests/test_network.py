@@ -181,6 +181,16 @@ class ScoreboardTest(unittest.TestCase):
         self.assertTrue(any(line.startswith("'=SUM(A1);") for line in lines), lines)
         self.assertTrue(any(line.startswith("ANNA;") for line in lines), lines)
 
+    def test_csv_error_columns_never_start_like_a_formula(self):
+        """„häufigste Fehler“ und „schwächste Zeichen“ beginnen bei = + - mit dem Zeichen selbst:
+        Excel läse sie als Formel und zeigte #NAME?."""
+        board = Scoreboard()
+        for n in range(1, 4):
+            board.add_item(n, "=", {"ANNA"})
+            board.record("ANNA", n, "K", 1.0)
+        line = board.csv_text(("N", "%", "ok", "fl", "s", "e", "w")).splitlines()[1].split(";")
+        self.assertEqual(line[5:7], ["'=→K 3×", "'= 100% (3)"])
+
     def test_paper_counts_without_timing(self):
         board = Scoreboard()
         for n in range(1, 11):
