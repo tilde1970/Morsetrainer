@@ -492,6 +492,13 @@ class BandSettings:
         self.scroller.canvas.config(width=self.content.winfo_reqwidth(),
                                     height=min(self.content.winfo_reqheight(), limit))
 
+    def refit(self) -> None:
+        """Nach einer anderen Schriftgröße bei offenem Fenster: wieder so
+        breit und hoch wie der Inhalt, sonst schnitte er rechts ab."""
+        if self.window is not None:
+            self._fit_window()
+            self.window.geometry("")
+
     def close_window(self) -> None:
         """Schließt das Fenster und gibt den Fokus zurück, etwa an das
         Eingabefeld eines laufenden Durchgangs."""

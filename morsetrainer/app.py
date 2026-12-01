@@ -1425,6 +1425,8 @@ class MorseTrainerApp:
                 self._set_version_text()
             self._fit_window()
             self._fit_settings()
+            if getattr(self, "band_settings", None) is not None:
+                self.band_settings.refit()
         self.zoom_box.set(f"{theme.scale()} %")
 
     def _fit_window(self) -> None:

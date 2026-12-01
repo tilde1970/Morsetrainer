@@ -931,6 +931,20 @@ class CentralSettingsTest(AppTestCase):
         self.assertEqual(settings.spec(), {"levels": {"noise": 0.7, "ssb": 0.2}, "gain": 0.8})
         self.assertIn("SSB-QRM 20 %", self.app.band_summary_var.get())
 
+    def test_open_window_grows_with_the_font(self):
+        """Wird die Schrift bei offenem Fenster größer, wächst das Fenster mit,
+        statt den Inhalt rechts abzuschneiden."""
+        settings = self.app.band_settings
+        settings.open_window()
+        self.addCleanup(settings.close_window)
+        self.root.update()
+        narrow = int(settings.scroller.canvas.cget("width"))
+        self.app.set_font_scale(200)
+        self.root.update()
+        wide = int(settings.scroller.canvas.cget("width"))
+        self.assertGreater(wide, narrow)
+        self.assertGreaterEqual(wide, settings.content.winfo_reqwidth())
+
     def test_migrates_qso_panel_or_group_preset(self):
         settings = self.app.band_settings
         qso = {"noise": {"enabled": True, "level": 60}, "chirp": {"enabled": False, "level": 50}}
