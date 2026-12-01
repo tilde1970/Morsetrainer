@@ -462,7 +462,7 @@ def _clean_all_time(all_time: dict) -> dict:
     """Die Gesamtstatistik ohne Einträge, an denen Übernahme und Auswertung
     scheitern würden (von Hand geändert, kaputter Import, künftiges Format):
     Was kein Wörterbuch ist, entfällt; fehlende oder unbrauchbare Zahlenfelder
-    beginnen bei null."""
+    beginnen bei null; in `confusions` und `causes` bleiben nur ganze Zahlen ab null."""
     clean = {}
     for char, entry in all_time.items():
         if not isinstance(entry, dict):
@@ -478,7 +478,9 @@ def _clean_all_time(all_time: dict) -> dict:
             if key in entry and not _is_number(entry[key]):
                 del entry[key]
         for key in ("confusions", "causes"):
-            if not isinstance(entry.get(key), dict):
+            if isinstance(entry.get(key), dict):
+                entry[key] = {k: v for k, v in entry[key].items() if isinstance(k, str) and type(v) is int and v >= 0}
+            else:
                 entry.pop(key, None)
         clean[char] = entry
     return clean

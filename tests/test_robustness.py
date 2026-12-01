@@ -81,6 +81,18 @@ class StatsRobustnessTest(unittest.TestCase):
         session.finalize()
         self.assertEqual(stats.load_all_time()["K"]["good"], 1)
 
+    def test_wrong_values_in_confusions_do_not_break_the_session_end(self):
+        db.save_state("all_time", {"N": {"good": 1, "confusions": {"S": "1", "H": None, "B": -2, "6": True, "D": 3},
+                                         "causes": {"late": "x", "gap": 2.5, "ok": 1}}})
+        session = stats.SessionStats("single", "N", 20, 600)
+        session.record_char("N", "N", True, 0.5, 20.0)
+        self.assertIsNotNone(session.finalize())  # Nummer des Durchgangs, keine Ausnahme
+        entry = stats.load_all_time()["N"]
+        self.assertEqual(entry["confusions"], {"D": 3})
+        self.assertEqual(entry["causes"], {"ok": 1})
+        stats.all_time_char_rows(stats.load_all_time())
+        stats.top_confusions(stats.load_all_time())
+
     def test_unwritable_log_keeps_training(self):
         with mock.patch.object(db, "start_session", side_effect=db.Error("keine Schreibrechte")):
             session = stats.SessionStats("single", "K", 20, 600)
