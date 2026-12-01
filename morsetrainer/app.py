@@ -1451,14 +1451,16 @@ class MorseTrainerApp:
             hints = [hint for hint in row.winfo_children() if hint is not controls]
             controls.grid(row=0, column=0, rowspan=1 if below else max(1, len(hints)), sticky="w")
             line = 0
+
+            paragraph = theme.scaled(10)  # ein weiterer Hinweis ist ein eigener Absatz, keine Fortsetzung des ersten
             for hint in hints:
                 if below and not self._hint_text(hint):
                     hint.grid_remove()
                 elif below:
                     line += 1
-                    hint.grid(row=line, column=0, sticky="w", padx=0, pady=(2, 0))
+                    hint.grid(row=line, column=0, sticky="w", padx=0, pady=(2 if line == 1 else paragraph, 0))
                 else:
-                    hint.grid(row=line, column=1, sticky="w", padx=(theme.scaled(8), 0), pady=0)
+                    hint.grid(row=line, column=1, sticky="w", padx=(theme.scaled(8), 0), pady=(0 if line == 0 else paragraph, 0))
                     line += 1
 
     def _announce_settings_hints(self) -> None:

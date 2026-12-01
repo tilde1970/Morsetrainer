@@ -2583,6 +2583,27 @@ class UsabilityTest(AppTestCase):
                 self.assertEqual(len(used), len(set(used)), width)
         self.assertGreater(max(len([1 for r, *_ in cells() if r is row]) for row, _ in app.settings_hinted), 1)
 
+    def test_a_second_hint_stands_apart_from_the_first(self):
+        """Der zweite Hinweis einer Zeile (QSO im Ausklang: Kopfleiste) hängt nicht
+        wie eine Fortsetzung am ersten, neben wie unter den Bedienelementen."""
+        app = self.app
+        window = app.settings_window
+        for width in (4000, 1024):
+            with mock.patch.object(window, "winfo_screenwidth", return_value=width), \
+                    mock.patch.object(window, "winfo_screenheight", return_value=3000):
+                app.font_scale_var.set(200 if width < 2000 else 100)
+                app._fit_settings()
+                window.update_idletasks()
+                found = False
+                for row, controls in app.settings_hinted:
+                    hints = [h for h in row.winfo_children() if h is not controls and h.grid_info()]
+                    if len(hints) > 1:
+                        found = True
+                        first, second = (int(str(h.grid_info()["pady"]).split()[0]) for h in hints[:2])
+                        self.assertGreaterEqual(second, theme.scaled(10), width)
+                        self.assertLess(first, second, width)
+                self.assertTrue(found)
+
     def test_data_folder_button_opens_the_folder_or_names_it(self):
         app = self.app
 
