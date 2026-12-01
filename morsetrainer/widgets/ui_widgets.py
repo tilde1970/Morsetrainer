@@ -262,6 +262,7 @@ class ScrollableFrame:
         self.inner = ttk.Frame(self.canvas)
         self._window = self.canvas.create_window((0, 0), window=self.inner, anchor="nw")
         self.min_width = 0
+        self._companions: dict[str, list] = {}  # str(Widget) -> Texte, die mit ihm ins Bild sollen (companion())
         self.inner.bind("<Configure>", lambda e: (self.canvas.config(scrollregion=self.canvas.bbox("all")),
                                                   self._fit_inner_width()))
         self.canvas.bind("<Configure>", lambda e: self._fit_inner_width())
@@ -284,9 +285,18 @@ class ScrollableFrame:
             # hinzurollen holte das Antwortfeld oft wieder aus dem Bild.
             if widget.focus_get() is not widget:
                 return
-            self.show(widget)
+            self.show(widget, self._lowest_companion(widget))
         except tk.TclError:
             pass
+
+    def companion(self, widget, others) -> None:
+        """Texte (etwa Hinweise), die zu `widget` gehören und mit zu sehen sein
+        sollen, wenn der Tastaturfokus dorthin kommt."""
+        self._companions[str(widget)] = list(others)
+
+    def _lowest_companion(self, widget):
+        shown = [other for other in self._companions.get(str(widget), ()) if other.winfo_ismapped()]
+        return max(shown, key=lambda other: other.winfo_rooty(), default=None)
 
     def _follow_row(self, event):
         tree = event.widget

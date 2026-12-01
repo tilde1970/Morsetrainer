@@ -67,6 +67,33 @@ class FontScaleTest(AppTestCase):
                 self.assertTrue(in_view(scroller, target), (text, percent, "nachher"))
             closer()
 
+    def test_tab_to_a_setting_brings_its_hints_into_view(self):
+        """Kommt der Fokus per Tab zu einem Element mit Hinweisen darunter, rollt der
+        Einstellungsdialog auch sie ins Bild."""
+        app = self.app
+        self.root.deiconify()
+        self.root.update()
+        app.open_settings()
+        self.addCleanup(app.close_settings)
+        window, scroller = app.settings_window, app.settings_scroller
+        check = next(w for w in self._descendants(scroller.inner)
+                     if w.winfo_class() == "TCheckbutton" and "QSO oder Contest-Run" in str(w.cget("text")))
+        row = check.master.master
+        hints = [h for h in row.winfo_children() if h.winfo_class() == "TLabel" and h.winfo_ismapped()]
+        with mock.patch.object(window, "winfo_screenheight", return_value=700):
+            app.set_font_scale(150)
+            self.root.update()
+            window.update()
+            scroller.canvas.yview_moveto(0.0)
+            window.update()
+            check.focus_force()
+            window.update()
+            self.assertIs(window.focus_get(), check)
+            shown = scroller.canvas.canvasy(0)
+            low = max(h.winfo_rooty() - scroller.inner.winfo_rooty() + h.winfo_height() for h in hints)
+            self.assertLessEqual(low, shown + scroller.canvas.winfo_height())
+        app.set_font_scale(100)
+
     def test_settings_windows_fit_a_narrow_screen_and_scroll_sideways(self):
         """Auf schmalem Bildschirm bei 200 % ist kein Fenster breiter als der
         Bildschirm, und was rechts hinausragt, ist waagerecht erreichbar."""

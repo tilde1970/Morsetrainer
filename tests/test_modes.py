@@ -2,6 +2,7 @@
 aber ohne Ton; ohne Anzeige (kein $DISPLAY) werden sie übersprungen. Die
 Wiedergabe wird übersprungen: die Tests setzen den Zustand nach dem Ton
 direkt und rufen die Auswertung auf."""
+import re
 import gc
 import tempfile
 import threading
@@ -2599,7 +2600,7 @@ class UsabilityTest(AppTestCase):
                     hints = [h for h in row.winfo_children() if h is not controls and h.grid_info()]
                     if len(hints) > 1:
                         found = True
-                        first, second = (int(str(h.grid_info()["pady"]).split()[0]) for h in hints[:2])
+                        first, second = (int(re.findall(r"\d+", str(h.grid_info()["pady"]))[0]) for h in hints[:2])
                         self.assertGreaterEqual(second, theme.scaled(10), width)
                         self.assertLess(first, second, width)
                 self.assertTrue(found)

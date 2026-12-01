@@ -1465,7 +1465,8 @@ class MorseTrainerApp:
 
     def _announce_settings_hints(self) -> None:
         """Die Hinweise neben oder unter den Bedienelementen des Einstellungsfensters
-        mit vorlesen, sonst bleiben sie Blinden verborgen."""
+        mit vorlesen, sonst bleiben sie Blinden verborgen, und beim Hinrollen mit
+        ins Bild holen, sonst bleiben sie Sehbehinderten verborgen."""
         def controls_in(widget):
             for child in widget.winfo_children():
                 if announcer.widget_class(child) in announcer.ROLES:
@@ -1476,6 +1477,7 @@ class MorseTrainerApp:
             for control in controls_in(controls):
                 announcer.hint(control, lambda hints=hints: " ".join(
                     text for text in (self._hint_text(hint) for hint in hints) if text))
+                self.settings_scroller.companion(control, hints)  # und beim Hinrollen mit ins Bild
 
     @staticmethod
     def _hint_text(hint) -> str:
