@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 import tests  # noqa: F401  (Pfad und sounddevice-Attrappe)
-from morsetrainer.core import align, audio, db, stats, storage
+from morsetrainer.core import align, audio, db, errorlog, practice, review, stats, storage
 
 
 class StorageTest(unittest.TestCase):
@@ -92,6 +92,38 @@ class StatsRobustnessTest(unittest.TestCase):
         self.assertEqual(entry["causes"], {"ok": 1})
         stats.all_time_char_rows(stats.load_all_time())
         stats.top_confusions(stats.load_all_time())
+
+    def test_failed_saves_leave_a_quiet_entry_in_the_error_log(self):
+        """Gesperrte oder volle Datenbank: die Übung geht weiter, aber die Ursache steht im Protokoll
+        (leise, ohne Fenster „Unerwarteter Fehler“)."""
+        failing = db.Error("database is locked")
+        cases = (
+            ("log_result", lambda: stats.log_result("contest", 1, 2, 20), "add_result"),
+            ("practice.add", lambda: practice.add(60.0), "save_state"),
+            ("review._save_log", lambda: review._save_log([{"char": "K"}]), "save_state"),
+        )
+        for name, action, target in cases:
+            with self.subTest(name), mock.patch.object(db, target, side_effect=failing), \
+                    mock.patch.object(errorlog, "record") as record:
+                action()
+            record.assert_called_once()
+            self.assertIs(record.call_args.kwargs.get("quiet"), True)
+        empty = stats.SessionStats("single", "K", 20, 600)  # ohne Zeichen: wird wieder entfernt
+        with mock.patch.object(db, "delete_session", side_effect=failing), \
+                mock.patch.object(errorlog, "record") as record:
+            self.assertIsNone(empty.finalize())
+        record.assert_called_once()
+
+    def test_quiet_error_is_logged_but_not_reported(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(errorlog, "LOG_FILE", Path(folder) / "f.log"):
+            errorlog.take_unseen()
+            try:
+                raise db.Error("database is locked")
+            except db.Error:
+                import sys
+                errorlog.record(*sys.exc_info(), quiet=True)
+            self.assertIn("database is locked", errorlog.LOG_FILE.read_text(encoding="utf-8"))
+            self.assertEqual(errorlog.take_unseen(), 0)
 
     def test_unwritable_log_keeps_training(self):
         with mock.patch.object(db, "start_session", side_effect=db.Error("keine Schreibrechte")):

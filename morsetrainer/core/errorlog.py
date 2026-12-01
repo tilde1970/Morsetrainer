@@ -26,8 +26,10 @@ unseen = 0
 unwritten: Optional[str] = None
 
 
-def record(exc_type, exc, tb, version="") -> bool:
-    """Schreibt den Fehler ins Protokoll. False, wenn das nicht ging."""
+def record(exc_type, exc, tb, version="", quiet=False) -> bool:
+    """Schreibt den Fehler ins Protokoll. False, wenn das nicht ging. `quiet`: nur
+    protokollieren, das Hauptfenster meldet ihn nicht (erwartbare Fehler wie eine
+    gesperrte Datenbank, bei denen die Übung weitergeht)."""
     global unseen, unwritten
     text = "".join(traceback.format_exception(exc_type, exc, tb))
     try:
@@ -37,7 +39,8 @@ def record(exc_type, exc, tb, version="") -> bool:
         pass
     stamp = datetime.now().isoformat(sep=" ", timespec="seconds")
     with _lock:
-        unseen += 1
+        if not quiet:
+            unseen += 1
         try:
             mode = "w" if LOG_FILE.exists() and LOG_FILE.stat().st_size > MAX_BYTES else "a"
             with open(LOG_FILE, mode, encoding="utf-8") as fp:

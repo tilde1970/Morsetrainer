@@ -38,9 +38,10 @@ LOG_KEY (Zeichen, Tag, Bewertung, Anteil, Versuche, Tage seit der letzten
 Entscheidung, vorhergesagte Behaltenswahrscheinlichkeit "p", Fach davor
 und danach), höchstens LOG_MAX Einträge; zum späteren Vergleich von
 Vorhersage und Fach."""
+import sys
 from datetime import date, timedelta
 
-from morsetrainer.core import db, fsrs_shadow
+from morsetrainer.core import db, errorlog, fsrs_shadow
 from morsetrainer.core.morse import MORSE_CODE
 
 INTERVALS = (1, 2, 4, 8, 16, 32)  # Tage bis zur nächsten Wiederholung je Fach
@@ -189,7 +190,7 @@ def _save_log(new: list) -> None:
     try:
         db.save_state(LOG_KEY, (load_log() + new)[-LOG_MAX:])
     except (db.Error, OSError):
-        pass
+        errorlog.record(*sys.exc_info(), quiet=True)
 
 
 def update(per_char: dict, promote: bool = False, today=None, events=None, fast: bool = True) -> dict:

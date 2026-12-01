@@ -14,11 +14,12 @@ Durchgänge, auch welche Zeichen stattdessen getippt wurden ("confusions";
 "" = verpasst)."""
 import math
 import statistics
+import sys
 from datetime import datetime, timedelta
 from typing import Any, Optional
 
 from morsetrainer import DATA_DIR
-from morsetrainer.core import db
+from morsetrainer.core import db, errorlog
 from morsetrainer.core import review, tempo
 from morsetrainer.core.koch import SLOW_CHAR_WPM
 from morsetrainer.core.morse import display_text, sounds_similar
@@ -307,7 +308,7 @@ class SessionStats:
                 try:
                     db.delete_session(self.session_id)
                 except (db.Error, OSError):
-                    pass
+                    errorlog.record(*sys.exc_info(), quiet=True)
             return None
         summary = {
             "type": "summary", **self.summary(), "duration_s": self.duration_s, **(extra or {}),
@@ -923,7 +924,7 @@ def log_result(mode: str, correct: int, total: int, wpm: int, **extra) -> None:
     try:
         db.add_result(entry)
     except (db.Error, OSError):
-        pass
+        errorlog.record(*sys.exc_info(), quiet=True)  # fehlt später im Verlauf: wenigstens die Ursache steht im Protokoll
 
 
 def session_effective_wpm(config: dict, summary: dict) -> int:

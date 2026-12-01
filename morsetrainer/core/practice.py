@@ -4,10 +4,11 @@ Tage im Wochenstreifen (core/week.py).
 Gezählt wird die Zeit, in der irgendein Trainingsmodus läuft (zwischen
 Start und Stop), gespeichert als {"2026-09-26": Sekunden, …} in
 der Datenbank unter "practice". Die Gesamtstatistik zurückzusetzen lässt sie stehen."""
+import sys
 from datetime import date
 from typing import Optional
 
-from morsetrainer.core import db
+from morsetrainer.core import db, errorlog
 
 STATE_KEY = "practice"
 
@@ -31,7 +32,7 @@ def add(seconds: float, day: Optional[date] = None) -> None:
             data[key] = round(data.get(key, 0.0) + seconds, 1)
             db.save_state(STATE_KEY, data)
     except (db.Error, OSError):
-        pass
+        errorlog.record(*sys.exc_info(), quiet=True)  # die Übung geht weiter, die Ursache steht im Protokoll
 
 
 def seconds_on(data: dict, day: date) -> float:
