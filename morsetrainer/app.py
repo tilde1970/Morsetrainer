@@ -2858,7 +2858,9 @@ class MorseTrainerApp:
 
         def run():
             try:
-                result["version"], result["notes"] = update.latest_release(lang=i18n.LANG)
+                version, notes = update.latest_release(lang=i18n.LANG)
+                result["notes"] = notes
+                result["version"] = version  # zuletzt: _await_update_check wartet auf diesen Schlüssel
             except update.UpdateError:
                 result["version"] = None
             except Exception:

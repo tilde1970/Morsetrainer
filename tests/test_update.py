@@ -446,6 +446,21 @@ class StartupCheckTest(AppTestCase):
         self.root.update()
         self.assertEqual(self.app.update_button.winfo_manager(), "pack")
 
+    def test_check_result_is_complete_when_the_version_key_appears(self):
+        """_await_update_check wartet auf „version“: Die Neuerungen müssen vorher da sein,
+        sonst fehlen sie im Fenster, wenn die Abfrage genau dazwischen kommt."""
+        seen = {}
+
+        def await_check(result):
+            seen["result"] = result
+        with mock.patch.object(update, "latest_release", return_value=("99.0", "- **Neu:** etwas")), \
+                mock.patch.object(self.app, "_await_update_check", await_check):
+            self.app.check_for_update()
+            end = time.monotonic() + 3
+            while "version" not in seen.get("result", {}) and time.monotonic() < end:
+                time.sleep(0.01)
+        self.assertEqual(list(seen["result"]), ["notes", "version"])  # Reihenfolge des Eintragens
+
     def test_asks_again_after_a_week(self):
         self.app.update_declined = "99.0"
         self.app.update_declined_on = date.today() - timedelta(days=app_module.UPDATE_ASK_AGAIN_DAYS - 1)
