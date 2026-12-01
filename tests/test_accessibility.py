@@ -1566,6 +1566,34 @@ class VoiceLanguageTest(AppTestCase):
             self.app._dispatch_key(mock.Mock(keysym="F11", char=""))
             self.assertEqual(tone.call_count, 2)
 
+    def test_failing_synthesis_is_logged_once_and_plays_error_tone_when_asked(self):
+        """Stimme geladen, aber die Synthese scheitert: Eintrag im Fehlerprotokoll (nur der erste)
+        und bei ausdrücklicher Ansage (F9/F11) der Fehlerton statt Stille."""
+        import time
+        from morsetrainer.core import errorlog
+        from morsetrainer.widgets import announcer
+        instance = self.app.announcer
+        instance.synth_failure_logged = False
+        instance.clear_cache()
+
+        def say_and_wait(text, force):
+            done = []
+            instance.say(text, then=lambda: done.append(True), force=force)
+            end = time.monotonic() + 5
+            while not done and time.monotonic() < end:
+                self.root.update()
+                time.sleep(0.01)
+            self.assertTrue(done)
+        with mock.patch.object(instance, "available", return_value=None), \
+                mock.patch.object(instance.speaker(), "synth", side_effect=RuntimeError("onnx kaputt")), \
+                mock.patch.object(errorlog, "record") as record, \
+                mock.patch.object(announcer.sfx, "play_error") as tone:
+            say_and_wait("Erster Text", force=True)
+            say_and_wait("Zweiter Text", force=True)
+            say_and_wait("Dritter Text", force=False)
+        self.assertEqual(record.call_count, 1)  # nur der erste Fehler
+        self.assertEqual(tone.call_count, 2)  # beide ausdrücklichen Ansagen, nicht die dritte
+
 
 class FocusAnnounceTest(AnnouncerCase):
     """Fokus-Ansage: mit Tab ins Element gesprungen sagt es, was es ist und

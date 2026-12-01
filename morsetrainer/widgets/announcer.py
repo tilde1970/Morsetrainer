@@ -18,6 +18,7 @@ Erzeugt wird die Sprache in einem Hintergrund-Thread; die Oberfläche fragt
 mit after() nach, ob sie fertig ist (Tk darf nur aus seinem eigenen Thread
 bedient werden)."""
 import re
+import sys
 import threading
 import time
 import tkinter as tk
@@ -27,7 +28,7 @@ from typing import Optional
 import numpy as np
 
 from morsetrainer import i18n
-from morsetrainer.core import audio, sfx, speech
+from morsetrainer.core import audio, errorlog, sfx, speech
 from morsetrainer.core.morse import AUDIO_LATENCY, PROSIGN_KEYS, SAMPLE_RATE
 from morsetrainer.i18n import N_, number, tr
 from morsetrainer.widgets.tkcompat import CLASSIC, is_classic, is_enabled, is_selected, widget_class
@@ -90,6 +91,7 @@ class Announcer:
         self.token = 0
         self.speaking_until = 0.0  # time.time(), zu der die laufende Ansage endet
         self.done_token = 0  # token der zuletzt ganz abgespielten Ansage
+        self.synth_failure_logged = False  # erster Fehler der Sprachsynthese schon protokolliert
         self.recent = None  # (Text, time.time(), token) der letzten Ansage
         self.window_intro = None  # (Fenstername als Satz, time.time(), token)
         self.last_window = None  # (Fenster, time.time()): nicht doppelt ansagen
@@ -194,7 +196,8 @@ class Announcer:
                 thread.start()
         else:
             thread.start()
-        state = {"next": 0, "free_at": 0.0}  # nächstes Stück; wann das laufende zu Ende ist
+        # nächstes Stück; wann das laufende zu Ende ist; Fehlerton schon gespielt
+        state = {"next": 0, "free_at": 0.0, "error_played": False}
 
         def poll():
             if token != self.token:  # verdrängt: Ablauf nach der neuen Ansage freigeben
@@ -210,6 +213,9 @@ class Announcer:
                 return
             if index in results and time.time() >= state["free_at"] and not (index == 0 and _tone_playing()):
                 samples = results[index]
+                if samples is None and force and not state["error_played"]:
+                    state["error_played"] = True
+                    sfx.play_error()  # ausdrücklich verlangt (F9, F11), aber die Stimme versagt: hörbar melden
                 if samples is not None and len(samples):
                     audio.play_quietly(self._at_volume(samples))
                     state["free_at"] = time.time() + len(samples) / SAMPLE_RATE + (AUDIO_LATENCY if index == 0 else 0)
@@ -340,8 +346,9 @@ class Announcer:
             with _synth_lock:
                 try:
                     samples = self.speaker().synth(text, rate=rate)
-                except Exception:  # Stimme defekt: lieber still als abgestürzt
+                except Exception:  # Stimme defekt: lieber still als abgestürzt, aber nicht ohne Spur
                     samples = None
+                    self._log_synth_failure()
         if samples is not None:
             with _cache_lock:
                 self._take_cached(text)  # inzwischen von einem anderen Thread erzeugt
@@ -354,6 +361,13 @@ class Announcer:
                     self._cache[text] = samples
                     self._cache_size += size
         return samples
+
+    def _log_synth_failure(self) -> None:
+        """Den ersten Fehler der Sprachsynthese ins Fehlerprotokoll schreiben (spätere nicht:
+        sonst füllte jede Ansage die Datei)."""
+        if not self.synth_failure_logged:
+            self.synth_failure_logged = True
+            errorlog.record(*sys.exc_info())
 
     def clear_cache(self) -> None:
         """Zwischenspeicher leeren."""
