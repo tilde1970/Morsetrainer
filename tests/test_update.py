@@ -453,6 +453,13 @@ class StartupCheckTest(AppTestCase):
         self.app.update_declined_on = date.today() - timedelta(days=app_module.UPDATE_ASK_AGAIN_DAYS)
         self.check("99.0").assert_called_once()
 
+    def test_a_declined_date_in_the_future_does_not_silence_the_offer(self):
+        """„Später“ bei vorgehender Uhr gespeichert: nach dem Richtigstellen kommt das Angebot wieder."""
+        self.app.update_declined = "99.0"
+        self.app.update_declined_on = date.today() + timedelta(days=400)
+        self.check("99.0").assert_called_once()
+        self.assertFalse(self.app._update_recently_declined("99.0"))
+
     def test_footer_button_offers_again(self):
         self.check("99.0", outcome=updater_module.DECLINED)
         with mock.patch.object(self.app.updater, "offer", return_value=updater_module.STARTED) as offer:

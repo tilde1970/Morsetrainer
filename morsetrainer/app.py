@@ -2887,9 +2887,10 @@ class MorseTrainerApp:
 
     def _update_recently_declined(self, version: str) -> bool:
         """Hat der Nutzer diese Version vor weniger als UPDATE_ASK_AGAIN_DAYS
-        Tagen mit „Später“ abgelehnt?"""
+        Tagen mit „Später“ abgelehnt? Liegt das Datum in der Zukunft (Uhr ging beim
+        Ablehnen vor), gilt es nicht: Sonst käme das Angebot bis dahin nie wieder."""
         return (version == self.update_declined and self.update_declined_on is not None
-                and date.today() - self.update_declined_on < timedelta(days=UPDATE_ASK_AGAIN_DAYS))
+                and timedelta(0) <= date.today() - self.update_declined_on < timedelta(days=UPDATE_ASK_AGAIN_DAYS))
 
     def _show_update_available(self) -> None:
         """Fußzeile: „Version … verfügbar“ und der Knopf „Aktualisieren …“."""
