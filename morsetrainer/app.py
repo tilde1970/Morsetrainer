@@ -878,6 +878,7 @@ class MorseTrainerApp:
         for var in (self.lesson_var, self.wpm_var, self.freq_var, self.charset_var, self.farnsworth_enabled_var,
                     self.farnsworth_wpm_var):
             var.trace_add("write", lambda *_: self._show_header_summary())
+        self._announce_settings_hints()
         self._fit_settings()
         ttk.Separator(self.root).pack(fill="x", padx=10, pady=(4, 0))
 
@@ -1459,6 +1460,20 @@ class MorseTrainerApp:
                 else:
                     hint.grid(row=line, column=1, sticky="w", padx=(theme.scaled(8), 0), pady=0)
                     line += 1
+
+    def _announce_settings_hints(self) -> None:
+        """Die Hinweise neben oder unter den Bedienelementen des Einstellungsfensters
+        mit vorlesen, sonst bleiben sie Blinden verborgen."""
+        def controls_in(widget):
+            for child in widget.winfo_children():
+                if announcer.widget_class(child) in announcer.ROLES:
+                    yield child
+                yield from controls_in(child)
+        for row, controls in self.settings_hinted:
+            hints = [hint for hint in row.winfo_children() if hint is not controls]
+            for control in controls_in(controls):
+                announcer.hint(control, lambda hints=hints: " ".join(
+                    text for text in (self._hint_text(hint) for hint in hints) if text))
 
     @staticmethod
     def _hint_text(hint) -> str:

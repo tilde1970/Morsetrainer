@@ -1434,7 +1434,7 @@ class AnnouncerModesTest(AnnouncerCase):
             panel.refresh()
         self.assertEqual(panel.keys_hint.winfo_manager(), "pack")
         self.assertIn("Pfeil\u00a0links", str(panel.keys_hint.cget("text")))
-        self.assertEqual(self.announcer.describe(self.app.zoom_box).count("."), 1)
+        self.assertNotIn("..", self.announcer.describe(self.app.zoom_box))
         self.assertNotIn("..", self.app.statistics_spoken())
 
     def test_f11_during_a_tone_waits_for_its_end(self):
@@ -1688,7 +1688,31 @@ class FocusAnnounceTest(AnnouncerCase):
         from morsetrainer.widgets import announcer
         describe = announcer.describe
         self.assertEqual(describe(self.app.language_box), "Sprache / Language, Auswahl, Deutsch.")
-        self.assertEqual(describe(self.app.zoom_box), "Schriftgröße, Auswahl, 100 %.")
+        self.assertEqual(describe(self.app.zoom_box),
+                         "Schriftgröße, Auswahl, 100 %. Strg+Plus größer, Strg+Minus kleiner, Strg+0 normal.")
+
+    def test_settings_hints_are_spoken_with_their_element(self):
+        """Die Erklärtexte neben den Elementen des Einstellungsfensters werden mit
+        vorgelesen, auch wenn sie sich ändern; leere Hinweise sagen nichts."""
+        from morsetrainer.widgets import announcer
+        app = self.app
+        goal = next(w for w in self._widgets(app.settings_window) if str(w.winfo_class()) == "TSpinbox")
+        self.assertIn("0 = ohne Ziel", announcer.describe(goal))
+        relaxed = next(w for w in self._widgets(app.settings_window)
+                       if str(w.winfo_class()) == "TCheckbutton" and "Entspannte" in str(w.cget("text")))
+        self.assertIn("Das Aufwärmen läuft ohne Zeitlimit", announcer.describe(relaxed))
+        self.assertNotIn("..", announcer.describe(relaxed))
+        contrast = next(w for w in self._widgets(app.settings_window)
+                        if str(w.winfo_class()) == "TCheckbutton" and "Hoher Kontrast" in str(w.cget("text")))
+        self.assertNotIn("Neustart", announcer.describe(contrast))
+        app.contrast_var.set(not app.contrast_var.get())
+        app._contrast_toggled()
+        self.assertIn("wirkt nach Neustart", announcer.describe(contrast))
+
+    def _widgets(self, widget):
+        for child in widget.winfo_children():
+            yield child
+            yield from self._widgets(child)
 
     def test_roles_values_and_labels(self):
         from morsetrainer.widgets import announcer

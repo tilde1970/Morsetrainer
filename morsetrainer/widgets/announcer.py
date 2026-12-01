@@ -423,6 +423,7 @@ _values = {}  # str(Widget) -> Funktion, die den angezeigten Wert liefert (z. B.
 _echo_widgets = set()  # str(Widget): Eingabefelder, in denen das Tippen angesagt wird (echo())
 _echo_last = {}  # str(Widget) -> Inhalt beim letzten Blick (Fokus oder Taste)
 _row_extras: dict[str, Callable[[], str]] = {}  # str(Tabelle) -> Funktion: Satz nach der vorgelesenen Zeile (row_extra())
+_hints: dict[str, Callable[[], str]] = {}  # str(Widget) -> Funktion: Erklärtext, der nach der Beschreibung folgt (hint())
 _nato_widgets = set()  # str(Widget): Rufzeichen im Funkalphabet buchstabieren (nato())
 # Tasten, deren Wirkung ein Zahlenfeld schon selbst ansagt (<<Increment>>).
 _ECHO_SKIP_KEYS = {"Up", "Down", "Prior", "Next", "Tab", "ISO_Left_Tab"}
@@ -434,6 +435,13 @@ def name(widget, text: str, value=None) -> None:
     _names[str(widget)] = text
     if value is not None:
         _values[str(widget)] = value
+
+
+def hint(widget, text: Callable[[], str]) -> None:
+    """Den Erklärtext zu `widget`, der auf dem Bildschirm daneben steht, bei
+    jeder Beschreibung (Fokus, F11) mit vorlesen; `text()` liefert ihn zur
+    Zeit der Ansage, damit auch wechselnde Hinweise stimmen."""
+    _hints[str(widget)] = text
 
 
 def row_extra(tree, text) -> None:
@@ -573,7 +581,7 @@ def _forget(widget) -> None:
     hielten sie es (über die Wert-Funktionen samt Fenster) fest, und jeder
     neu geöffnete Dialog (fortlaufende Namen .!toplevel2 …) käme dazu."""
     key = str(widget)
-    for registry in (_names, _values, _echo_last, _row_extras):
+    for registry in (_names, _values, _echo_last, _row_extras, _hints):
         registry.pop(key, None)
     for registry in (_echo_widgets, _nato_widgets, _iconified):
         registry.discard(key)
@@ -696,7 +704,8 @@ def describe(widget) -> str:
             parts.append(tr("nicht verfügbar"))
     except (AttributeError, tk.TclError):
         pass
-    return sentences([", ".join(part for part in parts if part)])
+    explanation = _hints.get(str(widget))
+    return sentences([", ".join(part for part in parts if part), explanation() if explanation else ""])
 
 
 # Abkürzungspunkt, den speakable mit verschluckt („1 Min.“ → „eine Minute“):
