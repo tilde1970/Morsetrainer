@@ -269,6 +269,11 @@ class ScrollableFrame:
         self.canvas.bind("<Enter>", lambda e: self._bind_wheel(True))
         self.canvas.bind("<Leave>", lambda e: self._bind_wheel(False))
         self.canvas.bind("<Destroy>", lambda e: self._bind_wheel(False), add="+")
+        # Beim Schließen keine Rückrufe mehr in halb zerstörte Widgets (Tk kann dort abstürzen).
+        self._closing = False
+        self.canvas.bind("<Destroy>", lambda e: self._close(), add="+")
+        top = parent.winfo_toplevel()
+        top.bind("<Destroy>", lambda e: self._close() if e.widget is top else None, add="+")
         # Fokus mit Tab (oder Vorlesen per Tastatur) unterhalb des sichtbaren
         # Teils: hinrollen, sonst arbeitet man bei großer Schrift blind. Die
         # Bindung am Fenster sieht FocusIn aller Bedienelemente darin.
@@ -276,7 +281,21 @@ class ScrollableFrame:
         # Ebenso die gewählte Zeile einer hohen Tabelle (bei großer Schrift).
         parent.winfo_toplevel().bind("<<TreeviewSelect>>", self._follow_row, add="+")
 
+    def _close(self) -> None:
+        """Rückrufe und Bindungen lösen, bevor die Widgets zerstört werden."""
+        if self._closing:
+            return
+        self._closing = True
+        try:
+            self.canvas.config(yscrollcommand="", xscrollcommand="")
+            self.inner.unbind("<Configure>")
+            self.canvas.unbind("<Configure>")
+        except tk.TclError:
+            pass
+
     def _follow_focus(self, event):
+        if self._closing:
+            return
         widget = event.widget
         if not isinstance(widget, tk.Misc) or not str(widget).startswith(str(self.inner) + "."):
             return
@@ -394,6 +413,8 @@ class ScrollableFrame:
     def _fit_inner_width(self) -> None:
         """Inhalt so breit wie der sichtbare Teil, aber nie schmaler als
         `min_width`: Sonst würde er gestaucht und abgeschnitten."""
+        if self._closing:
+            return
         try:
             if self.canvas.winfo_width() <= 1 and not self.min_width:
                 return  # noch nicht angeordnet: der Inhalt behält seine natürliche Breite
@@ -421,6 +442,8 @@ class ScrollableFrame:
 
     def _on_xscroll(self, first, last):
         """Waagerechte Scrollleiste nur zeigen, wenn der Inhalt nicht ganz hineinpasst."""
+        if self._closing:
+            return
         try:
             self.xscroll.set(first, last)
             if float(first) <= 0.0 and float(last) >= 1.0:
@@ -447,6 +470,8 @@ class ScrollableFrame:
 
     def _on_scroll(self, first, last):
         """Scrollleiste nur zeigen, wenn der Inhalt nicht ganz hineinpasst."""
+        if self._closing:
+            return
         try:
             self.scroll.set(first, last)
             if float(first) <= 0.0 and float(last) >= 1.0:
