@@ -1,5 +1,6 @@
 """Rufzeichenliste laden: Prüfung der geladenen Datei, alte Liste bleibt bei
 Fehlern, Knopf im Rufzeichen-Modus."""
+import gc
 import os
 import socket
 import ssl
@@ -137,12 +138,19 @@ class ButtonTest(AppTestCase):
         patch.start()
         self.addCleanup(patch.stop)
         self.mode = next(m for m in self.app.modes if isinstance(m, callsign_mode.CallsignModeFrame))
+        gc.collect()  # Tk-Reste früherer Tests hier wegräumen, nicht später in einem anderen Thread
 
     def wait_for_download(self):
-        deadline = time.monotonic() + 5
-        while self.mode.scp_status is not None and time.monotonic() < deadline:
-            self.root.update()
-            time.sleep(0.01)
+        # Solange der Lade-Thread läuft, räumt der Müllsammler nichts weg: im
+        # Thread freigegebene Tk-Objekte stürzten Tk auf dem CI-Runner ab.
+        gc.disable()
+        try:
+            deadline = time.monotonic() + 5
+            while self.mode.scp_status is not None and time.monotonic() < deadline:
+                self.root.update()
+                time.sleep(0.01)
+        finally:
+            gc.enable()
         self.assertIsNone(self.mode.scp_status)
 
     def test_load_reads_new_list(self):
