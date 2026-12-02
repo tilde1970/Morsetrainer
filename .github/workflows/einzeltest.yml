@@ -1,0 +1,50 @@
+# Von Hand gestartet: einen Test (oder ein Modul) mehrfach hintereinander auf
+# dem Runner laufen lassen, um Abstürze in Tk einzugrenzen, die nur dort und
+# nicht bei jedem Lauf auftreten. Kein Teil der normalen Prüfung.
+name: Einzeltest
+
+# Nur lesen; die Jobs führen Code aus pip-Paketen aus und brauchen kein Schreibrecht.
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Test, Klasse oder Modul (z. B. tests.test_scp.ButtonTest)"
+        default: "tests.test_scp.ButtonTest.test_error_is_reported_and_button_comes_back"
+      python:
+        description: "Python-Version"
+        default: "3.10"
+      runs:
+        description: "Wie oft hintereinander"
+        default: "20"
+
+jobs:
+  einzeln:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: ${{ inputs.python }}
+      - run: sudo apt-get update && sudo apt-get install -y xvfb
+      - run: pip install -r requirements.txt
+      - run: python -c "import tkinter; print('Tk', tkinter.TkVersion, 'Tcl', tkinter.Tcl().eval('info patchlevel'))"
+      # Die Eingaben kommen über Umgebungsvariablen, nicht in den Befehl hinein.
+      - name: Test mehrfach ausführen
+        env:
+          TEST: ${{ inputs.test }}
+          RUNS: ${{ inputs.runs }}
+        run: |
+          failed=0
+          for i in $(seq 1 "$RUNS"); do
+            echo "::group::Lauf $i von $RUNS"
+            if ! xvfb-run -a python -X faulthandler -m unittest -v "$TEST"; then
+              failed=$((failed + 1))
+            fi
+            echo "::endgroup::"
+          done
+          echo "Fehlgeschlagen oder abgestürzt: $failed von $RUNS Läufen"
+          [ "$failed" -eq 0 ]
