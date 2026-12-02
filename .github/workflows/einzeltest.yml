@@ -1,4 +1,4 @@
-# Von Hand gestartet: einen Test (oder ein Modul) mehrfach hintereinander auf
+# Von Hand gestartet: einen Test (oder mehrere Module) mehrfach hintereinander auf
 # dem Runner laufen lassen, um Abstürze in Tk einzugrenzen, die nur dort und
 # nicht bei jedem Lauf auftreten. Kein Teil der normalen Prüfung.
 name: Einzeltest
@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       test:
-        description: "Test, Klasse oder Modul (z. B. tests.test_scp.ButtonTest)"
+        description: "Tests, Klassen oder Module, durch Leerzeichen getrennt (z. B. tests.test_robustness tests.test_scp)"
         default: "tests.test_scp.ButtonTest.test_error_is_reported_and_button_comes_back"
       python:
         description: "Python-Version"
@@ -33,6 +33,7 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python -c "import tkinter; print('Tk', tkinter.TkVersion, 'Tcl', tkinter.Tcl().eval('info patchlevel'))"
       # Die Eingaben kommen über Umgebungsvariablen, nicht in den Befehl hinein.
+      # $TEST bleibt ohne Anführungszeichen, damit jedes Wort ein eigener Test wird.
       - name: Test mehrfach ausführen
         env:
           TEST: ${{ inputs.test }}
@@ -41,7 +42,7 @@ jobs:
           failed=0
           for i in $(seq 1 "$RUNS"); do
             echo "::group::Lauf $i von $RUNS"
-            if ! xvfb-run -a python -X faulthandler -m unittest -v "$TEST"; then
+            if ! xvfb-run -a python -X faulthandler -m unittest -v $TEST; then
               failed=$((failed + 1))
             fi
             echo "::endgroup::"
