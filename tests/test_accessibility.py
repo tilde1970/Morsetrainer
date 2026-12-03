@@ -2087,10 +2087,9 @@ class WindowKeysTest(AnnouncerCase):
         self.app.announcer.var.set(before)
         del self.said[:]
         self.assertEqual(self.key(listbox, "F11"), "break")
-        self.assertTrue(self.pump_until(lambda: self.said))
-        spoken = " ".join(self.said)
-        self.assertIn("Fenster", spoken)
-        self.assertIn(", Auswahl, ", spoken)
+        # Lange Ansagen entstehen Satz für Satz: auf das Stück mit der Liste warten.
+        self.assertTrue(self.pump_until(lambda: ", Auswahl, " in " ".join(self.said)), self.said)
+        self.assertIn("Fenster", " ".join(self.said))
         self.assertIsNone(self.key(".unbekannt.popdown.f.l", "F9"))
 
     def test_open_list_tells_marked_item_and_closing(self):
