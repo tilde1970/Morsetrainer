@@ -56,10 +56,12 @@ def release_root(root, owner=None) -> None:
     Interpreter stehen; sie halten die App und damit den ganzen Interpreter
     fest (etwa 5 MB je Test). `owner`: der Test; seine Attribute (Fenster,
     App, Variablen) werden gelöscht, damit alles hier eingesammelt wird und
-    nicht erst, wenn der Test selbst wegfällt. Deshalb zuletzt aufrufen."""
+    nicht erst, wenn der Test selbst wegfällt. Deshalb zuletzt aufrufen.
+    Ohne `owner` (zweites Fenster neben dem des Tests) bleiben die Einträge
+    der Ansage stehen, sie gehören auch zum ersten Fenster."""
     import gc
     import tkinter as tk
-    from morsetrainer.widgets import theme
+    from morsetrainer.widgets import announcer, theme
     interp = root.tk
     try:
         for after_id in interp.splitlist(interp.call("after", "info")):
@@ -80,8 +82,22 @@ def release_root(root, owner=None) -> None:
                 interp.deletecommand(name)
             except tk.TclError:
                 pass
+    # Mac-Befehle der App (Cmd+Q, Einstellungen): Ihr Name beginnt nicht mit
+    # einer Ziffer, sie hielten aber ebenso die App samt Interpreter fest.
+    for name in ("::tk::mac::Quit", "::tk::mac::ShowPreferences"):
+        try:
+            interp.deletecommand(name)
+        except tk.TclError:
+            pass  # nicht angelegt
+    # Die Ansage dieses Fensters hält als Modulvariable die ganze App.
+    if announcer._instance is not None and announcer._instance.root.tk is interp:
+        announcer._instance = None
     theme._fonts[:] = [f for f in theme._fonts if getattr(f, "_tk", None) is not interp]
     if owner is not None:
+        # Die Ansage merkt sich je Widget-Pfad Funktionen, die an Variablen
+        # dieses Fensters hängen.
+        for registry in (announcer._values, announcer._hints, announcer._row_extras):
+            registry.clear()
         for name in [name for name in vars(owner) if not name.startswith("_")]:
             delattr(owner, name)
     # Jetzt im Hauptthread einsammeln. Räumt sonst irgendwann ein anderer
