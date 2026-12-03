@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: ${{ inputs.python }}
-      - run: sudo apt-get update && sudo apt-get install -y xvfb
+      - run: sudo apt-get update && sudo apt-get install -y xvfb gdb
       - run: pip install -r requirements.txt
       - run: python -c "import tkinter; print('Tk', tkinter.TkVersion, 'Tcl', tkinter.Tcl().eval('info patchlevel'))"
       # Die Eingaben kommen über Umgebungsvariablen, nicht in den Befehl hinein.
@@ -39,11 +39,24 @@ jobs:
         env:
           TEST: ${{ inputs.test }}
           RUNS: ${{ inputs.runs }}
+          # Nach jedem Test eine Zeile „MESS …“ ins Log (tests/messen.py).
+          MORSETRAINER_TEST_MESSEN: "1"
+          # Damit gdb auch die Funktionen in Tcl, Tk und Xlib benennen kann.
+          DEBUGINFOD_URLS: "https://debuginfod.ubuntu.com"
         run: |
           failed=0
           for i in $(seq 1 "$RUNS"); do
             echo "::group::Lauf $i von $RUNS"
-            if ! xvfb-run -a python -X faulthandler -m unittest -v $TEST; then
+            # Unter gdb, damit ein Absturz den C-Stapel zeigt. $_exitcode bleibt -1,
+            # wenn das Programm nicht regulär endet; so zählt der Lauf als Fehler.
+            if ! xvfb-run -a gdb -batch -q \
+                -iex 'set debuginfod enabled on' \
+                -ex 'handle SIGPIPE nostop noprint pass' \
+                -ex 'set $_exitcode = -1' \
+                -ex run \
+                -ex 'thread apply all bt' \
+                -ex 'quit $_exitcode' \
+                --args "$(python -c 'import sys; print(sys.executable)')" -X faulthandler -m unittest -v $TEST; then
               failed=$((failed + 1))
             fi
             echo "::endgroup::"

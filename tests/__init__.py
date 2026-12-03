@@ -37,6 +37,10 @@ _guard_dir = Path(tempfile.mkdtemp(prefix="morsetrainer-tests-"))
 _stats.STATS_DIR = _guard_dir / "stats"
 atexit.register(shutil.rmtree, _guard_dir, True)
 
+if os.environ.get("MORSETRAINER_TEST_MESSEN") == "1":
+    from tests import messen
+    messen.install()
+
 
 def session_lines(session_id: int) -> list:
     """Ein Durchgang aus der Datenbank als Zeilen wie früher in der
