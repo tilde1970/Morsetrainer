@@ -130,7 +130,7 @@ packaging/           Bauen: AppImage-Skript, Stimmen (get_voice.sh),
 tools/motive/        Motive der Diplome: Zeichnungen (quellen/) und stich.py,
                      das daraus morsetrainer/assets/motive/ erzeugt
 tools/bench_mix.py   misst die Mischzeit der Bandbedingungen (ohne Ton)
-.github/workflows/   Tests; baut AppImage, exe und Mac-App für Releases, mit SHA256SUMS.txt
+.github/workflows/   Tests; baut AppImage, exe, Windows-Setup und Mac-App für Releases, mit SHA256SUMS.txt
 ```
 
 ## Bauen und Release
@@ -143,7 +143,8 @@ Mac-App baut GitHub; die PyInstaller-Befehle dafür stehen in
 `.github/workflows/release.yml`.
 
 Ein Tag `vX.Y` startet `.github/workflows/release.yml`: Es baut AppImage,
-exe und Mac-App (ZIP, nur Apple-Prozessor, nicht signiert) mit den festen
+exe, Windows-Setup (`packaging/morsetrainer.iss`, Inno Setup; probeweise
+installiert und wieder entfernt) und Mac-App (ZIP, nur Apple-Prozessor, nicht signiert) mit den festen
 Versionen aus `packaging/constraints.txt` und prüft jedes gebaute
 Programm mit `--selftest`; das AppImage zusätzlich in einer Umgebung ohne
 `/usr/lib/ssl` (wie auf Fedora, Arch, openSUSE), damit es die Zertifikate

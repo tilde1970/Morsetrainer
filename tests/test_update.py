@@ -163,6 +163,42 @@ class InstallTest(unittest.TestCase):
             self.assertEqual(thread.call_count, 0)
         self.assertFalse(old.exists())
 
+    def registry(self, location, shown):
+        """Attrappe für winreg: ein Eintrag des Setups; liefert (Modul, Werte)."""
+        values = {"InstallLocation": location, "DisplayVersion": shown}
+        winreg = mock.MagicMock()
+        winreg.QueryValueEx.side_effect = lambda key, name: (values[name], 1)
+        winreg.SetValueEx.side_effect = lambda key, name, reserved, kind, value: values.__setitem__(name, value)
+        return winreg, values
+
+    def record(self, winreg):
+        with mock.patch.dict(update.sys.modules, {"winreg": winreg}), \
+                mock.patch.object(update.sys, "platform", "win32"), \
+                mock.patch.object(update, "installed", return_value=(self.target, update.WINDOWS_ASSET)):
+            update.record_installed_version("2.91")
+
+    def test_the_installed_version_follows_an_update(self):
+        winreg, values = self.registry(str(self.dir) + "/", "2.90")
+        self.record(winreg)
+        self.assertEqual(values["DisplayVersion"], "2.91")
+
+    def test_a_portable_exe_elsewhere_leaves_the_entry_alone(self):
+        winreg, values = self.registry(str(self.dir / "installiert"), "2.90")
+        self.record(winreg)
+        self.assertEqual(values["DisplayVersion"], "2.90")
+
+    def test_without_a_setup_entry_nothing_happens(self):
+        winreg = mock.MagicMock()
+        winreg.OpenKey.side_effect = FileNotFoundError
+        self.record(winreg)
+        winreg.SetValueEx.assert_not_called()
+
+    def test_the_registry_key_matches_the_setup_script(self):
+        script = (Path(__file__).resolve().parent.parent / "packaging" / "morsetrainer.iss").read_text("utf-8-sig")
+        app_id = next(line for line in script.splitlines() if line.startswith("AppId="))
+        # In Inno Setup steht eine öffnende geschweifte Klammer doppelt.
+        self.assertTrue(update.UNINSTALL_KEY.endswith("\\" + app_id[len("AppId={"):] + "_is1"))
+
     def test_appimage_is_replaced_and_executable(self):
         self.target.unlink()
         self.target = self.dir / "Morsetrainer-x86_64.AppImage"

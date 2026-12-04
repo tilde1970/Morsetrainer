@@ -1069,10 +1069,18 @@ do not need Python for them.
   AppImage exists only for 64-bit PCs (x86_64); on ARM devices such as the
   Raspberry Pi, run the Morsetrainer from source (see
   `docs/Entwicklung.en.md`).
-- **Windows:** download `Morsetrainer.exe` and start it. Because the file
-  is not signed, Windows SmartScreen warns you on the first start (“More
-  info” → “Run anyway”). A virus scanner may also wrongly flag an unsigned
-  file; the checksum shows that it is unchanged.
+- **Windows:** download `Morsetrainer-Setup.exe` and start it. The setup
+  installs the Morsetrainer for your user account to
+  `%LOCALAPPDATA%\Programs\Morsetrainer`, without administrator rights, and
+  adds a Start menu entry and a desktop icon (you can switch the icon off).
+  Remove it under “Apps” in the Windows settings; your practice data is kept.
+  - **Without installing:** `Morsetrainer.exe` also runs on its own, for
+    example from a USB stick. The data is in the same place either way
+    (section 11). If you switch from the single exe to the setup, your data is
+    there right away; you can delete the old file.
+  - Because the files are not signed, Windows SmartScreen warns you on the
+    first start (“More info” → “Run anyway”). A virus scanner may also wrongly
+    flag an unsigned file; the checksum shows that it is unchanged.
 
 Next to the programs there is `SHA256SUMS.txt` with their checksums. To
 check on Linux, run `sha256sum -c --ignore-missing SHA256SUMS.txt` in the

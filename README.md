@@ -67,8 +67,10 @@ wird dafür nicht benötigt:
   [Anleitung, Abschnitt „Linux und Windows“](docs/Anleitung.md).
   Das Programm ist für 64-Bit-PCs (x86_64); auf ARM-Geräten wie dem Raspberry Pi
   startest du den Morsetrainer aus dem Quelltext ([Entwicklung](docs/Entwicklung.md)).
-- **Windows:** `Morsetrainer.exe` herunterladen und starten. Da die Datei
-  nicht signiert ist, warnt Windows SmartScreen beim ersten Start
+- **Windows:** `Morsetrainer-Setup.exe` herunterladen und starten. Das Setup
+  installiert ohne Administratorrechte, mit Startmenü-Eintrag und
+  Desktop-Symbol. Ohne Installation läuft auch `Morsetrainer.exe` allein. Da die
+  Dateien nicht signiert sind, warnt Windows SmartScreen beim ersten Start
   („Weitere Informationen“ → „Trotzdem ausführen“). Auch ein Virenscanner
   kann eine unsignierte Datei fälschlich beanstanden; die Prüfsumme in
   `SHA256SUMS.txt` (siehe unten) zeigt, dass sie unverändert ist.

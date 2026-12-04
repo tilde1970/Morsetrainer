@@ -267,6 +267,30 @@ def cleanup() -> None:
     _remove(target.with_name(target.name + ".new"))
 
 
+# Eintrag unter „Apps“ in Windows, den das Setup anlegt (packaging/morsetrainer.iss, AppId).
+UNINSTALL_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\{947B6DF0-8710-4EFE-AAC4-10FC53A7B68D}_is1"
+
+
+def record_installed_version(version: str) -> None:
+    """Windows, mit dem Setup installiert: Die Version unter „Apps“ nachziehen,
+    denn das Update tauscht nur die exe. Eine einzeln gestartete exe an
+    anderer Stelle ändert den Eintrag nicht."""
+    found = installed()
+    if sys.platform != "win32" or found is None:
+        return
+    import winreg
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, UNINSTALL_KEY, 0,
+                            winreg.KEY_QUERY_VALUE | winreg.KEY_SET_VALUE) as key:
+            location = winreg.QueryValueEx(key, "InstallLocation")[0]
+            if os.path.normcase(os.path.normpath(location)) != os.path.normcase(os.path.normpath(found[0].parent)):
+                return
+            if winreg.QueryValueEx(key, "DisplayVersion")[0] != version:
+                winreg.SetValueEx(key, "DisplayVersion", 0, winreg.REG_SZ, version)
+    except OSError:
+        pass  # nicht mit dem Setup installiert, oder der Eintrag ist gesperrt
+
+
 def _old_path(target: Path) -> Path:
     return target.with_name(target.stem + ".old" + target.suffix)
 

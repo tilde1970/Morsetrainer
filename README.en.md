@@ -69,8 +69,10 @@ Python installation is needed:
   The program is built for 64-bit PCs (x86_64); on ARM devices such as the
   Raspberry Pi, run the Morsetrainer from the source code
   ([Development](docs/Entwicklung.en.md)).
-- **Windows:** download and run `Morsetrainer.exe`. The file is not signed,
-  so Windows SmartScreen warns on first start (“More info” → “Run anyway”).
+- **Windows:** download and run `Morsetrainer-Setup.exe`. The setup installs
+  without administrator rights and adds a Start menu entry and a desktop icon.
+  `Morsetrainer.exe` also runs on its own without installing. The files are not
+  signed, so Windows SmartScreen warns on first start (“More info” → “Run anyway”).
   An antivirus program may also flag an unsigned file by mistake; the
   checksum in `SHA256SUMS.txt` (see below) shows that it is unchanged.
 - **macOS (Apple silicon, macOS 14 or later):** download `Morsetrainer-macOS.zip`, unpack it

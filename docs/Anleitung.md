@@ -1064,11 +1064,20 @@ dafür nicht benötigt.
   gibt es nur für 64-Bit-PCs (x86_64); auf ARM-Geräten wie dem Raspberry Pi
   startest du den Morsetrainer aus dem Quelltext (siehe
   `docs/Entwicklung.md`).
-- **Windows:** Lade `Morsetrainer.exe` herunter und starte sie. Da die Datei
-  nicht signiert ist, warnt Windows SmartScreen beim ersten Start („Weitere
-  Informationen“ → „Trotzdem ausführen“). Auch ein Virenscanner kann eine
-  unsignierte Datei fälschlich beanstanden; die Prüfsumme zeigt, dass sie
-  unverändert ist.
+- **Windows:** Lade `Morsetrainer-Setup.exe` herunter und starte sie. Das
+  Setup installiert den Morsetrainer für dein Benutzerkonto nach
+  `%LOCALAPPDATA%\Programs\Morsetrainer`, ohne Administratorrechte, und legt
+  einen Eintrag im Startmenü und ein Symbol auf dem Desktop an (abwählbar).
+  Entfernen kannst du ihn in den Windows-Einstellungen unter „Apps“; deine
+  Übungsdaten bleiben dabei erhalten.
+  - **Ohne Installation:** `Morsetrainer.exe` läuft auch einzeln, etwa vom
+    USB-Stick. Die Daten liegen in beiden Fällen am selben Ort (Abschnitt 11).
+    Wechselst du von der einzelnen exe zum Setup, sind deine Daten gleich da;
+    die alte Datei kannst du löschen.
+  - Da die Dateien nicht signiert sind, warnt Windows SmartScreen beim ersten
+    Start („Weitere Informationen“ → „Trotzdem ausführen“). Auch ein
+    Virenscanner kann eine unsignierte Datei fälschlich beanstanden; die
+    Prüfsumme zeigt, dass sie unverändert ist.
 
 Neben den Programmen liegt `SHA256SUMS.txt` mit ihren Prüfsummen. Zum
 Nachprüfen unter Linux im Download-Ordner

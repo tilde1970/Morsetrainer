@@ -142,7 +142,8 @@ the exe and the Mac app; the PyInstaller commands for them are in
 `.github/workflows/release.yml`.
 
 A tag `vX.Y` starts `.github/workflows/release.yml`: it builds AppImage,
-exe and Mac app (ZIP, Apple silicon only, unsigned) with the pinned
+exe, Windows setup (`packaging/morsetrainer.iss`, Inno Setup; installed
+and removed again as a test) and Mac app (ZIP, Apple silicon only, unsigned) with the pinned
 versions from `packaging/constraints.txt` and checks each built program
 with `--selftest`; the AppImage additionally in an environment without
 `/usr/lib/ssl` (as on Fedora, Arch, openSUSE), so that it finds the system

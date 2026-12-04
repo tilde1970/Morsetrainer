@@ -113,10 +113,47 @@ jobs:
         run: |
           $p = Start-Process -FilePath dist\Morsetrainer.exe -ArgumentList '--selftest','selftest.mp3' -Wait -PassThru
           if ($p.ExitCode -ne 0 -or -not (Test-Path selftest.mp3)) { Write-Error "Selbsttest fehlgeschlagen ($($p.ExitCode))"; exit 1 }
+      # Setup mit Startmenü- und Desktop-Eintrag (packaging/morsetrainer.iss).
+      # Inno Setup in fester Version, damit sich das Setup nicht unbemerkt ändert.
+      - shell: pwsh
+        run: |
+          choco install innosetup --version=6.4.3 --yes --no-progress --allow-downgrade
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $match = Select-String -Path morsetrainer\app.py -Pattern '^__version__ = "([0-9.]+)"'
+          $version = $match.Matches[0].Groups[1].Value
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" packaging\morsetrainer.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      # Still installieren, Einträge und installiertes Programm prüfen, wieder
+      # entfernen; die Übungsdaten müssen dabei liegen bleiben.
+      - shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function Check($ok, $what) { if (-not $ok) { throw "Setup-Prüfung: $what" } }
+          $app = "$env:LOCALAPPDATA\Programs\Morsetrainer"
+          $links = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Morsetrainer.lnk",
+                   "$([Environment]::GetFolderPath('Desktop'))\Morsetrainer.lnk"
+          $data = "$env:APPDATA\Morsetrainer\marke.txt"
+          $p = Start-Process dist\Morsetrainer-Setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          Check ($p.ExitCode -eq 0) "Installation endet mit $($p.ExitCode)"
+          Check (Test-Path "$app\Morsetrainer.exe") "exe fehlt in $app"
+          foreach ($link in $links) { Check (Test-Path $link) "Verknüpfung fehlt: $link" }
+          $p = Start-Process "$app\Morsetrainer.exe" -ArgumentList '--selftest',"$env:RUNNER_TEMP\setup.mp3" -Wait -PassThru
+          Check ($p.ExitCode -eq 0) "Selbsttest des installierten Programms: $($p.ExitCode)"
+          New-Item -ItemType Directory -Force (Split-Path $data) | Out-Null
+          Set-Content $data 'bleibt'
+          Start-Process "$app\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+          # Der Deinstaller arbeitet in einer Kopie weiter.
+          for ($i = 0; $i -lt 60 -and (Test-Path "$app\Morsetrainer.exe"); $i++) { Start-Sleep 1 }
+          Start-Sleep 5
+          Check (-not (Test-Path "$app\Morsetrainer.exe")) "exe nach Deinstallation noch da"
+          foreach ($link in $links) { Check (-not (Test-Path $link)) "Verknüpfung nach Deinstallation noch da: $link" }
+          Check (Test-Path $data) "Übungsdaten wurden gelöscht"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: windows
-          path: dist/Morsetrainer.exe
+          path: |
+            dist/Morsetrainer.exe
+            dist/Morsetrainer-Setup.exe
 
   macos:
     # macos-latest = Apple Silicon (arm64). Die App ist nicht signiert und
@@ -182,7 +219,7 @@ jobs:
       # lädt nur, was hierzu passt (morsetrainer/net/update.py).
       - run: |
           cp sources/*.tar.gz .
-          sha256sum Morsetrainer-x86_64.AppImage Morsetrainer-x86_64.AppImage.zsync Morsetrainer.exe Morsetrainer-macOS.zip $(cd sources && ls *.tar.gz) > SHA256SUMS.txt
-      - run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Morsetrainer $GITHUB_REF_NAME" --notes-file notes.md --generate-notes Morsetrainer-x86_64.AppImage Morsetrainer-x86_64.AppImage.zsync Morsetrainer.exe Morsetrainer-macOS.zip SHA256SUMS.txt sources/*.tar.gz
+          sha256sum Morsetrainer-x86_64.AppImage Morsetrainer-x86_64.AppImage.zsync Morsetrainer.exe Morsetrainer-Setup.exe Morsetrainer-macOS.zip $(cd sources && ls *.tar.gz) > SHA256SUMS.txt
+      - run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Morsetrainer $GITHUB_REF_NAME" --notes-file notes.md --generate-notes Morsetrainer-x86_64.AppImage Morsetrainer-x86_64.AppImage.zsync Morsetrainer.exe Morsetrainer-Setup.exe Morsetrainer-macOS.zip SHA256SUMS.txt sources/*.tar.gz
         env:
           GH_TOKEN: ${{ github.token }}
