@@ -114,11 +114,16 @@ jobs:
           $p = Start-Process -FilePath dist\Morsetrainer.exe -ArgumentList '--selftest','selftest.mp3' -Wait -PassThru
           if ($p.ExitCode -ne 0 -or -not (Test-Path selftest.mp3)) { Write-Error "Selbsttest fehlgeschlagen ($($p.ExitCode))"; exit 1 }
       # Setup mit Startmenü- und Desktop-Eintrag (packaging/morsetrainer.iss).
-      # Inno Setup in fester Version, damit sich das Setup nicht unbemerkt ändert.
+      # Inno Setup vom Hersteller, mit festem Release und festem SHA256: Ein
+      # verändertes Werkzeug würde sonst unbemerkt ins Setup einfließen.
       - shell: pwsh
         run: |
-          choco install innosetup --version=6.4.3 --yes --no-progress --allow-downgrade
-          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $ErrorActionPreference = 'Stop'
+          $inno = "$env:RUNNER_TEMP\innosetup.exe"
+          Invoke-WebRequest https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe -OutFile $inno
+          if ((Get-FileHash $inno -Algorithm SHA256).Hash -ne 'a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c') { throw 'Inno Setup: Prüfsumme stimmt nicht' }
+          $p = Start-Process $inno -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/ALLUSERS' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Inno Setup: Installation endet mit $($p.ExitCode)" }
           $match = Select-String -Path morsetrainer\app.py -Pattern '^__version__ = "([0-9.]+)"'
           $version = $match.Matches[0].Groups[1].Value
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" packaging\morsetrainer.iss
