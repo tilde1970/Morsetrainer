@@ -50,6 +50,20 @@ def session_lines(session_id: int) -> list:
     return [session.config, *db.session_events(session_id), *([session.summary] if session.summary else [])]
 
 
+def _drain_events(interp) -> None:
+    """Die Meldungen des X-Servers zu den eben zerstörten Fenstern abholen.
+    Bleiben sie liegen, vergibt der Server die Fensternummern neu, und ein
+    späteres update() stellt ein altes „zerstört“ dem neuen Fenster mit
+    derselben Nummer zu: Tk gibt dessen Verwaltungsdaten frei, benutzt sie
+    weiter und stürzt irgendwann ab."""
+    import _tkinter
+    import time
+    for _ in range(2):
+        time.sleep(0.002)  # der Server braucht einen Augenblick, bis alles da ist
+        while interp.dooneevent(_tkinter.DONT_WAIT):
+            pass
+
+
 def release_root(root, owner=None) -> None:
     """Tk-Fenster schließen und seinen Interpreter freigeben. root.destroy()
     allein lässt die Python-Befehle von bind_all, bind_class und Traces im
@@ -69,6 +83,7 @@ def release_root(root, owner=None) -> None:
     except tk.TclError:
         pass
     root.destroy()
+    _drain_events(interp)
     # Variablen löschen ihre Trace-Befehle beim Einsammeln selbst; die sind
     # gleich schon weg. (Ohne Schleifenvariable: sie hielte das letzte Objekt
     # samt allem, woran es hängt, über das Einsammeln unten hinaus fest.)
