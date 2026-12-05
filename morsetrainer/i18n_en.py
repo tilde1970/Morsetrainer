@@ -173,6 +173,82 @@ EN.update({
     "Sichern …": "Back up …",
     "Einlesen …": "Restore …",
     "Datenordner öffnen": "Open data folder",
+    "Zuletzt abgeglichen: {when}.": "Last synced: {when}.",
+    "Noch nicht abgeglichen.": "Not synced yet.",
+    "Stattdessen den Stand im Ordner beim Beenden mit dem Stand dieses Geräts ersetzen? Der Stand aus dem Ordner wird "
+    "vorher im Datenordner gesichert.":
+        "Instead, replace the data in the folder with this device's data on exit? The data from the folder is backed up "
+        "in the data folder first.",
+    "Die Einrichtung des Abgleichs war beschädigt, der Abgleich ist ausgeschaltet. Richte ihn unter „Einstellungen → "
+    "Daten“ neu ein.":
+        "The sync setup was damaged, syncing is off. Set it up again under “Settings → Data”.",
+    "Im Abgleichordner liegt kein Stand mehr, obwohl dieses Gerät schon abgeglichen hat. Ist der Ordner noch nicht "
+    "fertig übertragen, antworte mit Abbrechen.\n\nDen Stand beim Beenden neu anlegen?":
+        "The sync folder no longer holds any data although this device has synced before. If the folder has not "
+        "finished transferring, answer Cancel.\n\nCreate the data anew on exit?",
+    "Neu anlegen": "Create anew",
+    "Im Abgleichordner liegt ein neuerer Stand vom {when} von {device}.\n\nÜbernehmen? Bei Abbrechen wird in dieser "
+    "Sitzung nichts in den Ordner geschrieben.":
+        "The sync folder holds newer data from {when} written by {device}.\n\nTake it over? If you cancel, nothing "
+        "is written to the folder in this session.",
+    "Der Stand dieses Geräts und der im Abgleichordner passen nicht zueinander: Es wurde unabhängig voneinander geübt, "
+    "oder die Daten wurden hier oder dort ersetzt. Der Stand im Ordner ist vom {when} von {device}. Zusammenführen "
+    "lassen sich beide nicht.\n\nDen Stand aus dem Ordner übernehmen? Der Stand dieses Geräts wird vorher im "
+    "Datenordner gesichert.":
+        "This device's data and the data in the sync folder do not match: they were practised on independently, or "
+        "data was replaced here or there. The data in the folder is from {when}, written by {device}. The two cannot "
+        "be merged.\n\nTake over the data from the folder? This device's data is backed up in the data folder first.",
+    "Das Programm startet jetzt neu.": "The program now restarts.",
+    "Das Programm beendet sich jetzt; bitte neu starten.": "The program now closes; please start it again.",
+    "Die Daten wurden ersetzt, danach ist ein Fehler aufgetreten:\n{error}\n\nDer bisherige Stand liegt im "
+    "Datenordner {folder}.":
+        "The data was replaced, then an error occurred:\n{error}\n\nThe previous data is in the data folder {folder}.",
+    "Stand übernommen.": "Data taken over.",
+    "Noch nicht abgeglichen: Es ist ein weiteres Morsetrainer-Fenster geöffnet, das zuletzt geschlossene schreibt. "
+    "Läuft keines mehr, lösche den Ordner „.fenster“ im Datenordner {folder}.":
+        "Not synced yet: another Morsetrainer window is open, and the last one to close writes. If none is running, "
+        "delete the folder “.fenster” in the data folder {folder}.",
+    "Dein Stand wurde nicht in den Abgleichordner geschrieben: Der Stand dort passt nicht zu diesem Gerät, fehlt oder "
+    "ist nicht lesbar. Beim nächsten Start kannst du wählen. Auf diesem Gerät ist deiner gespeichert.":
+        "Your data was not written to the sync folder: the data there does not match this device, is missing or cannot "
+        "be read. You can choose at the next start. Yours is saved on this device.",
+    "Abgleich": "Sync",
+    "Abgleichordner …": "Sync folder …",
+    "Abgleich beenden": "Stop syncing",
+    "Beim Abgleich auch die Einstellungen übernehmen": "Take over settings too when syncing",
+    "Abgleich über {folder}": "Syncing via {folder}",
+    "Üben auf mehreren Geräten, z. B. über einen Nextcloud-Ordner":
+        "Practise on several devices, e.g. via a Nextcloud folder",
+    "Abgleich beendet. Die Dateien im Ordner bleiben liegen.": "Syncing stopped. The files in the folder are kept.",
+    "Abgleichordner wählen": "Choose sync folder",
+    "Ordnernamen eingeben. Enter: wählen. Escape: abbrechen.": "Enter a folder name. Enter: choose. Escape: cancel.",
+    "Der Abgleichordner darf nicht im Datenordner liegen.": "The sync folder must not be inside the data folder.",
+    "Abgleich eingerichtet. Beim Beenden schreibt der Morsetrainer deinen Stand in diesen Ordner.":
+        "Syncing is set up. On exit, Morsetrainer writes your data to this folder.",
+    "Im Ordner liegt ein Stand vom {when} von {device}.\n\nDiesen Stand übernehmen? Er ersetzt die Übungsdaten auf "
+    "diesem Gerät; der bisherige Stand wird vorher im Datenordner gesichert.":
+        "The folder holds data from {when} written by {device}.\n\nTake it over? It replaces the practice data on "
+        "this device; the current data is backed up in the data folder first.",
+    "Stand übernehmen": "Take over data",
+    "Ordner ersetzen": "Replace folder data",
+    "Der Abgleich ist gescheitert:\n{error}": "Syncing failed:\n{error}",
+    "Die Datei {name} im Ordner {folder} lässt sich nicht lesen. Ist sie noch nicht fertig übertragen, starte den "
+    "Morsetrainer später neu. Ist sie beschädigt, benenne sie um; sie wird nicht überschrieben.":
+        "The file {name} in the folder {folder} cannot be read. If it has not finished transferring, restart "
+        "Morsetrainer later. If it is damaged, rename it; it will not be overwritten.",
+    "Im Abgleichordner liegen weitere Stände, etwa Konfliktkopien:\n{names}\n\nSie werden nicht gelesen. Brauchst "
+    "du einen davon, lies ihn unter „Einstellungen → Daten → Einlesen …“ ein.":
+        "The sync folder holds further data files, such as conflicted copies:\n{names}\n\nThey are not read. If you "
+        "need one of them, load it under “Settings → Data → Restore …”.",
+    "Der Abgleichordner {folder} ist nicht erreichbar.": "The sync folder {folder} cannot be reached.",
+    "Der Stand im Abgleichordner stammt von einer neueren Programmfassung. Bitte aktualisiere den Morsetrainer. Bis "
+    "dahin wird nichts in den Ordner geschrieben.":
+        "The data in the sync folder comes from a newer program version. Please update Morsetrainer. Until then "
+        "nothing is written to the folder.",
+    "Es ist noch ein anderes Morsetrainer-Fenster geöffnet. Bitte alle Fenster schließen und neu starten.":
+        "Another Morsetrainer window is still open. Please close all windows and start again.",
+    "Dein Stand ließ sich nicht in den Abgleichordner schreiben:\n{error}\n\nAuf diesem Gerät ist er gespeichert.":
+        "Your data could not be written to the sync folder:\n{error}\n\nIt is saved on this device.",
     "Datenordner": "Data folder",
     "Der Datenordner lässt sich nicht öffnen ({error}). Er liegt hier:\n{folder}":
         "The data folder cannot be opened ({error}). It is here:\n{folder}",

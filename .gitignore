@@ -24,6 +24,9 @@ morsetrainer_downloads.py
 /auto-sicherung/
 /auto-sicherung-fehler.txt
 /vor-import-*.zip
+/vor-abgleich-*.zip
+/vor-konflikt-*.zip
+/abgleich.json*
 /stats-gerettet/
 /.fenster/
 /.snapshot-*/

@@ -20,7 +20,7 @@ from tkinter import ttk
 
 from morsetrainer import DATA_DIR, i18n
 from morsetrainer.core import (audio, awards, backup, band, daily, db, errorlog, instances, koch, migration, practice, qso_text, review,
-                                screenreader, sfx, speech, stats, storage, tempo, week, weighting)
+                                screenreader, sfx, speech, stats, sync, storage, tempo, week, weighting)
 from morsetrainer.core.morse import build_text, display_text, key_hint, sounds_similar
 from morsetrainer.daily_runner import FIRST_START_NOTE, DailyRunner, spoken_note
 from morsetrainer.i18n import N_, ctrl_key, tr
@@ -37,6 +37,7 @@ from morsetrainer.net import certs, update
 from morsetrainer.widgets.awards_panel import AwardsPanel, DiplomaWindow
 from morsetrainer.widgets.band_settings import BandSettings
 from morsetrainer.widgets.daily_panel import DailyBar, week_goal_text, week_legend, week_spoken, week_text
+from morsetrainer.widgets.folder_sync import FolderSync
 from morsetrainer.widgets.fsrs_panel import TAB_NAME as FSRS_TAB_NAME, FsrsPanel
 from morsetrainer.widgets.help_window import HelpWindow
 from morsetrainer.widgets.insights_panel import InsightsPanel
@@ -154,6 +155,7 @@ DATABASE_PROBLEMS = {
                       "Morsetrainer-Fenster oder prüfe den Datenordner und starte neu."),
 }
 WHATS_NEW_DELAY_MS = 800  # Hinweis nach einem Update, wenn das Fenster steht
+SYNC_NOTICE_DELAY_MS = 400  # Frage zum Abgleich, vor Update-Angebot und Neuerungen
 # So oft wird nachgesehen, ob ein Hintergrund-Thread einen Fehler protokolliert hat.
 ERROR_POLL_MS = 1000
 UPDATE_POLL_MS = 500
@@ -868,6 +870,9 @@ class MorseTrainerApp:
                         variable=self.auto_backup_var).pack(anchor="w", pady=2)
         theme.hint(data.master, text=tr("Sichern und Einlesen: alle Einstellungen und Statistiken, z. B. für einen neuen Rechner"),
                    wrap=440)
+        # Abgleich zwischen Geräten über einen Ordner (core/sync.py).
+        self.folder_sync = FolderSync(self, __version__)
+        self.folder_sync.build(data_card, hinted(data_card))
 
         for var in (self.more_var, self.farnsworth_enabled_var, self.farnsworth_wpm_var, self.wpm_var,
                     self.weighted_var, self.vary_var, self.refresh_var):
@@ -2982,7 +2987,8 @@ class MorseTrainerApp:
         saving = () if keep_files else (self._record_practice, self._save_state_or_warn)
         for step in (lambda: self.daily.abort(quiet=True), *saving,
                      *(mode.on_close for mode in self.modes),
-                     *(() if keep_files else (self._auto_backup,)), db.close, audio.release):
+                     *(() if keep_files else (self._auto_backup, self.folder_sync.write_on_close)),
+                     db.close, audio.release):
             try:
                 step()
             except Exception:
@@ -3099,6 +3105,15 @@ def main():
     except Exception:
         errorlog.record(*sys.exc_info(), version=__version__)
     instances.register(DATA_DIR)  # damit ein anderes Fenster vor dem Einlesen einer Sicherung warnt
+    # Vor dem Aufbau, der schon in die Daten schreiben kann: Liegt im
+    # Abgleichordner ein anderer Stand, und wurde hier etwas geändert?
+    joining = len(sys.argv) == 3 and sys.argv[1] == "--join"
+    sync_status = sync.Status()
+    if not joining:
+        try:
+            sync_status = sync.check(stats.STATS_DIR.parent)
+        except Exception:
+            errorlog.record(*sys.exc_info(), version=__version__)
     # Feste Fensterklasse, passend zu StartupWMClass in der .desktop-Datei:
     # So ordnen Dock und Taskleiste das Fenster dem AppImage-Icon zu.
     try:
@@ -3119,10 +3134,12 @@ def main():
     root.report_callback_exception = app.report_callback_exception
     threading.excepthook = app.thread_exception
     root.after(ERROR_POLL_MS, app.check_errors)
-    if len(sys.argv) == 3 and sys.argv[1] == "--join":
+    if joining:
         app.keep_seen_version = True  # schon vor dem Verbinden: Schließen davor soll die Neuerungen nicht als gesehen verbuchen
         root.after(300, lambda: app.join_network(sys.argv[2]))
     else:
+        if not db.problem():
+            root.after(SYNC_NOTICE_DELAY_MS, lambda: app.folder_sync.show(sync_status))
         root.after(UPDATE_CHECK_DELAY_MS, app.check_for_update)
         root.after(WHATS_NEW_DELAY_MS, app.show_whats_new)
     root.mainloop()

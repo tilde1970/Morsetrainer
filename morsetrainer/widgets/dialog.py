@@ -219,6 +219,12 @@ def asksaveasfilename(then, **options) -> None:
                  then, **options)
 
 
+def askdirectory(then, **options) -> None:
+    """Wie filedialog.askdirectory, aber angesagt; Pfad an `then(path)`."""
+    _choose_file(filedialog.askdirectory,
+                 tr("Ordnernamen eingeben. Enter: wählen. Escape: abbrechen."), then, **options)
+
+
 def askopenfilename(then, **options) -> None:
     """Wie filedialog.askopenfilename, aber angesagt; Pfad an `then(path)`."""
     _choose_file(filedialog.askopenfilename,

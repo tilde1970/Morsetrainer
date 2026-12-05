@@ -103,10 +103,11 @@ def _snapshot(database: Path, target: Path) -> None:
         raise OSError(f"{database.name}: {exc}") from exc
 
 
-def export_data(target: Path, version: str, data_dir: Path = DATA_DIR) -> int:
+def export_data(target: Path, version: str, data_dir: Path = DATA_DIR, extra: Optional[dict] = None) -> int:
     """Schreibt die Sicherung nach `target` (erst in eine Nachbardatei, die
-    dann die alte ersetzt) und gibt die Zahl der Dateien zurück. Wirft
-    OSError, wenn das Schreiben scheitert."""
+    dann die alte ersetzt) und gibt die Zahl der Dateien zurück. `extra`
+    ergänzt die Kopfdaten (core/sync.py). Wirft OSError, wenn das Schreiben
+    scheitert."""
     target = Path(target)
     tmp = target.with_name(f"{target.name}.tmp{os.getpid()}")
     count = 0
@@ -114,7 +115,7 @@ def export_data(target: Path, version: str, data_dir: Path = DATA_DIR) -> int:
         with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as archive:
             archive.writestr(MARKER, json.dumps({
                 "format": FORMAT, "version": version,
-                "created": datetime.now().isoformat(timespec="seconds"),
+                "created": datetime.now().isoformat(timespec="seconds"), **(extra or {}),
             }, indent=2))
             for path, name in _members(data_dir):
                 archive.write(path, name)
@@ -127,6 +128,8 @@ def export_data(target: Path, version: str, data_dir: Path = DATA_DIR) -> int:
                     _snapshot(database, copy)
                     archive.write(copy, f"{STATS}/{db.DB_FILE_NAME}")
                 count += 1
+        with open(tmp, "rb+") as written:
+            os.fsync(written.fileno())  # sonst kann nach Stromausfall eine leere Datei am Ziel stehen
         os.replace(tmp, target)
     except OSError:
         tmp.unlink(missing_ok=True)
@@ -340,15 +343,20 @@ def _keep_rescue_files(old_stats: Path, data_dir: Path) -> None:
         pass  # dann geht es wie bisher: der alte Ordner wird entfernt
 
 
-def import_data(source: Path, version: str, data_dir: Path = DATA_DIR) -> Path:
+def import_data(source: Path, version: str, data_dir: Path = DATA_DIR, prefix: str = "vor-import",
+                keep: int = BEFORE_IMPORT_KEEP, adjust=None) -> Path:
     """Ersetzt die Daten in `data_dir` durch die Sicherung `source` und gibt
     den Pfad der vorher angelegten Sicherung des bisherigen Stands zurück.
     Wirft BackupError (keine Sicherung) oder OSError; in beiden Fällen
     bleiben die bisherigen Daten erhalten, sofern das Ersetzen nicht selbst
-    mittendrin scheitert (dann hilft die Sicherung des bisherigen Stands)."""
+    mittendrin scheitert (dann hilft die Sicherung des bisherigen Stands).
+
+    Für den Abgleich (core/sync.py): Name und Zahl der Sicherungen des
+    bisherigen Stands (`prefix`, `keep`) und `adjust(Zwischenlager)`, das die
+    entpackten Dateien vor dem Ersetzen noch anpassen darf."""
     read_info(source)
-    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    previous = data_dir / f"vor-import-{stamp}.zip"
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")  # zwei Übernahmen in einer Sekunde
+    previous = data_dir / f"{prefix}-{stamp}.zip"
     export_data(previous, version, data_dir)
 
     staging = data_dir / f".import-{stamp}"
@@ -367,6 +375,8 @@ def import_data(source: Path, version: str, data_dir: Path = DATA_DIR) -> Path:
                     shutil.copyfileobj(src, out)
         (staging / STATS).mkdir(parents=True, exist_ok=True)
         _check_database(staging / STATS / db.DB_FILE_NAME)
+        if adjust is not None:
+            adjust(staging)
 
         # Unter Windows ist eine offene Datei gesperrt; der nächste Zugriff
         # öffnet die eingelesene Datenbank.
@@ -394,13 +404,13 @@ def import_data(source: Path, version: str, data_dir: Path = DATA_DIR) -> Path:
         raise
     finally:
         shutil.rmtree(staging, ignore_errors=True)
-    _prune_before_import(data_dir, previous)
+    prune_copies(data_dir, prefix, keep, previous)
     return previous
 
 
-def _prune_before_import(data_dir: Path, current: Path) -> None:
-    """Behält von den Sicherungen "vor-import-*.zip" die letzten BEFORE_IMPORT_KEEP
-    (die gerade angelegte immer); sie wuchsen sonst mit jedem Einlesen weiter."""
-    older = sorted(p for p in data_dir.glob("vor-import-*.zip") if p != current)
-    for path in older[:max(0, len(older) - (BEFORE_IMPORT_KEEP - 1))]:
+def prune_copies(data_dir: Path, prefix: str, keep: int, current: Optional[Path] = None) -> None:
+    """Behält von den Sicherungen "<prefix>-*.zip" die letzten `keep` (`current`,
+    die gerade angelegte, immer); sie wüchsen sonst mit jedem Einlesen weiter."""
+    older = sorted(p for p in data_dir.glob(f"{prefix}-*.zip") if p != current)
+    for path in older[:max(0, len(older) - (keep - (1 if current else 0)))]:
         path.unlink(missing_ok=True)
