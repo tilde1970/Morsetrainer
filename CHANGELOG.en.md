@@ -1,5 +1,17 @@
 # Changes
 
+## 2.90
+
+- **Windows setup:** The release now includes `Morsetrainer-Setup.exe`. It
+  installs the Morsetrainer for your user account without administrator
+  rights, with a Start menu entry and a desktop icon (you can switch the icon
+  off). If you remove it under “Apps”, your practice data is kept. The
+  self-update works as before, and the version shown under “Apps” follows.
+  `Morsetrainer.exe` is still available on its own; if you switch to the
+  setup, your data is there right away.
+- **Closing windows:** Windows with scrollable content now release their
+  scrollbars first when closing, so that Tk cannot crash there.
+
 ## 2.89
 
 - **Settings:** If a row has two hints (QSO or contest run in the daily

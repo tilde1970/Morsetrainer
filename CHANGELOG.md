@@ -1,5 +1,17 @@
 # Änderungen
 
+## 2.90
+
+- **Windows-Setup:** Neu im Release ist `Morsetrainer-Setup.exe`. Es
+  installiert den Morsetrainer ohne Administratorrechte für dein
+  Benutzerkonto, mit Eintrag im Startmenü und Symbol auf dem Desktop
+  (abwählbar). Beim Entfernen unter „Apps“ bleiben deine Übungsdaten
+  erhalten. Das Selbst-Update funktioniert wie gewohnt, und die Version
+  unter „Apps“ zieht mit. `Morsetrainer.exe` gibt es weiterhin einzeln;
+  wechselst du zum Setup, sind deine Daten gleich da.
+- **Fenster schließen:** Fenster mit rollbarem Inhalt lösen beim Schließen
+  zuerst ihre Scrollleisten, damit Tk dabei nicht abstürzen kann.
+
 ## 2.89
 
 - **Einstellungen:** Hat eine Zeile zwei Hinweise (QSO oder Contest-Run im
