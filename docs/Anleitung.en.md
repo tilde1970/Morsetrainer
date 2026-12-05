@@ -1311,6 +1311,55 @@ are kept. You can switch this off under “Settings … → Data” with the
   Morsetrainer reports it at the next start in the window “Automatische
   Sicherung gescheitert”.
 
+### Practising on several devices
+
+Syncing keeps several devices at the same state through a shared folder, for
+example a folder in your Nextcloud.
+
+1. On the first device, choose **Sync folder …** under “Settings … → Data” and
+   pick the folder. On exit Morsetrainer writes your data into it as
+   `morsetrainer-abgleich.zip`.
+2. Wait until Nextcloud has finished transferring.
+3. On the second device, choose the same folder and confirm **Take over data**.
+   The program restarts.
+
+From then on each device writes on exit if something changed, and asks on start
+if the folder holds newer data. Let Nextcloud finish after closing and before
+starting: Morsetrainer only sees what has already arrived in the folder.
+
+**Nothing is merged.** If a device's data and the data in the folder do not
+match, you pick one of the two. This happens when you practised on two devices
+without syncing in between, but also when a device's database was damaged or
+replaced, or you restored an older backup by hand. The data in the folder is
+then not overwritten without your confirmation. If only settings changed there,
+Morsetrainer does not ask and keeps your data.
+
+Every question that replaces data cancels on Enter and Escape. The discarded
+data is kept:
+
+- Before every take-over as `vor-abgleich-<time>.zip` in the data folder (the
+  last 20), in a conflict and when replacing the folder's data as
+  `vor-konflikt-<time>.zip` (the last 10). Bring them back with **Restore …**.
+- In the folder as `morsetrainer-abgleich-vorher.zip`, the data before the last
+  write.
+
+What travels:
+
+- **Always:** practice data, word list, call sign list, character set, speed,
+  Farnsworth, daily goal, daily practice settings and station data.
+- **Only with “Take over settings too when syncing” ticked:** all other
+  settings, such as pitch, band conditions, appearance, language and
+  announcements. You tick it per device; the settings taken over are those of
+  the device that wrote last.
+- **Never:** window size, sync folder and the tick box itself.
+
+The file holds, unencrypted, all practice data, all settings (even without the
+tick, e.g. network name, address and your own texts), the word and call sign
+lists and your computer's name. Use a folder only you can read. **Stop syncing** turns syncing off on this device; the files in the
+folder are kept. Keep all devices on the same program version. Below the button
+you see when the last sync happened. With Nextcloud virtual files, keep the
+folder always available on the device.
+
 ### Bringing data back by hand
 
 You need this only if a damaged database was set aside and you hope to
@@ -1331,7 +1380,10 @@ The files are in the `stats/` folder of the data folder.
 
 Anyone who wants to delete all their data deletes not only `stats/` but
 also the `auto-sicherung/` folder, the `stats-gerettet/` folder, the
-`vor-import-<time>.zip` files and the `.defekt-*` files in the data
-folder: they contain copies of the practice data. Add `window_state.json`
+`vor-import-<time>.zip`, `vor-abgleich-<time>.zip` and
+`vor-konflikt-<time>.zip` files and the `.defekt-*` files in the data
+folder: they contain copies of the practice data. If you used syncing, also
+delete `abgleich.json` and all `morsetrainer-abgleich*` files in the sync folder,
+including your cloud's trash and old versions. Add `window_state.json`
 (callsign, name, locator, network name) and `fehler.log` (paths with your
 user name).

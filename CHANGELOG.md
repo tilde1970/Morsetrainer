@@ -1,5 +1,13 @@
 # Änderungen
 
+## 2.91
+
+- **Abgleich zwischen Geräten:** Unter „Einstellungen → Daten“ wählst du einen
+  Ordner, zum Beispiel in deiner Nextcloud. Beim Beenden schreibt der
+  Morsetrainer deinen Stand dorthin, beim Start fragt er, ob er einen neueren
+  Stand von einem anderen Gerät übernehmen soll. Zusammengeführt wird nichts:
+  Hast du auf beiden Geräten geübt, entscheidest du dich für einen Stand.
+
 ## 2.90
 
 - **Windows-Setup:** Neu im Release ist `Morsetrainer-Setup.exe`. Es

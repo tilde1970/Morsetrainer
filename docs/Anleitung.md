@@ -1309,6 +1309,60 @@ Beenden)**.
   Morsetrainer beim nächsten Start im Fenster „Automatische Sicherung
   gescheitert“.
 
+### Auf mehreren Geräten üben
+
+Der Abgleich hält mehrere Geräte über einen gemeinsamen Ordner auf demselben
+Stand, zum Beispiel über einen Ordner deiner Nextcloud.
+
+1. Wähle auf dem ersten Gerät unter „Einstellungen … → Daten“
+   **Abgleichordner …** und den Ordner. Beim Beenden schreibt der Morsetrainer
+   deinen Stand als `morsetrainer-abgleich.zip` hinein.
+2. Warte, bis Nextcloud fertig übertragen hat.
+3. Wähle auf dem zweiten Gerät denselben Ordner und bestätige **Stand
+   übernehmen**. Das Programm startet neu.
+
+Danach schreibt jedes Gerät beim Beenden, wenn sich etwas geändert hat, und
+fragt beim Start, wenn ein neuerer Stand im Ordner liegt. Lass Nextcloud nach
+dem Beenden und vor dem Start fertig abgleichen: Der Morsetrainer sieht nur,
+was schon im Ordner angekommen ist.
+
+**Zusammengeführt wird nichts.** Passen der Stand eines Geräts und der im
+Ordner nicht zueinander, wählst du einen der beiden. Das geschieht, wenn du auf
+zwei Geräten geübt hast, ohne dazwischen abzugleichen, aber auch, wenn auf einem
+Gerät die Datenbank beschädigt oder ersetzt wurde oder du von Hand eine ältere
+Sicherung eingelesen hast. Ohne deine Bestätigung wird der Stand im Ordner dann
+nicht überschrieben. Haben sich dort nur Einstellungen geändert, fragt der
+Morsetrainer nicht nach und behält deinen Stand.
+
+Jede Frage, die Daten ersetzt, bricht bei Enter und Escape ab. Der verworfene
+Stand bleibt erhalten:
+
+- Vor jeder Übernahme als `vor-abgleich-<Zeit>.zip` im Datenordner (die letzten
+  20), im Konfliktfall und beim Ersetzen des Ordners als
+  `vor-konflikt-<Zeit>.zip` (die letzten 10). Zurückholen kannst du sie mit
+  **Einlesen …**.
+- Im Ordner als `morsetrainer-abgleich-vorher.zip` der Stand vor dem letzten
+  Schreiben.
+
+Was wandert mit:
+
+- **Immer:** Übungsdaten, Wortliste, Rufzeichenliste, Zeichensatz, Tempo,
+  Farnsworth, Tagesziel, Einstellungen der Tagesübung und Stationsdaten.
+- **Nur mit dem Haken „Beim Abgleich auch die Einstellungen übernehmen“:** alle
+  übrigen Einstellungen, etwa Tonhöhe, Bandbedingungen, Darstellung, Sprache
+  und Ansage. Den Haken setzt du je Gerät; übernommen werden die Einstellungen
+  des Geräts, das zuletzt geschrieben hat.
+- **Nie:** Fenstergröße, Abgleichordner und der Haken selbst.
+
+Die Datei enthält unverschlüsselt alle Übungsdaten, alle Einstellungen (auch
+ohne Haken, etwa Netzwerkname, Adresse und eigene Texte), die Wort- und
+Rufzeichenliste und den Namen deines Rechners. Nimm einen Ordner, den nur du
+lesen kannst. **Abgleich beenden** schaltet den
+Abgleich auf diesem Gerät aus; die Dateien im Ordner bleiben liegen. Halte alle
+Geräte auf derselben Programmversion. Unter dem Knopf steht, wann zuletzt
+abgeglichen wurde. Bei Nextcloud mit virtuellen Dateien halte den Ordner immer
+auf dem Gerät verfügbar.
+
 ### Daten von Hand zurückholen
 
 Das brauchst du nur, wenn eine beschädigte Datenbank beiseitegelegt wurde und
@@ -1330,7 +1384,10 @@ Sicherung einfacher. Die Dateien liegen im Ordner `stats/` des Datenordners.
 
 Wer alle seine Daten löschen will, löscht nicht nur `stats/`, sondern auch den
 Ordner `auto-sicherung/`, den Ordner `stats-gerettet/`, die Dateien
-`vor-import-<Zeit>.zip` und die Dateien `.defekt-*` im Datenordner: Sie
-enthalten Kopien der Übungsdaten. Dazu kommen `window_state.json` (Rufzeichen,
+`vor-import-<Zeit>.zip`, `vor-abgleich-<Zeit>.zip`, `vor-konflikt-<Zeit>.zip`
+und die Dateien `.defekt-*` im Datenordner: Sie enthalten Kopien der
+Übungsdaten. Hast du den Abgleich benutzt, lösche auch `abgleich.json` und im
+Abgleichordner alle `morsetrainer-abgleich*`-Dateien, samt Papierkorb und alten
+Versionen deiner Cloud. Dazu kommen `window_state.json` (Rufzeichen,
 Name, Locator, Netzwerkname) und `fehler.log` (Pfade mit deinem
 Benutzernamen).

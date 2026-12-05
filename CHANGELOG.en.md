@@ -1,5 +1,12 @@
 # Changes
 
+## 2.91
+
+- **Syncing between devices:** Under “Settings → Data” you choose a folder, for
+  example in your Nextcloud. On exit Morsetrainer writes your data there; on
+  start it asks whether to take over newer data from another device. Nothing is
+  merged: if you practised on both devices, you pick one of the two.
+
 ## 2.90
 
 - **Windows setup:** The release now includes `Morsetrainer-Setup.exe`. It
