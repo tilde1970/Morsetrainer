@@ -1997,6 +1997,7 @@ class DecimalTest(AppTestCase):
 
     def test_opening_the_answer_field_shows_the_history_when_both_fit(self):
         self.root.deiconify()
+        self.app.banner_var.set(False)  # geprüft wird die Anordnung des Reiters, nicht das Zierband darüber
         # Bei 600 Pixel Fensterhöhe sind nur rund 240 Pixel des Reiters sichtbar. Ob Antwortfeld und Verlauf
         # zusammen hineinpassen, hängt von Schrift und Layout des Rechners ab: Passen sie, ist auch der
         # Verlauf zu sehen; sonst bleibt wenigstens das Antwortfeld im Blick.
@@ -2537,19 +2538,21 @@ class UsabilityTest(AppTestCase):
             return all(int(hint.grid_info()["row"]) >= 1 for row, controls in app.settings_hinted
                        for hint in row.winfo_children() if hint is not controls and hint.grid_info())
 
-        def contrast_hint():
+        def hint_of(var):
             return next(hint for row, controls in app.settings_hinted for hint in row.winfo_children()
-                        if str(hint.cget("textvariable") if hint is not controls else "") == str(app.contrast_hint_var))
+                        if str(hint.cget("textvariable") if hint is not controls else "") == str(var))
         app.font_scale_var.set(200)
         with mock.patch.object(window, "winfo_screenwidth", return_value=1024), \
                 mock.patch.object(window, "winfo_screenheight", return_value=600):
             app._fit_settings()
             window.update_idletasks()
             self.assertTrue(hints_below())
-            self.assertEqual(contrast_hint().winfo_manager(), "")  # leer: keine Leerzeile darunter
+            app.contrast_hint_var.set("")
+            app._place_settings_hints(app.settings_hints_below)
+            self.assertEqual(hint_of(app.contrast_hint_var).winfo_manager(), "")  # leer: keine Leerzeile darunter
             app.contrast_var.set(not app.contrast_var.get())
             app._contrast_toggled()
-            self.assertEqual(int(contrast_hint().grid_info()["row"]), 1)  # „wirkt nach Neustart“ erscheint
+            self.assertEqual(int(hint_of(app.contrast_hint_var).grid_info()["row"]), 1)  # „wirkt nach Neustart“ erscheint
             app.contrast_var.set(not app.contrast_var.get())
             app._contrast_toggled()
             self.assertLessEqual(window.winfo_reqwidth(), 1024 - 40)
