@@ -19,8 +19,12 @@
   „Dunkles Design“ ein (dunkle Flächen, helle Schrift, ab dem nächsten Start,
   Knopf **Jetzt neu starten**). Hoher Kontrast geht vor: Ist er an, ist „Dunkles Design“ ausgegraut.
 - **Reiter:** Der gewählte Reiter ist in der Farbe des Kopfbands (Indigo mit
-  weißer Schrift) und fällt dadurch deutlicher auf. Bei hohem Kontrast
-  bleibt er wie bisher.
+  weißer Schrift) und fällt dadurch deutlicher auf; sein Fokusrahmen ist weiß.
+  Bei hohem Kontrast bleibt er wie bisher.
+- **Fortschrittsbalken** (Tagesübung, Update) und die Auswahl in Tabellen
+  (dunkles Design) heben sich deutlicher ab. Die Ansage der Schalter „Hoher
+  Kontrast“ und „Dunkles Design“ nennt gleich dazu, dass sie erst nach einem
+  Neustart wirken.
 - **Blau:** Der Akzent der Knöpfe, Links und des Tastaturfokus ist ein
   dunkleres Blau. Weiße Schrift auf den Hauptknöpfen hebt sich damit stärker
   ab (7,5:1 statt 5,4:1).

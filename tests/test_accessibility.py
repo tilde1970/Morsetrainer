@@ -187,7 +187,8 @@ class FontScaleTest(AppTestCase):
         palette = theme.PALETTES["dark"]
         for fore, back in (("TEXT", "BG"), ("TEXT", "SURFACE"), ("TEXT", "BUTTON"), ("TEXT", "SELECT"),
                            ("MUTED", "BG"), ("MUTED", "SURFACE"), ("MUTED", "BUTTON"), ("ACCENT", "BG"),
-                           ("ACCENT", "SURFACE"), ("ACCENT", "SELECT"), ("SURFACE", "ACCENT"),
+                           ("ACCENT", "SURFACE"), ("MUTED", "SELECT"), ("ERROR", "SELECT"), ("OK", "SELECT"),
+                           ("SURFACE", "ACCENT"),
                            ("SURFACE", "ACCENT_ACTIVE"), ("OK", "OK_BG"), ("ERROR", "ERROR_BG"),
                            ("TAB_SELECTED_TEXT", "TAB_SELECTED"), ("BAND_TEXT", "BAND"), ("BAND_MUTED", "BAND"),
                            ("BAND_LINK", "BAND"), ("BAND_LINK", "BAND_ACTIVE"),
@@ -196,6 +197,42 @@ class FontScaleTest(AppTestCase):
             self.assertGreaterEqual(ratio(fore, back), 4.5, f"{fore} auf {back}")
         for fore, back in (("EDGE", "BG"), ("EDGE", "SURFACE"), ("FOCUS", "BG"), ("FOCUS", "SURFACE")):
             self.assertGreaterEqual(ratio(fore, back), 3.0, f"{fore} auf {back}")
+        # Die Auswahl (Tabellenzeile, Suchtreffer) hebt sich vom Grund ab, soweit der Text darauf lesbar bleibt.
+        self.assertGreaterEqual(ratio("SELECT", "SURFACE"), 1.5)
+
+    def test_selected_tab_and_its_focus_ring_stand_out(self):
+        """Gewählter Reiter: Rand oder Fläche gegen die anderen Reiter und Fokusring auf der Fläche mindestens 3:1
+        (WCAG 1.4.11, 2.4.7); der hohe Kontrast hat seinen eigenen, schon bewährten Reiter."""
+        def luminance(color):
+            channels = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+            lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+            return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+        def ratio(a, b):
+            high, low = sorted((luminance(a), luminance(b)), reverse=True)
+            return (high + 0.05) / (low + 0.05)
+
+        for name, palette in theme.PALETTES.items():
+            self.assertGreaterEqual(ratio(palette["TAB_FOCUS"], palette["TAB_SELECTED"]), 3.0, f"Fokus {name}")
+            if name != "contrast":
+                edge_or_fill = max(ratio(palette["TAB_BORDER"], palette["BUTTON"]),
+                                   ratio(palette["TAB_SELECTED"], palette["BUTTON"]))
+                self.assertGreaterEqual(edge_or_fill, 3.0, f"Reiter {name}")
+
+    def test_color_switches_say_when_they_take_effect(self):
+        """Der Neustart-Hinweis steckt im angesagten Zustand, nicht in einer zweiten Ansage, die das „an.“ verdrängt."""
+        from morsetrainer.widgets import announcer
+        self.assertEqual(announcer._value(self.app.dark_check), "aus")
+        self.app.dark_var.set(True)
+        self.assertIn("Neustart", announcer._value(self.app.dark_check))
+        self.assertTrue(announcer._value(self.app.dark_check).startswith("an"))
+        self.app.contrast_var.set(True)
+        self.assertIn("Kontrast", announcer._value(self.app.dark_check))
+        self.assertNotIn("Neustart", announcer._value(self.app.dark_check))
+
+    def test_progress_bar_uses_the_palette(self):
+        style = ttk.Style(self.root)
+        self.assertEqual(style.lookup("Horizontal.TProgressbar", "background"), theme.ACCENT)
 
     def test_every_palette_defines_the_same_colors(self):
         keys = set(theme.PALETTES["light"])
@@ -220,7 +257,8 @@ class FontScaleTest(AppTestCase):
         self.assertNotIn("disabled", self.app.dark_check.state())
         self.app.dark_var.set(False)
         self.app._dark_toggled()
-        self.assertEqual(self.app.dark_hint_var.get(), "")
+        self.assertNotIn("Neustart", self.app.dark_hint_var.get())
+        self.assertIn("Hoher Kontrast", self.app.dark_hint_var.get())  # Dauerhinweis: wofür der Schalter ist
 
     def test_main_window_has_a_title(self):
         self.assertEqual(self.root.title(), "Morsetrainer")  # Fensterliste und Screenreader (WCAG 2.4.2)

@@ -50,14 +50,14 @@ PALETTES = {
         # Verlauf der Fußzeile, gespiegelt zum Kopfband; BAND ist ihre Mitte (dahinter liegen die Elemente).
         "BAND_TOP": "#2a1c6b", "BAND_BOTTOM": "#0b1330",
         # Gewählter Reiter: Farbe des Kopfbands.
-        "TAB_SELECTED": "#1b1450", "TAB_SELECTED_TEXT": "#ffffff", "TAB_BORDER": "#1b1450",
+        "TAB_SELECTED": "#1b1450", "TAB_SELECTED_TEXT": "#ffffff", "TAB_BORDER": "#1b1450", "TAB_FOCUS": "#ffffff",
     },
     "dark": {
         "BG": "#14172a", "SURFACE": "#1d2138", "BORDER": "#343a5c", "BUTTON": "#262b48",
         "BUTTON_ACTIVE": "#323960", "TEXT": "#e9ebf7", "MUTED": "#a9b0cf", "DISABLED": "#7e87ab",
         "ACCENT": "#8c9bff", "ACCENT_ACTIVE": "#a9b5ff", "FOCUS": "#8c9bff",
         "EDGE": "#7d86ad", "THUMB_ARROW": "#e9ebf7", "THUMB": "#5a6396",
-        "SELECT": "#232d5e", "OK": "#6fe08a", "ERROR": "#ff8f86", "OK_BG": "#16381f", "ERROR_BG": "#4a1d1d",
+        "SELECT": "#2e3c7a", "OK": "#6fe08a", "ERROR": "#ff8f86", "OK_BG": "#16381f", "ERROR_BG": "#4a1d1d",
         "GRID": "#2a2f4d", "TROUGH": "#343a5c",
         "STATION_COLORS": ("#8cb4ff", "#ffb066", "#6fe0a0"),
         "BORDER_WIDTH": 1,
@@ -65,7 +65,7 @@ PALETTES = {
         "BAND_ACTIVE": "#2f2380",
         # Verlauf der Fußzeile, gespiegelt zum Kopfband; BAND ist ihre Mitte (dahinter liegen die Elemente).
         "BAND_TOP": "#2a1c6b", "BAND_BOTTOM": "#0b1330",
-        "TAB_SELECTED": "#2f2380", "TAB_SELECTED_TEXT": "#ffffff", "TAB_BORDER": "#8c9bff",
+        "TAB_SELECTED": "#2f2380", "TAB_SELECTED_TEXT": "#ffffff", "TAB_BORDER": "#8c9bff", "TAB_FOCUS": "#ffffff",
     },
     "contrast": {
         "BG": "#000000", "SURFACE": "#000000", "BORDER": "#ffffff", "BUTTON": "#1a1a1a",
@@ -77,7 +77,7 @@ PALETTES = {
         "BORDER_WIDTH": 2,
         "BAND": "#000000", "BAND_TEXT": "#ffffff", "BAND_MUTED": "#e0e0e0", "BAND_LINK": "#ffd400",
         "BAND_ACTIVE": "#333333", "BAND_TOP": "#000000", "BAND_BOTTOM": "#000000",
-        "TAB_SELECTED": "#000000", "TAB_SELECTED_TEXT": "#ffffff", "TAB_BORDER": "#ffffff",
+        "TAB_SELECTED": "#000000", "TAB_SELECTED_TEXT": "#ffffff", "TAB_BORDER": "#ffffff", "TAB_FOCUS": "#ffd400",
     },
 }
 PALETTE = "light"
@@ -115,6 +115,7 @@ BAND_BOTTOM: str
 TAB_SELECTED: str
 TAB_SELECTED_TEXT: str
 TAB_BORDER: str
+TAB_FOCUS: str
 BORDER_WIDTH: int
 globals().update(PALETTES[PALETTE])
 
@@ -457,6 +458,10 @@ def apply(root) -> None:
               lightcolor=[("focus", ACCENT), ("active", BUTTON)], darkcolor=[("focus", ACCENT), ("active", BUTTON)],
               bordercolor=[("focus", ACCENT), ("active", BUTTON)])
 
+    # Fortschrittsbalken (Tagesübung, Update): Akzentfarbe auf der Schiene statt clam-Grau.
+    style.configure("Horizontal.TProgressbar", background=ACCENT, troughcolor=TROUGH, bordercolor=EDGE,
+                    lightcolor=ACCENT, darkcolor=ACCENT)
+
     # Fußzeile: dunkles Band mit heller Schrift (Kontrast je mindestens 7:1).
     style.configure("Band.TFrame", background=BAND)
     style.configure("Band.TLabel", background=BAND, foreground=BAND_TEXT)
@@ -506,6 +511,8 @@ def apply(root) -> None:
               lightcolor=[("selected", TAB_SELECTED)],
               darkcolor=[("selected", TAB_SELECTED)],
               bordercolor=[("selected", TAB_BORDER)],
+              # Fokusring auf dem gewählten Reiter: auf der dunklen Reiterfläche in heller Farbe sichtbar.
+              focuscolor=[("selected", TAB_FOCUS)],
               foreground=[("selected", TAB_SELECTED_TEXT), ("disabled", DISABLED)],
               expand=[("selected", (1, 1, 1, 0))])
 

@@ -823,8 +823,10 @@ class MorseTrainerApp:
         # Hoher Kontrast (Barrierefreiheit), ab dem nächsten Start.
         contrast = hinted(access_card)
         self.contrast_var = tk.BooleanVar(value=self.contrast_at_start)
-        ttk.Checkbutton(contrast, text=tr("Hoher Kontrast (Schwarz, Weiß, Gelb)"), variable=self.contrast_var,
-                        command=self._contrast_toggled).pack(side="left")
+        self.contrast_check = ttk.Checkbutton(contrast, text=tr("Hoher Kontrast (Schwarz, Weiß, Gelb)"),
+                                              variable=self.contrast_var, command=self._contrast_toggled)
+        self.contrast_check.pack(side="left")
+        announcer.value_of(self.contrast_check, lambda: self._theme_spoken(self.contrast_var))
         self.contrast_hint_var = tk.StringVar(value="")
         theme.hint(contrast.master, textvariable=self.contrast_hint_var)
 
@@ -835,8 +837,10 @@ class MorseTrainerApp:
                                           command=self._dark_toggled,
                                           state="disabled" if self.contrast_at_start else "normal")
         self.dark_check.pack(side="left")
+        # Ansage mit Neustart-Hinweis im Zustand: eine zweite Ansage würde vom „an.“ nach dem Umlegen verdrängt.
+        announcer.value_of(self.dark_check, lambda: self._theme_spoken(self.dark_var))
         self.dark_hint_var = tk.StringVar(value="")
-        theme.hint(dark.master, textvariable=self.dark_hint_var)
+        theme.hint(dark.master, textvariable=self.dark_hint_var, wrap=420)
         self._show_theme_hints()
 
         # Zierband über dem Fenster (nur im normalen Farbschema).
@@ -1100,22 +1104,29 @@ class MorseTrainerApp:
             self.contrast_hint_var.set(tr("gilt vor „Dunkles Design“"))
         if contrast_on:
             self.dark_hint_var.set(tr("bei hohem Kontrast ohne Wirkung"))
+        elif self.dark_var.get() != self.dark_at_start:
+            self.dark_hint_var.set(pending)
         else:
-            self.dark_hint_var.set(pending if self.dark_var.get() != self.dark_at_start else "")
+            self.dark_hint_var.set(tr("gedämpft und augenschonend; für starke Kontraste „Hoher Kontrast“"))
         self.dark_check.state(["disabled"] if contrast_on else ["!disabled"])
         self._place_settings_hints(getattr(self, "settings_hints_below", False))
 
+    def _theme_spoken(self, var: tk.BooleanVar) -> str:
+        """Gesprochener Zustand eines Farbschalters: „an“ oder „aus“, dazu ob und wann es wirkt."""
+        text = tr("an") if var.get() else tr("aus")
+        if var is self.dark_var and self.contrast_var.get():
+            return f"{text}. {tr('Bei hohem Kontrast ohne Wirkung')}"
+        if self._palette_name() != theme.PALETTE:
+            return f"{text}. {tr('Wirkt nach Neustart')}"
+        return text
+
     def _contrast_toggled(self) -> None:
-        changed = self.contrast_var.get() != self.contrast_at_start
         self._show_theme_hints()
         self._show_restart_button()
-        announcer.say(tr("Hoher Kontrast nach Neustart.") if changed and self.contrast_var.get() else "")
 
     def _dark_toggled(self) -> None:
         self._show_theme_hints()
         self._show_restart_button()
-        changed = self._palette_name() != theme.PALETTE
-        announcer.say(tr("Dunkles Design nach Neustart.") if changed and self.dark_var.get() else "")
 
     def _show_restart_button(self) -> None:
         """„Jetzt neu starten“ zeigen, solange Sprache oder Kontrast anders

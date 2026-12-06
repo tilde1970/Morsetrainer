@@ -16,7 +16,11 @@
   (dark surfaces, light text, from the next start, **Restart now** button).
   High contrast takes precedence: while it is on, “Dark theme” is greyed out.
 - **Tabs:** The selected tab uses the colour of the header banner (indigo with
-  white text), so it stands out more. With high contrast it stays as before.
+  white text), so it stands out more; its focus ring is white. With high
+  contrast it stays as before.
+- **Progress bars** (daily practice, update) and the selection in tables (dark
+  theme) stand out more. The spoken state of the “High contrast” and “Dark
+  theme” switches now says that they only take effect after a restart.
 - **Blue:** The accent of buttons, links and keyboard focus is a darker blue.
   White text on the main buttons stands out more (7.5:1 instead of 5.4:1).
 
