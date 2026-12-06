@@ -6,8 +6,9 @@
   einer Morsezeile „CQ“ in Orange und Hellblau. Die Fußzeile mit den
   Tagesminuten und der Hilfe ist dunkel eingefärbt, die Schrift darauf hell.
   Das Kopfband lässt sich unter „Einstellungen → Barrierefreiheit“ ausschalten;
-  bei hohem Kontrast und bei sehr großer Schrift (ab 200 %) erscheint es nicht,
-  die Fußzeile bleibt dann schwarz. Der Fenstertitel ist jetzt leer.
+  bei hohem Kontrast, ab 200 % Schrift und auf niedrigen Bildschirmen erscheint
+  es nicht. Bei hohem Kontrast bleibt die Fußzeile schwarz. Der Fenstertitel
+  heißt kurz „Morsetrainer“.
 - **Abgleich zwischen Geräten:** Unter „Einstellungen → Daten“ wählst du einen
   Ordner, zum Beispiel in deiner Nextcloud. Beim Beenden schreibt der
   Morsetrainer deinen Stand dorthin, beim Start fragt er, ob er einen neueren

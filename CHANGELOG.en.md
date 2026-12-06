@@ -5,8 +5,9 @@
 - **New look:** A header banner with the name and a Morse “CQ” line in orange
   and light blue sits above the window. The footer with today's minutes and
   Help is dark, with light text. You can switch the banner off under “Settings
-  → Accessibility”; with high contrast and at very large text (from 200 %) it
-  is not shown, and the footer stays black. The window title is now empty.
+  → Accessibility”; with high contrast, from 200 % text size and on low screens
+  it is not shown. With high contrast the footer stays black. The window title
+  is now just “Morsetrainer”.
 - **Syncing between devices:** Under “Settings → Data” you choose a folder, for
   example in your Nextcloud. On exit Morsetrainer writes your data there; on
   start it asks whether to take over newer data from another device. Nothing is

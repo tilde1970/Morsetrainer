@@ -120,6 +120,8 @@ EN.update({
     "Zeichen nach Fehlerquote sortiert": "Characters sorted by error rate",
     "und {n} weitere": "and {n} more",
     ", Pfeil links und rechts zeigen weitere Spalten": ", left and right arrow show more columns",
+    "bei hohem Kontrast ausgeblendet": "hidden with high contrast",
+    "bei sehr großer Schrift oder wenig Platz ausgeblendet": "hidden at very large text or little space",
     "Hören. Verstehen. Funken.": "Listen. Understand. Operate.",
     "Kopfband mit Morsemotiv zeigen": "Show header banner with Morse motif",
     "Hoher Kontrast nach Neustart.": "High contrast after restart.",

@@ -327,7 +327,7 @@ class MorseTrainerApp:
         self.silent_tab: Optional[str] = None  # Reiter, dessen nächster Wechsel nicht angesagt wird (show_mode)
         self.fsrs_panel: Optional[FsrsPanel] = None  # erst beim Einschalten des Reiters gebaut
         self.back_buttons: set[str] = set()  # „▲ Nach oben“ in der Statistik: beim Sprung nicht gemeint
-        root.title("")  # bewusst ohne Beschriftung
+        root.title("Morsetrainer")  # kurz: Fensterliste und Screenreader brauchen einen Namen
         self._set_icon()
         self.saved_state = self._load_state()
         self.first_start = not self.saved_state  # noch nie geschlossen: kein gespeicherter Zustand
@@ -356,6 +356,7 @@ class MorseTrainerApp:
         self.announcer = announcer.install(root)
         # Zierband ganz oben; bei hohem Kontrast und im Kompaktmodus nie sichtbar (_place_banner).
         self.banner_var = tk.BooleanVar(value=True)
+        self.banner_hint_var = tk.StringVar(value="")
         self.banner = Banner(self.root)
         self.banner_var.trace_add("write", lambda *_: self._place_banner())
         announcer.set_main_place(lambda: tr("Reiter {name}.").format(name=self._tab_name()))
@@ -827,7 +828,9 @@ class MorseTrainerApp:
 
         # Zierband über dem Fenster (nur im normalen Farbschema).
         banner = hinted(access_card)
-        ttk.Checkbutton(banner, text=tr("Kopfband mit Morsemotiv zeigen"), variable=self.banner_var).pack(side="left")
+        ttk.Checkbutton(banner, text=tr("Kopfband mit Morsemotiv zeigen"), variable=self.banner_var,
+                        state="disabled" if self.contrast_at_start else "normal").pack(side="left")
+        theme.hint(banner.master, textvariable=self.banner_hint_var, wrap=420)
 
         # Sprachansage für Blinde und Sehbehinderte (widgets/announcer.py).
         speak = hinted(access_card)
@@ -1561,13 +1564,13 @@ class MorseTrainerApp:
         lassen, wenn der Platz reicht."""
         self.compact = theme.scale() >= COMPACT_ZOOM
         if not self.compact:
-            # Probe: so hoch wie ausgeklappt?
+            # Probe: so hoch wie ausgeklappt? Ohne Kopfband: Schmuck darf nie den Kompaktmodus auslösen.
+            self.banner.pack_forget()
             self.daily_bar.set_compact(False)
             self._place_header(open_=True)
             self.root.update_idletasks()
             self.compact = self.root.winfo_reqheight() > self.root.winfo_screenheight() - SCREEN_MARGIN
         self.daily_bar.set_compact(self.compact)
-        self._place_banner()
         open_ = header_open and self._header_fits_screen()
         self._place_header(open_=open_)
         if open_ and self.compact:
@@ -1575,15 +1578,30 @@ class MorseTrainerApp:
             self.root.update_idletasks()
             if self.root.winfo_reqheight() > self.root.winfo_screenheight() - SCREEN_MARGIN:
                 self._place_header(open_=False)
+        self._place_banner()
 
     def _place_banner(self) -> None:
         """Kopfband zeigen, wenn eingeschaltet, nicht im Kompaktmodus und nicht bei hohem Kontrast."""
-        wanted = self.banner_var.get() and not getattr(self, "compact", False) and not self.contrast_at_start
+        compact = getattr(self, "compact", False)
+        wanted = self.banner_var.get() and not compact and not self.contrast_at_start
         if wanted and not self.banner.winfo_manager():
             slaves = [w for w in self.root.pack_slaves() if w is not self.banner]
             self.banner.pack(fill="x", **({"before": slaves[0]} if slaves else {}))
+            if getattr(self, "daily_bar", None) is not None:
+                # Das Band darf das Fenster nicht höher machen als den Bildschirm: dann lieber ohne.
+                self.root.update_idletasks()
+                if self.root.winfo_reqheight() > self.root.winfo_screenheight() - SCREEN_MARGIN:
+                    self.banner.pack_forget()
+                    wanted = False
         elif not wanted:
             self.banner.pack_forget()
+        if self.contrast_at_start:
+            hint = tr("bei hohem Kontrast ausgeblendet")
+        elif self.banner_var.get() and not self.banner.winfo_manager():
+            hint = tr("bei sehr großer Schrift oder wenig Platz ausgeblendet")
+        else:
+            hint = ""
+        self.banner_hint_var.set(hint)
 
     def _header_fits_screen(self) -> bool:
         """Lässt die aufgeklappte Kopfleiste genug Bildschirmhöhe für den Reiter?"""
@@ -1873,7 +1891,8 @@ class MorseTrainerApp:
         self.update_button = ttk.Button(update_box, text=tr("Aktualisieren …"), style="Band.TButton",
                                         command=self.offer_update)
         self.help_button = ttk.Button(footer, text=tr("Hilfe (F1)"), style="Band.TButton", command=self.open_help)
-        self.help_button.pack(side="right", padx=(8, 0))
+        # Vor dem Update-Block gepackt, damit eine lange Meldung „Hilfe“ nie verdrängt (Tab-Reihenfolge bleibt).
+        self.help_button.pack(side="right", padx=(8, 0), before=update_box)
         self.version_label = ttk.Label(footer, style="BandFooter.TLabel")
         self.version_label.pack(side="right")
         self._set_version_text()

@@ -996,8 +996,8 @@ the evening summary); another press works as usual.
   stands out from its background by at least 7:1.
 - **Header banner:** You switch the decorative banner above the window (name and
   Morse line) off under “Settings …” → “Show header banner with Morse motif”;
-  it takes effect immediately. With high contrast and from 200 % text size it is
-  not shown. The dark footer with today's minutes and Help always stays; with
+  it takes effect immediately. With high contrast (the switch is then greyed
+  out), from 200 % text size and on very low screens it is not shown. The dark footer with today's minutes and Help always stays; with
   high contrast it is black.
 - Right and wrong are always shown as text too, not only as colour.
 

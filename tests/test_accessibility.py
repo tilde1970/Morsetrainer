@@ -173,6 +173,34 @@ class FontScaleTest(AppTestCase):
         self.assertEqual(spoken[-1], "Schriftgröße 75 %, kleinste Stufe.")
         self.app.zoom(0)
 
+    def test_main_window_has_a_title(self):
+        self.assertEqual(self.root.title(), "Morsetrainer")  # Fensterliste und Screenreader (WCAG 2.4.2)
+
+    def test_banner_is_decoration_only(self):
+        """Das Zierband nimmt nie den Tastaturfokus und steht über allem anderen."""
+        self.assertFalse(int(self.app.banner.cget("takefocus")))
+        self.assertIs(self.root.pack_slaves()[0], self.app.banner)
+
+    def test_banner_does_not_decide_the_compact_mode(self):
+        """Ob die Kopfleiste zuklappt, hängt nicht davon ab, ob das Band gerade eingeblendet war."""
+        results = []
+        for banner_on in (True, False, True):
+            self.app.banner_var.set(banner_on)
+            theme.set_scale(self.root, 110)
+            self.app._update_compact()
+            results.append(self.app.compact)
+        self.assertEqual(len(set(results)), 1)
+        theme.set_scale(self.root, 100)
+        self.app._update_compact()
+
+    def test_banner_hidden_in_compact_mode_with_a_hint(self):
+        self.app.compact = True
+        self.app._place_banner()
+        self.assertFalse(self.app.banner.winfo_manager())
+        self.assertNotEqual(self.app.banner_hint_var.get(), "")
+        self.app.compact = False
+        self.app._place_banner()
+
     def test_zoom_announcement_does_not_cut_a_long_tone(self):
         from morsetrainer.core import audio
         from morsetrainer.widgets import announcer
