@@ -994,6 +994,11 @@ the evening summary); another press works as usual.
   takes effect after a restart (**Restart now** button). Black background,
   white text, yellow main buttons and highlights, strong borders; all text
   stands out from its background by at least 7:1.
+- **Header banner:** You switch the decorative banner above the window (name and
+  Morse line) off under “Settings …” → “Show header banner with Morse motif”;
+  it takes effect immediately. With high contrast and from 200 % text size it is
+  not shown. The dark footer with today's minutes and Help always stays; with
+  high contrast it is black.
 - Right and wrong are always shown as text too, not only as colour.
 
 ## 9. Keyboard shortcuts

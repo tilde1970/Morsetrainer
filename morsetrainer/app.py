@@ -36,6 +36,7 @@ from morsetrainer.modes.word_mode import WordModeFrame
 from morsetrainer.net import certs, update
 from morsetrainer.widgets.awards_panel import AwardsPanel, DiplomaWindow
 from morsetrainer.widgets.band_settings import BandSettings
+from morsetrainer.widgets.banner import Banner
 from morsetrainer.widgets.daily_panel import DailyBar, week_goal_text, week_legend, week_spoken, week_text
 from morsetrainer.widgets.folder_sync import FolderSync
 from morsetrainer.widgets.fsrs_panel import TAB_NAME as FSRS_TAB_NAME, FsrsPanel
@@ -326,7 +327,7 @@ class MorseTrainerApp:
         self.silent_tab: Optional[str] = None  # Reiter, dessen nächster Wechsel nicht angesagt wird (show_mode)
         self.fsrs_panel: Optional[FsrsPanel] = None  # erst beim Einschalten des Reiters gebaut
         self.back_buttons: set[str] = set()  # „▲ Nach oben“ in der Statistik: beim Sprung nicht gemeint
-        root.title(tr("Morsetrainer von {author}").format(author=__author__))
+        root.title("")  # bewusst ohne Beschriftung
         self._set_icon()
         self.saved_state = self._load_state()
         self.first_start = not self.saved_state  # noch nie geschlossen: kein gespeicherter Zustand
@@ -353,6 +354,10 @@ class MorseTrainerApp:
         theme.set_palette("contrast" if self.contrast_at_start else "light")
         theme.apply(root)
         self.announcer = announcer.install(root)
+        # Zierband ganz oben; bei hohem Kontrast und im Kompaktmodus nie sichtbar (_place_banner).
+        self.banner_var = tk.BooleanVar(value=True)
+        self.banner = Banner(self.root)
+        self.banner_var.trace_add("write", lambda *_: self._place_banner())
         announcer.set_main_place(lambda: tr("Reiter {name}.").format(name=self._tab_name()))
         self._build_settings()
         self._restore_shared_settings()
@@ -819,6 +824,10 @@ class MorseTrainerApp:
                         command=self._contrast_toggled).pack(side="left")
         self.contrast_hint_var = tk.StringVar(value="")
         theme.hint(contrast.master, textvariable=self.contrast_hint_var)
+
+        # Zierband über dem Fenster (nur im normalen Farbschema).
+        banner = hinted(access_card)
+        ttk.Checkbutton(banner, text=tr("Kopfband mit Morsemotiv zeigen"), variable=self.banner_var).pack(side="left")
 
         # Sprachansage für Blinde und Sehbehinderte (widgets/announcer.py).
         speak = hinted(access_card)
@@ -1558,6 +1567,7 @@ class MorseTrainerApp:
             self.root.update_idletasks()
             self.compact = self.root.winfo_reqheight() > self.root.winfo_screenheight() - SCREEN_MARGIN
         self.daily_bar.set_compact(self.compact)
+        self._place_banner()
         open_ = header_open and self._header_fits_screen()
         self._place_header(open_=open_)
         if open_ and self.compact:
@@ -1565,6 +1575,15 @@ class MorseTrainerApp:
             self.root.update_idletasks()
             if self.root.winfo_reqheight() > self.root.winfo_screenheight() - SCREEN_MARGIN:
                 self._place_header(open_=False)
+
+    def _place_banner(self) -> None:
+        """Kopfband zeigen, wenn eingeschaltet, nicht im Kompaktmodus und nicht bei hohem Kontrast."""
+        wanted = self.banner_var.get() and not getattr(self, "compact", False) and not self.contrast_at_start
+        if wanted and not self.banner.winfo_manager():
+            slaves = [w for w in self.root.pack_slaves() if w is not self.banner]
+            self.banner.pack(fill="x", **({"before": slaves[0]} if slaves else {}))
+        elif not wanted:
+            self.banner.pack_forget()
 
     def _header_fits_screen(self) -> bool:
         """Lässt die aufgeklappte Kopfleiste genug Bildschirmhöhe für den Reiter?"""
@@ -1842,20 +1861,20 @@ class MorseTrainerApp:
         # Vor dem Notebook gepackt, damit es bei kleinem Fenster nicht verdrängt wird.
         """Fußzeile: Übungszeit heute, Hinweis auf Updates, Version und Autor,
         Knopf Hilfe."""
-        footer = self.footer = ttk.Frame(self.root, padding=(10, 4))
+        footer = self.footer = ttk.Frame(self.root, padding=(10, 4), style="Band.TFrame")
         footer.pack(side="bottom", fill="x")
         self.practice_var = tk.StringVar(value="")
-        ttk.Label(footer, textvariable=self.practice_var).pack(side="left")
+        ttk.Label(footer, textvariable=self.practice_var, style="Band.TLabel").pack(side="left")
         self.update_var = tk.StringVar(value="")  # Updateprüfung beim Start
-        update_box = ttk.Frame(footer)
+        update_box = ttk.Frame(footer, style="Band.TFrame")
         update_box.pack(side="left", padx=(12, 0))
-        ttk.Label(update_box, textvariable=self.update_var, style="Footer.TLabel", wraplength=420).pack(side="left")
+        ttk.Label(update_box, textvariable=self.update_var, style="BandFooter.TLabel", wraplength=420).pack(side="left")
         # Erst sichtbar, wenn ein neueres Release da ist: holt das Update-Fenster wieder.
-        self.update_button = ttk.Button(update_box, text=tr("Aktualisieren …"), style="Flat.TButton",
+        self.update_button = ttk.Button(update_box, text=tr("Aktualisieren …"), style="Band.TButton",
                                         command=self.offer_update)
-        self.help_button = ttk.Button(footer, text=tr("Hilfe (F1)"), style="Flat.TButton", command=self.open_help)
+        self.help_button = ttk.Button(footer, text=tr("Hilfe (F1)"), style="Band.TButton", command=self.open_help)
         self.help_button.pack(side="right", padx=(8, 0))
-        self.version_label = ttk.Label(footer, style="Footer.TLabel")
+        self.version_label = ttk.Label(footer, style="BandFooter.TLabel")
         self.version_label.pack(side="right")
         self._set_version_text()
         ttk.Separator(self.root).pack(side="bottom", fill="x", padx=10)
@@ -1936,6 +1955,7 @@ class MorseTrainerApp:
             "announce_rate": (self.announcer.rate_var, (VOICE_RATE_STEPS[0], VOICE_RATE_STEPS[-1])),
             "announce_volume": (self.announcer.volume_var, (VOICE_VOLUME_STEPS[0], VOICE_VOLUME_STEPS[-1])),
             "contrast": (self.contrast_var, None),
+            "banner": (self.banner_var, None),
             "auto_backup": (self.auto_backup_var, None),
         }
 

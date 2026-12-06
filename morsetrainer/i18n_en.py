@@ -8,7 +8,6 @@ EN = {}
 
 # --- app.py ---
 EN.update({
-    "Morsetrainer von {author}": "Morse trainer by {author}",
     "Zeichen": "Characters",
     "Farnsworth, effektiv": "Farnsworth, effective",
     "Koch-Tempo {wpm}/{effective}": "Koch speed {wpm}/{effective}",
@@ -121,6 +120,8 @@ EN.update({
     "Zeichen nach Fehlerquote sortiert": "Characters sorted by error rate",
     "und {n} weitere": "and {n} more",
     ", Pfeil links und rechts zeigen weitere Spalten": ", left and right arrow show more columns",
+    "Hören. Verstehen. Funken.": "Listen. Understand. Operate.",
+    "Kopfband mit Morsemotiv zeigen": "Show header banner with Morse motif",
     "Hoher Kontrast nach Neustart.": "High contrast after restart.",
     "Ansage an.": "Announcements on.",
     "Ansage aus.": "Announcements off.",

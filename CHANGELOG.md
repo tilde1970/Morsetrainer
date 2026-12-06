@@ -2,6 +2,12 @@
 
 ## 2.91
 
+- **Neues Aussehen:** Über dem Fenster liegt ein Kopfband mit dem Namen und
+  einer Morsezeile „CQ“ in Orange und Hellblau. Die Fußzeile mit den
+  Tagesminuten und der Hilfe ist dunkel eingefärbt, die Schrift darauf hell.
+  Das Kopfband lässt sich unter „Einstellungen → Barrierefreiheit“ ausschalten;
+  bei hohem Kontrast und bei sehr großer Schrift (ab 200 %) erscheint es nicht,
+  die Fußzeile bleibt dann schwarz. Der Fenstertitel ist jetzt leer.
 - **Abgleich zwischen Geräten:** Unter „Einstellungen → Daten“ wählst du einen
   Ordner, zum Beispiel in deiner Nextcloud. Beim Beenden schreibt der
   Morsetrainer deinen Stand dorthin, beim Start fragt er, ob er einen neueren

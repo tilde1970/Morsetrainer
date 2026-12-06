@@ -44,6 +44,9 @@ PALETTES = {
         # QSO: Station 1 bzw. Run-Station, dann abwechselnd die Gegenstationen.
         "STATION_COLORS": ("#1f5fbf", "#a35000", "#287a4c"),
         "BORDER_WIDTH": 1,
+        # Fußzeile als dunkles Band (Farben des Kopfbands, widgets/banner.py).
+        "BAND": "#1b1450", "BAND_TEXT": "#ffffff", "BAND_MUTED": "#b8c4e8", "BAND_LINK": "#9fe8ff",
+        "BAND_ACTIVE": "#2f2380",
     },
     "contrast": {
         "BG": "#000000", "SURFACE": "#000000", "BORDER": "#ffffff", "BUTTON": "#1a1a1a",
@@ -53,6 +56,8 @@ PALETTES = {
         "GRID": "#5a5a5a", "TROUGH": "#767676", "STATION_COLORS": ("#80c8ff", "#ffb84d", "#7cfc9a"),
         "EDGE": "#ffffff", "THUMB": "#ffffff", "THUMB_ARROW": "#000000",
         "BORDER_WIDTH": 2,
+        "BAND": "#000000", "BAND_TEXT": "#ffffff", "BAND_MUTED": "#e0e0e0", "BAND_LINK": "#ffd400",
+        "BAND_ACTIVE": "#333333",
     },
 }
 PALETTE = "light"
@@ -80,6 +85,11 @@ ERROR_BG: str
 GRID: str
 TROUGH: str
 STATION_COLORS: tuple
+BAND: str
+BAND_TEXT: str
+BAND_MUTED: str
+BAND_LINK: str
+BAND_ACTIVE: str
 BORDER_WIDTH: int
 globals().update(PALETTES[PALETTE])
 
@@ -421,6 +431,17 @@ def apply(root) -> None:
     style.map("Flat.TButton", background=[("active", BUTTON)],
               lightcolor=[("focus", ACCENT), ("active", BUTTON)], darkcolor=[("focus", ACCENT), ("active", BUTTON)],
               bordercolor=[("focus", ACCENT), ("active", BUTTON)])
+
+    # Fußzeile: dunkles Band mit heller Schrift (Kontrast je mindestens 7:1).
+    style.configure("Band.TFrame", background=BAND)
+    style.configure("Band.TLabel", background=BAND, foreground=BAND_TEXT)
+    style.configure("BandFooter.TLabel", background=BAND, foreground=BAND_MUTED, font=SMALL)
+    style.configure("Band.TButton", background=BAND, bordercolor=BAND, lightcolor=BAND, darkcolor=BAND,
+                    foreground=BAND_LINK, padding=(2, 2))
+    style.map("Band.TButton", background=[("active", BAND_ACTIVE)],
+              lightcolor=[("focus", BAND_LINK), ("active", BAND_ACTIVE)],
+              darkcolor=[("focus", BAND_LINK), ("active", BAND_ACTIVE)],
+              bordercolor=[("focus", BAND_LINK), ("active", BAND_ACTIVE)])
 
     for widget in ("TEntry", "TSpinbox", "TCombobox"):
         style.configure(widget, fieldbackground=SURFACE, background=BUTTON, bordercolor=EDGE,

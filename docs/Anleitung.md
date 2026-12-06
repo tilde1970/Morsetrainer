@@ -987,6 +987,11 @@ Auswertungen oder die Abendbilanz); ein weiterer Druck wirkt wie sonst.
   Gelb)“, wirkt nach einem Neustart (Knopf **Jetzt neu starten**). Schwarzer
   Grund, weiße Schrift, gelbe Hauptknöpfe und Markierungen, kräftige Rahmen;
   jede Schrift hebt sich mindestens 7:1 vom Grund ab.
+- **Kopfband:** Das Zierband über dem Fenster (Name und Morsezeile) schaltest du
+  unter „Einstellungen …“ → „Kopfband mit Morsemotiv zeigen“ aus; es wirkt sofort.
+  Bei hohem Kontrast und ab 200 % Schriftgröße erscheint es nicht. Die dunkle
+  Fußzeile mit Tagesminuten und Hilfe bleibt immer; bei hohem Kontrast ist sie
+  schwarz.
 - Richtig und falsch stehen immer auch als Text da, nicht nur als Farbe.
 
 ## 9. Tastenkürzel
