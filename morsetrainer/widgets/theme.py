@@ -47,6 +47,8 @@ PALETTES = {
         # Fußzeile als dunkles Band (Farben des Kopfbands, widgets/banner.py).
         "BAND": "#1b1450", "BAND_TEXT": "#ffffff", "BAND_MUTED": "#b8c4e8", "BAND_LINK": "#9fe8ff",
         "BAND_ACTIVE": "#2f2380",
+        # Gewählter Reiter: Farbe des Kopfbands.
+        "TAB_SELECTED": "#1b1450", "TAB_SELECTED_TEXT": "#ffffff", "TAB_BORDER": "#1b1450",
     },
     "contrast": {
         "BG": "#000000", "SURFACE": "#000000", "BORDER": "#ffffff", "BUTTON": "#1a1a1a",
@@ -58,6 +60,7 @@ PALETTES = {
         "BORDER_WIDTH": 2,
         "BAND": "#000000", "BAND_TEXT": "#ffffff", "BAND_MUTED": "#e0e0e0", "BAND_LINK": "#ffd400",
         "BAND_ACTIVE": "#333333",
+        "TAB_SELECTED": "#000000", "TAB_SELECTED_TEXT": "#ffffff", "TAB_BORDER": "#ffffff",
     },
 }
 PALETTE = "light"
@@ -90,6 +93,9 @@ BAND_TEXT: str
 BAND_MUTED: str
 BAND_LINK: str
 BAND_ACTIVE: str
+TAB_SELECTED: str
+TAB_SELECTED_TEXT: str
+TAB_BORDER: str
 BORDER_WIDTH: int
 globals().update(PALETTES[PALETTE])
 
@@ -477,10 +483,11 @@ def apply(root) -> None:
     style.configure("TNotebook.Tab", background=BUTTON, foreground=MUTED, bordercolor=BORDER,
                     lightcolor=BUTTON, darkcolor=BUTTON, padding=(5, 3), font=SMALL)
     style.map("TNotebook.Tab",
-              background=[("selected", BG), ("active", BUTTON_ACTIVE)],
-              lightcolor=[("selected", BG)],
-              darkcolor=[("selected", BG)],
-              foreground=[("selected", TEXT), ("disabled", DISABLED)],
+              background=[("selected", TAB_SELECTED), ("active", BUTTON_ACTIVE)],
+              lightcolor=[("selected", TAB_SELECTED)],
+              darkcolor=[("selected", TAB_SELECTED)],
+              bordercolor=[("selected", TAB_BORDER)],
+              foreground=[("selected", TAB_SELECTED_TEXT), ("disabled", DISABLED)],
               expand=[("selected", (1, 1, 1, 0))])
 
     style.configure("Treeview", background=SURFACE, fieldbackground=SURFACE, foreground=TEXT,

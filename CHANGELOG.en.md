@@ -12,6 +12,8 @@
   example in your Nextcloud. On exit Morsetrainer writes your data there; on
   start it asks whether to take over newer data from another device. Nothing is
   merged: if you practised on both devices, you pick one of the two.
+- **Tabs:** The selected tab uses the colour of the header banner (indigo with
+  white text), so it stands out more. With high contrast it stays as before.
 - **Blue:** The accent of buttons, links and keyboard focus is a darker blue.
   White text on the main buttons stands out more (7.5:1 instead of 5.4:1).
 
