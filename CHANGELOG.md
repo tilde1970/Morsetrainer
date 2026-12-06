@@ -13,6 +13,9 @@
   Morsetrainer deinen Stand dorthin, beim Start fragt er, ob er einen neueren
   Stand von einem anderen Gerät übernehmen soll. Zusammengeführt wird nichts:
   Hast du auf beiden Geräten geübt, entscheidest du dich für einen Stand.
+- **Blau:** Der Akzent der Knöpfe, Links und des Tastaturfokus ist ein
+  dunkleres Blau. Weiße Schrift auf den Hauptknöpfen hebt sich damit stärker
+  ab (7,5:1 statt 5,4:1).
 
 ## 2.90
 

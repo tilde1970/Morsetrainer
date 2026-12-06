@@ -30,8 +30,8 @@ PALETTES = {
     "light": {
         "BG": "#f3f4f6", "SURFACE": "#ffffff", "BORDER": "#d3d7de", "BUTTON": "#e8eaee",
         "BUTTON_ACTIVE": "#dde1e7", "TEXT": "#1d2127", "MUTED": "#575e68", "DISABLED": "#a0a6ae",
-        "ACCENT": "#2868c8", "ACCENT_ACTIVE": "#215bb0",
-        "FOCUS": "#2868c8",  # Rahmen des Eingabefelds mit Tastaturfokus
+        "ACCENT": "#3345c4", "ACCENT_ACTIVE": "#2a3aa8",
+        "FOCUS": "#3345c4",  # Rahmen des Eingabefelds mit Tastaturfokus
         # Rand von Eingabefeldern und Reglergriff: mindestens 3:1 gegen
         # Hintergrund, Feld und Schiene (WCAG 1.4.11), sonst sieht man bei
         # schwachem Sehen nicht, wo ein Feld ist.
