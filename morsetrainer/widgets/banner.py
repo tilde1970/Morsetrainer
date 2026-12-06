@@ -21,6 +21,22 @@ DASH = "#8fd3ff"
 CQ = "-.-. --.-"  # CQ in Morsezeichen; Leerzeichen trennt die Buchstaben
 
 
+def hex_mix(top: str, bottom: str, t: float) -> str:
+    """Farbe zwischen `top` (t=0) und `bottom` (t=1), beide als „#rrggbb“."""
+    a = [int(top[i:i + 2], 16) for i in (1, 3, 5)]
+    b = [int(bottom[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#%02x%02x%02x" % tuple(round(x + (y - x) * t) for x, y in zip(a, b))
+
+
+def paint_gradient(canvas: tk.Canvas, top: str, bottom: str, tag: str = "gradient") -> None:
+    """Senkrechter Verlauf über die ganze Fläche, hinter allem anderen auf dem Canvas."""
+    canvas.delete(tag)
+    width, height = canvas.winfo_width(), canvas.winfo_height()
+    for y in range(height):
+        canvas.create_line(0, y, width, y, fill=hex_mix(top, bottom, y / max(height - 1, 1)), tags=tag)
+    canvas.tag_lower(tag)
+
+
 class Banner(tk.Canvas):
     HEIGHT = 46  # Pixel bei 100 % Schriftgröße
 
@@ -34,10 +50,7 @@ class Banner(tk.Canvas):
         self.configure(height=height)
         if width < 10:
             return
-        for y in range(height):
-            t = y / max(height - 1, 1)
-            color = "#%02x%02x%02x" % tuple(round(a + (b - a) * t) for a, b in zip(TOP, BOTTOM))
-            self.create_line(0, y, width, y, fill=color)
+        paint_gradient(self, "#%02x%02x%02x" % TOP, "#%02x%02x%02x" % BOTTOM)
         pad = theme.scaled(14)
         self.create_text(pad, height // 2 - theme.scaled(6), anchor="w", text="MORSETRAINER", fill=TITLE,
                          font=theme.SCORE)

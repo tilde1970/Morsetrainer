@@ -36,7 +36,7 @@ from morsetrainer.modes.word_mode import WordModeFrame
 from morsetrainer.net import certs, update
 from morsetrainer.widgets.awards_panel import AwardsPanel, DiplomaWindow
 from morsetrainer.widgets.band_settings import BandSettings
-from morsetrainer.widgets.banner import Banner
+from morsetrainer.widgets.banner import Banner, paint_gradient
 from morsetrainer.widgets.daily_panel import DailyBar, week_goal_text, week_legend, week_spoken, week_text
 from morsetrainer.widgets.folder_sync import FolderSync
 from morsetrainer.widgets.fsrs_panel import TAB_NAME as FSRS_TAB_NAME, FsrsPanel
@@ -392,7 +392,7 @@ class MorseTrainerApp:
         self._refresh_all_time(with_awards=False)
         # Tab-Reihenfolge folgt der Stapelreihenfolge: die Fußzeile (Hilfe)
         # zuletzt, nach Tagesübung und Reitern.
-        self.footer.lift()
+        tk.Misc.lift(self.footer)  # Canvas.lift wäre „tag_raise“
         self.daily = DailyRunner(self, self.daily_bar)
         self.pending_seals = []  # neue Siegel, die noch kein Diplom-Fenster gezeigt hat
         self.diploma_window = None
@@ -1897,22 +1897,24 @@ class MorseTrainerApp:
         # Vor dem Notebook gepackt, damit es bei kleinem Fenster nicht verdrängt wird.
         """Fußzeile: Übungszeit heute, Hinweis auf Updates, Version und Autor,
         Knopf Hilfe."""
-        footer = self.footer = ttk.Frame(self.root, padding=(10, 4), style="Band.TFrame")
+        # Canvas mit Verlauf; die Elemente sind hineingepackt und liegen mit ihrer Mittelfarbe (BAND) darauf.
+        footer = self.footer = tk.Canvas(self.root, highlightthickness=0, bd=0, takefocus=0)
+        footer.bind("<Configure>", lambda _e: paint_gradient(footer, theme.BAND_TOP, theme.BAND_BOTTOM))
         footer.pack(side="bottom", fill="x")
         self.practice_var = tk.StringVar(value="")
-        ttk.Label(footer, textvariable=self.practice_var, style="Band.TLabel").pack(side="left")
+        ttk.Label(footer, textvariable=self.practice_var, style="Band.TLabel").pack(side="left", padx=(10, 0), pady=4)
         self.update_var = tk.StringVar(value="")  # Updateprüfung beim Start
         update_box = ttk.Frame(footer, style="Band.TFrame")
-        update_box.pack(side="left", padx=(12, 0))
+        update_box.pack(side="left", padx=(12, 0), pady=4)
         ttk.Label(update_box, textvariable=self.update_var, style="BandFooter.TLabel", wraplength=420).pack(side="left")
         # Erst sichtbar, wenn ein neueres Release da ist: holt das Update-Fenster wieder.
         self.update_button = ttk.Button(update_box, text=tr("Aktualisieren …"), style="Band.TButton",
                                         command=self.offer_update)
         self.help_button = ttk.Button(footer, text=tr("Hilfe (F1)"), style="Band.TButton", command=self.open_help)
         # Vor dem Update-Block gepackt, damit eine lange Meldung „Hilfe“ nie verdrängt (Tab-Reihenfolge bleibt).
-        self.help_button.pack(side="right", padx=(8, 0), before=update_box)
+        self.help_button.pack(side="right", padx=(8, 10), pady=4, before=update_box)
         self.version_label = ttk.Label(footer, style="BandFooter.TLabel")
-        self.version_label.pack(side="right")
+        self.version_label.pack(side="right", pady=4)
         self._set_version_text()
         ttk.Separator(self.root).pack(side="bottom", fill="x", padx=10)
         self.practice_started = None  # time.monotonic() beim Start eines Durchgangs (Ruhezustand zählt nicht mit)

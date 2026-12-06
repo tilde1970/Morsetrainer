@@ -4,7 +4,8 @@
 
 - **Neues Aussehen:** Über dem Fenster liegt ein Kopfband mit dem Namen und
   einer Morsezeile „CQ“ in Orange und Hellblau. Die Fußzeile mit den
-  Tagesminuten und der Hilfe ist dunkel eingefärbt, die Schrift darauf hell.
+  Tagesminuten und der Hilfe ist dunkel eingefärbt (ein Farbverlauf, gegenläufig
+  zum Kopfband), die Schrift darauf hell.
   Das Kopfband lässt sich unter „Einstellungen → Barrierefreiheit“ ausschalten;
   bei hohem Kontrast, ab 200 % Schrift und auf niedrigen Bildschirmen erscheint
   es nicht. Bei hohem Kontrast bleibt die Fußzeile schwarz. Der Fenstertitel

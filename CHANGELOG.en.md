@@ -4,7 +4,7 @@
 
 - **New look:** A header banner with the name and a Morse “CQ” line in orange
   and light blue sits above the window. The footer with today's minutes and
-  Help is dark, with light text. You can switch the banner off under “Settings
+  Help is dark (a colour gradient, opposite to the banner), with light text. You can switch the banner off under “Settings
   → Accessibility”; with high contrast, from 200 % text size and on low screens
   it is not shown. With high contrast the footer stays black. The window title
   is now just “Morsetrainer”.

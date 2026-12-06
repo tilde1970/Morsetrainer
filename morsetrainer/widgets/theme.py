@@ -45,8 +45,10 @@ PALETTES = {
         "STATION_COLORS": ("#1f5fbf", "#a35000", "#287a4c"),
         "BORDER_WIDTH": 1,
         # Fußzeile als dunkles Band (Farben des Kopfbands, widgets/banner.py).
-        "BAND": "#1b1450", "BAND_TEXT": "#ffffff", "BAND_MUTED": "#b8c4e8", "BAND_LINK": "#9fe8ff",
+        "BAND": "#1b174d", "BAND_TEXT": "#ffffff", "BAND_MUTED": "#b8c4e8", "BAND_LINK": "#9fe8ff",
         "BAND_ACTIVE": "#2f2380",
+        # Verlauf der Fußzeile, gespiegelt zum Kopfband; BAND ist ihre Mitte (dahinter liegen die Elemente).
+        "BAND_TOP": "#2a1c6b", "BAND_BOTTOM": "#0b1330",
         # Gewählter Reiter: Farbe des Kopfbands.
         "TAB_SELECTED": "#1b1450", "TAB_SELECTED_TEXT": "#ffffff", "TAB_BORDER": "#1b1450",
     },
@@ -59,8 +61,10 @@ PALETTES = {
         "GRID": "#2a2f4d", "TROUGH": "#343a5c",
         "STATION_COLORS": ("#8cb4ff", "#ffb066", "#6fe0a0"),
         "BORDER_WIDTH": 1,
-        "BAND": "#1b1450", "BAND_TEXT": "#ffffff", "BAND_MUTED": "#b8c4e8", "BAND_LINK": "#9fe8ff",
+        "BAND": "#1b174d", "BAND_TEXT": "#ffffff", "BAND_MUTED": "#b8c4e8", "BAND_LINK": "#9fe8ff",
         "BAND_ACTIVE": "#2f2380",
+        # Verlauf der Fußzeile, gespiegelt zum Kopfband; BAND ist ihre Mitte (dahinter liegen die Elemente).
+        "BAND_TOP": "#2a1c6b", "BAND_BOTTOM": "#0b1330",
         "TAB_SELECTED": "#2f2380", "TAB_SELECTED_TEXT": "#ffffff", "TAB_BORDER": "#2f2380",
     },
     "contrast": {
@@ -72,7 +76,7 @@ PALETTES = {
         "EDGE": "#ffffff", "THUMB": "#ffffff", "THUMB_ARROW": "#000000",
         "BORDER_WIDTH": 2,
         "BAND": "#000000", "BAND_TEXT": "#ffffff", "BAND_MUTED": "#e0e0e0", "BAND_LINK": "#ffd400",
-        "BAND_ACTIVE": "#333333",
+        "BAND_ACTIVE": "#333333", "BAND_TOP": "#000000", "BAND_BOTTOM": "#000000",
         "TAB_SELECTED": "#000000", "TAB_SELECTED_TEXT": "#ffffff", "TAB_BORDER": "#ffffff",
     },
 }
@@ -106,6 +110,8 @@ BAND_TEXT: str
 BAND_MUTED: str
 BAND_LINK: str
 BAND_ACTIVE: str
+BAND_TOP: str
+BAND_BOTTOM: str
 TAB_SELECTED: str
 TAB_SELECTED_TEXT: str
 TAB_BORDER: str

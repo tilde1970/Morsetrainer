@@ -190,7 +190,9 @@ class FontScaleTest(AppTestCase):
                            ("ACCENT", "SURFACE"), ("ACCENT", "SELECT"), ("SURFACE", "ACCENT"),
                            ("SURFACE", "ACCENT_ACTIVE"), ("OK", "OK_BG"), ("ERROR", "ERROR_BG"),
                            ("TAB_SELECTED_TEXT", "TAB_SELECTED"), ("BAND_TEXT", "BAND"), ("BAND_MUTED", "BAND"),
-                           ("BAND_LINK", "BAND"), ("BAND_LINK", "BAND_ACTIVE")):
+                           ("BAND_LINK", "BAND"), ("BAND_LINK", "BAND_ACTIVE"),
+                           # Fußzeile mit Verlauf: auch am hellsten Ende lesbar
+                           ("BAND_TEXT", "BAND_TOP"), ("BAND_MUTED", "BAND_TOP"), ("BAND_LINK", "BAND_TOP")):
             self.assertGreaterEqual(ratio(fore, back), 4.5, f"{fore} auf {back}")
         for fore, back in (("EDGE", "BG"), ("EDGE", "SURFACE"), ("FOCUS", "BG"), ("FOCUS", "SURFACE")):
             self.assertGreaterEqual(ratio(fore, back), 3.0, f"{fore} auf {back}")
