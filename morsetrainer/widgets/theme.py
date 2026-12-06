@@ -50,6 +50,19 @@ PALETTES = {
         # Gewählter Reiter: Farbe des Kopfbands.
         "TAB_SELECTED": "#1b1450", "TAB_SELECTED_TEXT": "#ffffff", "TAB_BORDER": "#1b1450",
     },
+    "dark": {
+        "BG": "#14172a", "SURFACE": "#1d2138", "BORDER": "#343a5c", "BUTTON": "#262b48",
+        "BUTTON_ACTIVE": "#323960", "TEXT": "#e9ebf7", "MUTED": "#a9b0cf", "DISABLED": "#6b7396",
+        "ACCENT": "#8c9bff", "ACCENT_ACTIVE": "#a9b5ff", "FOCUS": "#8c9bff",
+        "EDGE": "#7d86ad", "THUMB_ARROW": "#e9ebf7", "THUMB": "#5a6396",
+        "SELECT": "#232d5e", "OK": "#6fe08a", "ERROR": "#ff8f86", "OK_BG": "#16381f", "ERROR_BG": "#4a1d1d",
+        "GRID": "#2a2f4d", "TROUGH": "#343a5c",
+        "STATION_COLORS": ("#8cb4ff", "#ffb066", "#6fe0a0"),
+        "BORDER_WIDTH": 1,
+        "BAND": "#1b1450", "BAND_TEXT": "#ffffff", "BAND_MUTED": "#b8c4e8", "BAND_LINK": "#9fe8ff",
+        "BAND_ACTIVE": "#2f2380",
+        "TAB_SELECTED": "#2f2380", "TAB_SELECTED_TEXT": "#ffffff", "TAB_BORDER": "#2f2380",
+    },
     "contrast": {
         "BG": "#000000", "SURFACE": "#000000", "BORDER": "#ffffff", "BUTTON": "#1a1a1a",
         "BUTTON_ACTIVE": "#333333", "TEXT": "#ffffff", "MUTED": "#e0e0e0", "DISABLED": "#9e9e9e",

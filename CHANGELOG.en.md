@@ -12,6 +12,9 @@
   example in your Nextcloud. On exit Morsetrainer writes your data there; on
   start it asks whether to take over newer data from another device. Nothing is
   merged: if you practised on both devices, you pick one of the two.
+- **Dark theme:** Under “Settings → Accessibility” you switch on “Dark theme”
+  (dark surfaces, light text, from the next start, **Restart now** button).
+  High contrast takes precedence if both are chosen.
 - **Tabs:** The selected tab uses the colour of the header banner (indigo with
   white text), so it stands out more. With high contrast it stays as before.
 - **Blue:** The accent of buttons, links and keyboard focus is a darker blue.

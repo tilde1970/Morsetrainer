@@ -14,6 +14,9 @@
   Morsetrainer deinen Stand dorthin, beim Start fragt er, ob er einen neueren
   Stand von einem anderen Gerät übernehmen soll. Zusammengeführt wird nichts:
   Hast du auf beiden Geräten geübt, entscheidest du dich für einen Stand.
+- **Dunkles Design:** Unter „Einstellungen → Barrierefreiheit“ schaltest du
+  „Dunkles Design“ ein (dunkle Flächen, helle Schrift, ab dem nächsten Start,
+  Knopf **Jetzt neu starten**). Hoher Kontrast geht vor, wenn beides gewählt ist.
 - **Reiter:** Der gewählte Reiter ist in der Farbe des Kopfbands (Indigo mit
   weißer Schrift) und fällt dadurch deutlicher auf. Bei hohem Kontrast
   bleibt er wie bisher.

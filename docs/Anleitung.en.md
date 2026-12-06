@@ -990,6 +990,10 @@ the evening summary); another press works as usual.
   show fewer rows (at least 4) so that they do not grow taller than the
   screen; below them a line reads “Rows 1 to 4 of 15, more with arrow
   down”.
+- **Dark theme:** “Settings …” → “Dark theme”, takes effect after a restart
+  (**Restart now** button). Dark surfaces and light text; the header banner and
+  footer keep their indigo. It is a matter of taste; if you need strong contrast,
+  choose “High contrast”, which takes precedence if both are on.
 - **High contrast:** “Settings …” → “High contrast (black, white, yellow)”,
   takes effect after a restart (**Restart now** button). Black background,
   white text, yellow main buttons and highlights, strong borders; all text

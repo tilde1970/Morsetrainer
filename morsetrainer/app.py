@@ -351,7 +351,9 @@ class MorseTrainerApp:
         # Farbschema vor dem Aufbau (wirkt daher erst nach einem Neustart).
         shared = self.saved_state.get("shared")
         self.contrast_at_start = isinstance(shared, dict) and shared.get("contrast") is True
-        theme.set_palette("contrast" if self.contrast_at_start else "light")
+        self.dark_at_start = isinstance(shared, dict) and shared.get("dark") is True
+        # Hoher Kontrast geht vor: wer ihn braucht, bekommt ihn auch, wenn das dunkle Design gewählt ist.
+        theme.set_palette("contrast" if self.contrast_at_start else "dark" if self.dark_at_start else "light")
         theme.apply(root)
         self.announcer = announcer.install(root)
         # Zierband ganz oben; bei hohem Kontrast und im Kompaktmodus nie sichtbar (_place_banner).
@@ -818,6 +820,14 @@ class MorseTrainerApp:
         theme.hint(zoom.master, text=tr("Strg+Plus größer, Strg+Minus kleiner, Strg+0 normal"))
         self.font_scale_var.trace_add("write", lambda *_: self._apply_font_scale())
 
+        # Dunkles Design (Geschmack, nicht Barrierefreiheit), ab dem nächsten Start.
+        dark = hinted(access_card)
+        self.dark_var = tk.BooleanVar(value=self.dark_at_start)
+        ttk.Checkbutton(dark, text=tr("Dunkles Design"), variable=self.dark_var,
+                        command=self._dark_toggled).pack(side="left")
+        self.dark_hint_var = tk.StringVar(value="")
+        theme.hint(dark.master, textvariable=self.dark_hint_var)
+
         # Hoher Kontrast (Barrierefreiheit), ab dem nächsten Start.
         contrast = hinted(access_card)
         self.contrast_var = tk.BooleanVar(value=self.contrast_at_start)
@@ -1079,10 +1089,18 @@ class MorseTrainerApp:
         self._show_restart_button()
         announcer.say(tr("Hoher Kontrast nach Neustart.") if changed and self.contrast_var.get() else "")
 
+    def _dark_toggled(self) -> None:
+        changed = self.dark_var.get() != self.dark_at_start
+        self.dark_hint_var.set(tr("wirkt nach Neustart des Programms") if changed else "")
+        self._place_settings_hints(self.settings_hints_below)
+        self._show_restart_button()
+        announcer.say(tr("Dunkles Design nach Neustart.") if changed and self.dark_var.get() else "")
+
     def _show_restart_button(self) -> None:
         """„Jetzt neu starten“ zeigen, solange Sprache oder Kontrast anders
         eingestellt sind als beim Start (und der Neustart möglich ist)."""
-        pending = self.language_var.get() != i18n.LANG or self.contrast_var.get() != self.contrast_at_start
+        pending = (self.language_var.get() != i18n.LANG or self.contrast_var.get() != self.contrast_at_start
+                   or self.dark_var.get() != self.dark_at_start)
         if pending and update.restart_command() is not None:
             self.restart_button.pack(side="left")
         else:
@@ -1974,6 +1992,7 @@ class MorseTrainerApp:
             "announce_rate": (self.announcer.rate_var, (VOICE_RATE_STEPS[0], VOICE_RATE_STEPS[-1])),
             "announce_volume": (self.announcer.volume_var, (VOICE_VOLUME_STEPS[0], VOICE_VOLUME_STEPS[-1])),
             "contrast": (self.contrast_var, None),
+            "dark": (self.dark_var, None),
             "banner": (self.banner_var, None),
             "auto_backup": (self.auto_backup_var, None),
         }

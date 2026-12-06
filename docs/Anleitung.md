@@ -983,6 +983,10 @@ Auswertungen oder die Abendbilanz); ein weiterer Druck wirkt wie sonst.
   Tabellen weniger Zeilen (mindestens 4), damit sie nicht höher werden als
   der Bildschirm; darunter steht „Zeilen 1 bis 4 von 15, weitere mit Pfeil
   abwärts“.
+- **Dunkles Design:** „Einstellungen …“ → „Dunkles Design“, wirkt nach einem
+  Neustart (Knopf **Jetzt neu starten**). Dunkle Flächen und helle Schrift,
+  Kopfband und Fußzeile behalten ihr Indigo. Es ist eine Geschmacksfrage; wer
+  starke Kontraste braucht, wählt „Hoher Kontrast“, der vorgeht, wenn beides an ist.
 - **Hoher Kontrast:** „Einstellungen …“ → „Hoher Kontrast (Schwarz, Weiß,
   Gelb)“, wirkt nach einem Neustart (Knopf **Jetzt neu starten**). Schwarzer
   Grund, weiße Schrift, gelbe Hauptknöpfe und Markierungen, kräftige Rahmen;

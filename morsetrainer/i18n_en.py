@@ -122,6 +122,8 @@ EN.update({
     ", Pfeil links und rechts zeigen weitere Spalten": ", left and right arrow show more columns",
     "bei hohem Kontrast ausgeblendet": "hidden with high contrast",
     "bei sehr großer Schrift oder wenig Platz ausgeblendet": "hidden at very large text or little space",
+    "Dunkles Design": "Dark theme",
+    "Dunkles Design nach Neustart.": "Dark theme after restart.",
     "Hören. Verstehen. Funken.": "Listen. Understand. Operate.",
     "Kopfband mit Morsemotiv zeigen": "Show header banner with Morse motif",
     "Hoher Kontrast nach Neustart.": "High contrast after restart.",

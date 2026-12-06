@@ -173,6 +173,33 @@ class FontScaleTest(AppTestCase):
         self.assertEqual(spoken[-1], "Schriftgröße 75 %, kleinste Stufe.")
         self.app.zoom(0)
 
+    def test_dark_palette_contrasts(self):
+        """Dunkles Design: Text mindestens 4,5:1, Ränder und Fokus mindestens 3:1 (WCAG 1.4.3, 1.4.11)."""
+        def luminance(color):
+            channels = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+            lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+            return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+        def ratio(a, b):
+            high, low = sorted((luminance(palette[a]), luminance(palette[b])), reverse=True)
+            return (high + 0.05) / (low + 0.05)
+
+        palette = theme.PALETTES["dark"]
+        for fore, back in (("TEXT", "BG"), ("TEXT", "SURFACE"), ("TEXT", "BUTTON"), ("TEXT", "SELECT"),
+                           ("MUTED", "BG"), ("MUTED", "SURFACE"), ("MUTED", "BUTTON"), ("ACCENT", "BG"),
+                           ("ACCENT", "SURFACE"), ("ACCENT", "SELECT"), ("SURFACE", "ACCENT"),
+                           ("SURFACE", "ACCENT_ACTIVE"), ("OK", "OK_BG"), ("ERROR", "ERROR_BG"),
+                           ("TAB_SELECTED_TEXT", "TAB_SELECTED"), ("BAND_TEXT", "BAND"), ("BAND_MUTED", "BAND"),
+                           ("BAND_LINK", "BAND"), ("BAND_LINK", "BAND_ACTIVE")):
+            self.assertGreaterEqual(ratio(fore, back), 4.5, f"{fore} auf {back}")
+        for fore, back in (("EDGE", "BG"), ("EDGE", "SURFACE"), ("FOCUS", "BG"), ("FOCUS", "SURFACE")):
+            self.assertGreaterEqual(ratio(fore, back), 3.0, f"{fore} auf {back}")
+
+    def test_every_palette_defines_the_same_colors(self):
+        keys = set(theme.PALETTES["light"])
+        for name, palette in theme.PALETTES.items():
+            self.assertEqual(set(palette), keys, name)
+
     def test_main_window_has_a_title(self):
         self.assertEqual(self.root.title(), "Morsetrainer")  # Fensterliste und Screenreader (WCAG 2.4.2)
 
