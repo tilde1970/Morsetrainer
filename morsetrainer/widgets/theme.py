@@ -54,7 +54,7 @@ PALETTES = {
     },
     "dark": {
         "BG": "#14172a", "SURFACE": "#1d2138", "BORDER": "#343a5c", "BUTTON": "#262b48",
-        "BUTTON_ACTIVE": "#323960", "TEXT": "#e9ebf7", "MUTED": "#a9b0cf", "DISABLED": "#6b7396",
+        "BUTTON_ACTIVE": "#323960", "TEXT": "#e9ebf7", "MUTED": "#a9b0cf", "DISABLED": "#7e87ab",
         "ACCENT": "#8c9bff", "ACCENT_ACTIVE": "#a9b5ff", "FOCUS": "#8c9bff",
         "EDGE": "#7d86ad", "THUMB_ARROW": "#e9ebf7", "THUMB": "#5a6396",
         "SELECT": "#232d5e", "OK": "#6fe08a", "ERROR": "#ff8f86", "OK_BG": "#16381f", "ERROR_BG": "#4a1d1d",
@@ -65,7 +65,7 @@ PALETTES = {
         "BAND_ACTIVE": "#2f2380",
         # Verlauf der Fußzeile, gespiegelt zum Kopfband; BAND ist ihre Mitte (dahinter liegen die Elemente).
         "BAND_TOP": "#2a1c6b", "BAND_BOTTOM": "#0b1330",
-        "TAB_SELECTED": "#2f2380", "TAB_SELECTED_TEXT": "#ffffff", "TAB_BORDER": "#2f2380",
+        "TAB_SELECTED": "#2f2380", "TAB_SELECTED_TEXT": "#ffffff", "TAB_BORDER": "#8c9bff",
     },
     "contrast": {
         "BG": "#000000", "SURFACE": "#000000", "BORDER": "#ffffff", "BUTTON": "#1a1a1a",

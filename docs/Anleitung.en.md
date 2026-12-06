@@ -993,7 +993,9 @@ the evening summary); another press works as usual.
 - **Dark theme:** “Settings …” → “Dark theme”, takes effect after a restart
   (**Restart now** button). Dark surfaces and light text; the header banner and
   footer keep their indigo. It is a matter of taste; if you need strong contrast,
-  choose “High contrast”, which takes precedence if both are on.
+  choose “High contrast”; “Dark theme” is then greyed out, because contrast takes
+  precedence. Under Linux the file chooser (backup) follows the theme only in
+  part: its file list stays light.
 - **High contrast:** “Settings …” → “High contrast (black, white, yellow)”,
   takes effect after a restart (**Restart now** button). Black background,
   white text, yellow main buttons and highlights, strong borders; all text

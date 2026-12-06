@@ -202,6 +202,26 @@ class FontScaleTest(AppTestCase):
         for name, palette in theme.PALETTES.items():
             self.assertEqual(set(palette), keys, name)
 
+    def test_dark_switch_is_greyed_out_with_high_contrast(self):
+        """Hoher Kontrast geht vor: „Dunkles Design“ wäre ohne Wirkung, also ausgegraut und erklärt."""
+        self.assertEqual(self.app._palette_name(), "light")
+        self.app.dark_var.set(True)
+        self.app._dark_toggled()
+        self.assertEqual(self.app._palette_name(), "dark")
+        self.assertIn("Neustart", self.app.dark_hint_var.get())
+        self.app.contrast_var.set(True)
+        self.app._contrast_toggled()
+        self.assertEqual(self.app._palette_name(), "contrast")
+        self.assertIn("disabled", self.app.dark_check.state())
+        self.assertIn("Kontrast", self.app.dark_hint_var.get())
+        self.assertNotIn("Neustart", self.app.dark_hint_var.get())
+        self.app.contrast_var.set(False)
+        self.app._contrast_toggled()
+        self.assertNotIn("disabled", self.app.dark_check.state())
+        self.app.dark_var.set(False)
+        self.app._dark_toggled()
+        self.assertEqual(self.app.dark_hint_var.get(), "")
+
     def test_main_window_has_a_title(self):
         self.assertEqual(self.root.title(), "Morsetrainer")  # Fensterliste und Screenreader (WCAG 2.4.2)
 

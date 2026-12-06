@@ -986,7 +986,9 @@ Auswertungen oder die Abendbilanz); ein weiterer Druck wirkt wie sonst.
 - **Dunkles Design:** „Einstellungen …“ → „Dunkles Design“, wirkt nach einem
   Neustart (Knopf **Jetzt neu starten**). Dunkle Flächen und helle Schrift,
   Kopfband und Fußzeile behalten ihr Indigo. Es ist eine Geschmacksfrage; wer
-  starke Kontraste braucht, wählt „Hoher Kontrast“, der vorgeht, wenn beides an ist.
+  starke Kontraste braucht, wählt „Hoher Kontrast“; dann ist „Dunkles Design“
+  ausgegraut, denn Kontrast geht vor. Die Dateiauswahl (Sicherung) folgt unter
+  Linux nur teilweise dem Design: Die Dateiliste bleibt dort hell.
 - **Hoher Kontrast:** „Einstellungen …“ → „Hoher Kontrast (Schwarz, Weiß,
   Gelb)“, wirkt nach einem Neustart (Knopf **Jetzt neu starten**). Schwarzer
   Grund, weiße Schrift, gelbe Hauptknöpfe und Markierungen, kräftige Rahmen;

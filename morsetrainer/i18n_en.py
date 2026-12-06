@@ -123,6 +123,8 @@ EN.update({
     "bei hohem Kontrast ausgeblendet": "hidden with high contrast",
     "bei sehr großer Schrift oder wenig Platz ausgeblendet": "hidden at very large text or little space",
     "Dunkles Design": "Dark theme",
+    "gilt vor „Dunkles Design“": "takes precedence over “Dark theme”",
+    "bei hohem Kontrast ohne Wirkung": "no effect with high contrast",
     "Dunkles Design nach Neustart.": "Dark theme after restart.",
     "Hören. Verstehen. Funken.": "Listen. Understand. Operate.",
     "Kopfband mit Morsemotiv zeigen": "Show header banner with Morse motif",

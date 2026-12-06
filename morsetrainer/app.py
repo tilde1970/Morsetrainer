@@ -820,14 +820,6 @@ class MorseTrainerApp:
         theme.hint(zoom.master, text=tr("Strg+Plus größer, Strg+Minus kleiner, Strg+0 normal"))
         self.font_scale_var.trace_add("write", lambda *_: self._apply_font_scale())
 
-        # Dunkles Design (Geschmack, nicht Barrierefreiheit), ab dem nächsten Start.
-        dark = hinted(access_card)
-        self.dark_var = tk.BooleanVar(value=self.dark_at_start)
-        ttk.Checkbutton(dark, text=tr("Dunkles Design"), variable=self.dark_var,
-                        command=self._dark_toggled).pack(side="left")
-        self.dark_hint_var = tk.StringVar(value="")
-        theme.hint(dark.master, textvariable=self.dark_hint_var)
-
         # Hoher Kontrast (Barrierefreiheit), ab dem nächsten Start.
         contrast = hinted(access_card)
         self.contrast_var = tk.BooleanVar(value=self.contrast_at_start)
@@ -835,6 +827,17 @@ class MorseTrainerApp:
                         command=self._contrast_toggled).pack(side="left")
         self.contrast_hint_var = tk.StringVar(value="")
         theme.hint(contrast.master, textvariable=self.contrast_hint_var)
+
+        # Dunkles Design (Geschmack, nicht Barrierefreiheit), ab dem nächsten Start; hoher Kontrast geht vor.
+        dark = hinted(access_card)
+        self.dark_var = tk.BooleanVar(value=self.dark_at_start)
+        self.dark_check = ttk.Checkbutton(dark, text=tr("Dunkles Design"), variable=self.dark_var,
+                                          command=self._dark_toggled,
+                                          state="disabled" if self.contrast_at_start else "normal")
+        self.dark_check.pack(side="left")
+        self.dark_hint_var = tk.StringVar(value="")
+        theme.hint(dark.master, textvariable=self.dark_hint_var)
+        self._show_theme_hints()
 
         # Zierband über dem Fenster (nur im normalen Farbschema).
         banner = hinted(access_card)
@@ -1082,25 +1085,42 @@ class MorseTrainerApp:
             fw = "WPM"
         self.farnsworth_cpm_var.set(tr("{wpm} (nicht bei einzelnen Zeichen)").format(wpm=fw))
 
+    def _palette_name(self) -> str:
+        """Farbschema, das der nächste Start wählt (hoher Kontrast geht vor)."""
+        return "contrast" if self.contrast_var.get() else "dark" if self.dark_var.get() else "light"
+
+    def _show_theme_hints(self) -> None:
+        """Hinweise neben „Hoher Kontrast“ und „Dunkles Design“; „Dunkles Design“ ist bei
+        hohem Kontrast ausgegraut, denn es bliebe ohne Wirkung."""
+        contrast_on = self.contrast_var.get()
+        pending = tr("wirkt nach Neustart des Programms")
+        if contrast_on != self.contrast_at_start:
+            self.contrast_hint_var.set(pending)
+        else:
+            self.contrast_hint_var.set(tr("gilt vor „Dunkles Design“"))
+        if contrast_on:
+            self.dark_hint_var.set(tr("bei hohem Kontrast ohne Wirkung"))
+        else:
+            self.dark_hint_var.set(pending if self.dark_var.get() != self.dark_at_start else "")
+        self.dark_check.state(["disabled"] if contrast_on else ["!disabled"])
+        self._place_settings_hints(getattr(self, "settings_hints_below", False))
+
     def _contrast_toggled(self) -> None:
         changed = self.contrast_var.get() != self.contrast_at_start
-        self.contrast_hint_var.set(tr("wirkt nach Neustart des Programms") if changed else "")
-        self._place_settings_hints(self.settings_hints_below)
+        self._show_theme_hints()
         self._show_restart_button()
         announcer.say(tr("Hoher Kontrast nach Neustart.") if changed and self.contrast_var.get() else "")
 
     def _dark_toggled(self) -> None:
-        changed = self.dark_var.get() != self.dark_at_start
-        self.dark_hint_var.set(tr("wirkt nach Neustart des Programms") if changed else "")
-        self._place_settings_hints(self.settings_hints_below)
+        self._show_theme_hints()
         self._show_restart_button()
+        changed = self._palette_name() != theme.PALETTE
         announcer.say(tr("Dunkles Design nach Neustart.") if changed and self.dark_var.get() else "")
 
     def _show_restart_button(self) -> None:
         """„Jetzt neu starten“ zeigen, solange Sprache oder Kontrast anders
         eingestellt sind als beim Start (und der Neustart möglich ist)."""
-        pending = (self.language_var.get() != i18n.LANG or self.contrast_var.get() != self.contrast_at_start
-                   or self.dark_var.get() != self.dark_at_start)
+        pending = self.language_var.get() != i18n.LANG or self._palette_name() != theme.PALETTE
         if pending and update.restart_command() is not None:
             self.restart_button.pack(side="left")
         else:
