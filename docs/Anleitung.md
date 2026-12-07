@@ -719,6 +719,13 @@ Netzwerk-Sitzung ist der Knopf gesperrt.
 
 ### Üben mit Bandbedingungen
 
+**Wozu?** Auf dem Band klingt CW selten so sauber wie im Trainer: Es rauscht
+und knackt, Signale schwinden, nebenan sendet jemand. Wer nur den reinen Ton
+kennt, tut sich beim ersten echten QSO oft schwer. Und auf dem Band findest
+du nicht immer dann ein passendes QSO, wenn du üben willst, oder nicht in
+deinem Tempo. Hier stellst du Tempo und Schwierigkeit selbst ein und kannst
+jederzeit üben. Das echte Band ersetzt das nicht, es bereitet darauf vor.
+
 **Wann zuschalten?** Neue Zeichen lernst du ohne Störungen; im Reiter
 Einzeln hat der Inhalt Zeichen deshalb keine. Bandbedingungen lohnen sich,
 wenn der Zeichensatz ohne Störungen sicher sitzt (90 % und mehr); dann mit

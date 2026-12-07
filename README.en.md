@@ -30,7 +30,8 @@ interface. German overview: [README.md](README.md).
   say without a keyboard (also as MP3), complete QSOs and contest operation
   as the running station, as in Morse Runner.
 - **Band conditions:** noise, QRN, QSB, chirp, SSB babble and CW QRM, each
-  adjustable.
+  adjustable. This prepares you for the real band, any time and at your
+  speed.
 - **Statistics:** per character, spaced repetition over days, most frequent
   confusions to practise specifically, insights into the last 90 days,
   printable awards in bronze, silver and gold, lifeline.

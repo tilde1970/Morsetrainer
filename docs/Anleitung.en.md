@@ -725,6 +725,13 @@ a network session the button is disabled.
 
 ### Practising with band conditions
 
+**What for?** On the air CW rarely sounds as clean as in the trainer: there is
+noise and crackling, signals fade, someone is sending next door. If you only
+know the pure tone, your first real QSO is often hard. And on the air you will
+not always find a suitable QSO when you want to practise, or not at your
+speed. Here you set speed and difficulty yourself and can practise any time.
+This does not replace the real band, it prepares you for it.
+
 **When to switch on?** Learn new characters without interference; that is
 why Characters in the One by one tab has none. Band conditions pay off
 once the character set is solid without them (90 % or more); then start

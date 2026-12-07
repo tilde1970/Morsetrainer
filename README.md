@@ -29,7 +29,8 @@ eigenen Rechner oder gemeinsam am Clubabend im lokalen Netz.
   Fluss, Hören & Sagen ohne Tastatur (auch als MP3), komplette QSOs und
   Contest-Betrieb als Run-Station wie im Morse Runner.
 - **Bandbedingungen:** Rauschen, QRN, QSB, Chirp, SSB-Gebrabbel und
-  CW-QRM, einzeln regelbar.
+  CW-QRM, einzeln regelbar. So bereitest du dich auf das echte Band vor, jederzeit und in deinem
+  Tempo.
 - **Statistik:** je Zeichen, Lernkartei über Tage, häufigste
   Verwechslungen zum gezielten Üben, Auswertungen im Verlauf der letzten
   90 Tage, Diplome in Bronze, Silber und Gold
