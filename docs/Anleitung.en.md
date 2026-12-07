@@ -41,11 +41,12 @@ announcements, keyboard operation, font size and contrast.
 
 ## 1. Getting started
 
-The Morsetrainer follows the **Koch method**: you learn the characters at
-full speed as a sound pattern from the start, first two, then one more at
-a time. The default is **Koch speed 20/10**: the characters come at
-20 WPM, with longer gaps between them. So you hear each character as a
-whole instead of counting dits and dahs.
+The Morsetrainer combines two techniques. Following **Koch**, you learn two
+characters first, then one more at a time, each of them fast from the start
+as a sound pattern. Following **Farnsworth**, the gaps between them are
+longer at first. The default is 20/10 (called “Koch speed” in the program):
+the characters come at 20 WPM, the effective speed is 10 WPM. This way you
+hear each character as a whole instead of counting dits and dahs.
 
 First turn the system volume down: the Morse tone has a fixed level and is
 not quiet. If there is no sound at all, see “No sound?” in section 10.

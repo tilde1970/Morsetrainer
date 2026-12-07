@@ -19,8 +19,9 @@ interface. German overview: [README.md](README.md).
 
 ## What it does
 
-- **Koch method** with the lessons of lcwo.net and Koch speed 20/10: hear
-  characters as a sound pattern instead of counting dits and dahs. The
+- **Koch method** with the lessons of lcwo.net, fast characters and longer
+  Farnsworth gaps (20/10): hear characters as a sound pattern instead of
+  counting dits and dahs. The
   next lesson is offered once you get 90 %.
 - **Daily practice (10 min):** puts together what is due today – warm-up,
   main part, wind-down – with three stars a day and a weekly goal.

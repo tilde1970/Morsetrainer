@@ -18,8 +18,9 @@ eigenen Rechner oder gemeinsam am Clubabend im lokalen Netz.
 
 ## Was er kann
 
-- **Koch-Methode** mit den Lektionen von lcwo.net und Koch-Tempo 20/10:
-  Zeichen als Klangbild hören statt Punkte und Striche zu zählen. Die
+- **Koch-Methode** mit den Lektionen von lcwo.net, Zeichen schnell und
+  Pausen nach Farnsworth länger (20/10): Zeichen als Klangbild hören statt
+  Punkte und Striche zu zählen. Die
   nächste Lektion wird angeboten, sobald 90 % sitzen.
 - **Tagesübung (10 Min):** stellt zusammen, was heute dran ist –
   Aufwärmen, Hauptteil, Ausklang – mit drei Sternen am Tag und Wochenziel.

@@ -36,11 +36,12 @@ Ansage, Bedienung mit der Tastatur, Schriftgröße und Kontrast.
 
 ## 1. Erste Schritte
 
-Der Morsetrainer folgt der **Koch-Methode**: Du lernst die Zeichen von
-Anfang an im vollen Tempo als Klangbild, erst zwei, dann eins nach dem
-anderen dazu. Voreingestellt ist das **Koch-Tempo 20/10**: Die Zeichen
-kommen mit 20 WPM, die Pausen dazwischen sind länger. So hörst du jedes
-Zeichen als Ganzes, statt Punkte und Striche zu zählen.
+Der Morsetrainer verbindet zwei Verfahren. Nach **Koch** lernst du erst
+zwei Zeichen, dann eins nach dem anderen dazu, jedes von Anfang an schnell
+als Klangbild. Nach **Farnsworth** sind die Pausen dazwischen anfangs
+länger. Voreingestellt ist 20/10 (im Programm „Koch-Tempo“): Die Zeichen
+kommen mit 20 WPM, effektiv sind es 10 WPM. So hörst du jedes Zeichen als
+Ganzes, statt Punkte und Striche zu zählen.
 
 Stell vorher die Lautstärke am System niedrig: Der Morseton hat feste
 Lautstärke und ist nicht leise. Kommt gar kein Ton, hilft „Kein Ton?“ in
