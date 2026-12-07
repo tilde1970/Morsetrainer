@@ -12,6 +12,14 @@ permissions:
 on:
   push:
     branches: [main]
+    # Diese Dateien liest weder das Programm noch ein Test. Anleitung und
+    # CHANGELOG fehlen hier mit Absicht: Das Hilfefenster zeigt sie an.
+    paths-ignore:
+      - "README.md"
+      - "README.en.md"
+      - "docs/Entwicklung.md"
+      - "docs/Entwicklung.en.md"
+      - "docs/bilder/**"
   pull_request:
   workflow_call:
   workflow_dispatch:
