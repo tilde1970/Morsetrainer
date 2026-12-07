@@ -99,7 +99,10 @@ class LoopTest(unittest.TestCase):
             self.assertIsNotNone(loop, name)
             steps = np.abs(np.diff(loop.astype(np.float64)))
             seam = abs(float(loop[0]) - float(loop[-1]))
-            self.assertLessEqual(seam, np.percentile(steps, 99.9) + 1e-9, name)
+            # Die Rauschschleifen sind bei jedem Lauf anders: Ihre Naht ist ein
+            # zufälliger Schritt und darf so groß sein wie der größte innen.
+            limit = steps.max() if name.endswith("noise") else np.percentile(steps, 99.9)
+            self.assertLessEqual(seam, limit + 1e-9, name)
 
 
 class KeyClickTest(unittest.TestCase):
