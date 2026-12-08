@@ -1,5 +1,14 @@
 # Änderungen
 
+## 2.92
+
+- **Tagesübung als Block:** Startknopf, Wochenstreifen und Hinweise stehen jetzt
+  in einem Rahmen; die Trennlinie darüber entfällt.
+- **Zeichenerklärung:** Die Erklärung zu ★, ✓, – und ○ steht direkt unter dem
+  Wochenstreifen.
+- **Kürzerer Einstiegshinweis:** Der Hinweis nennt Wiedereinsteiger nicht mehr.
+  Den Haken „Wiedereinsteiger“ findest du weiter unter „▸ Weitere Optionen“.
+
 ## 2.91
 
 - **Neues Aussehen:** Über dem Fenster liegt ein Kopfband mit dem Namen und

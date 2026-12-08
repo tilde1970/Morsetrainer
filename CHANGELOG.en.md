@@ -1,5 +1,13 @@
 # Changes
 
+## 2.92
+
+- **Daily practice as a block:** Start button, week strip and notes now sit in
+  one frame; the separator line above is gone.
+- **Legend:** The explanation of ★, ✓, – and ○ is directly below the week strip.
+- **Shorter first-start note:** It no longer mentions returning to CW. The
+  “Returning to CW” checkbox is still under “▸ More options”.
+
 ## 2.91
 
 - **New look:** A header banner with the name and a Morse “CQ” line in orange
