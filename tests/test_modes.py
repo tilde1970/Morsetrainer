@@ -2671,15 +2671,15 @@ class UsabilityTest(AppTestCase):
         self.tall_screen()
         bar = self.app.daily_bar
         bar.show_week([], 0)  # noch kein Stern: Legende wird gezeigt
-        self.assertEqual((bar.week_label.winfo_manager(), bar.legend.winfo_manager()), ("pack", "pack"))
+        self.assertEqual((bar.week_label.winfo_manager(), bar.legend.winfo_manager()), ("grid", "grid"))
         self.app.font_scale_var.set(200)
         self.assertEqual((bar.week_label.winfo_manager(), bar.legend.winfo_manager()), ("", ""))
-        self.assertEqual(bar.goal_label.winfo_manager(), "pack")  # das Wochenziel bleibt
+        self.assertEqual(bar.goal_label.winfo_manager(), "grid")  # das Wochenziel bleibt
         bar.show_week([], 0)
         self.assertEqual(bar.legend.winfo_manager(), "")
         self.app.font_scale_var.set(175)
-        self.assertEqual((bar.week_label.winfo_manager(), bar.legend.winfo_manager()), ("pack", "pack"))
-        self.assertEqual(bar.week_label.master.pack_slaves()[0], bar.week_label)  # wieder vor dem Ziel
+        self.assertEqual((bar.week_label.winfo_manager(), bar.legend.winfo_manager()), ("grid", "grid"))
+        self.assertEqual(bar.week_label.grid_info()["column"], 0)  # wieder vor dem Ziel
 
     def test_feedback_is_scrolled_into_view_at_200_percent(self):
         self.root.deiconify()

@@ -37,13 +37,12 @@ CONTEST_KINDS = tuple(kind for kind in qso_text.QSO_TYPES if kind != qso_text.RA
 WELCOME_BACK_NOTE = N_("Schön, dass du wieder da bist. Nach einer Pause sind die ersten Tage schwerer – "
                        "das Tempo gleicht sich an.")
 # Solange noch keine Tagesübung lief, steht das in der Leiste.
-FIRST_START_NOTE = N_("Neu hier? Los geht es mit ▶ Tagesübung. CW früher gekonnt? Unter „▸ Weitere Optionen“: "
-                      "„Wiedereinsteiger“ und Start-Lektion setzen.")
+FIRST_START_NOTE = N_("Neu hier? Los geht es mit ▶ Tagesübung.")
 
 
 def spoken_note(text: str) -> str:
-    """Hinweis der Leiste als Ansage: Die Knopfzeichen ▶ ▸ liest die Stimme nicht."""
-    return text.replace("▶ ", "").replace("▸ ", "").strip()
+    """Hinweis der Leiste als Ansage: Das Knopfzeichen ▶ liest die Stimme nicht."""
+    return text.replace("▶ ", "").strip()
 
 
 def block_text(block) -> str:

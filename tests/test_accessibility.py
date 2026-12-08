@@ -2739,11 +2739,10 @@ class FirstStartTest(AnnouncerCase):
         self.assertIn("F9 schaltet die Sprachansage ein.", spoken)
         self.assertIn("F11 sagt, wo du bist.", spoken)
         self.assertIn("F12 startet die Tagesübung.", spoken)
-        # Der Hinweis der Leiste (Wiedereinsteiger) wäre sonst nur auf dem Bildschirm zu lesen,
-        # ohne die Knopfzeichen ▶ ▸.
+        # Der Hinweis der Leiste wäre sonst nur auf dem Bildschirm zu lesen,
+        # ohne das Knopfzeichen ▶.
         self.assertIn("Los geht es mit Tagesübung.", spoken)
-        self.assertIn("Start-Lektion", spoken)
-        self.assertNotIn("▸", spoken)
+        self.assertNotIn("▶", spoken)
         self.assertNotIn("stumm", spoken)
         self.assertFalse(self.app.announcer.var.get())  # nur gesagt, nicht eingeschaltet
 

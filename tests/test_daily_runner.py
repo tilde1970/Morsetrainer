@@ -740,10 +740,10 @@ class DailyRunnerTest(AppTestCase):
         self.assertFalse(self.runner.card_open)
         self.runner.abort(quiet=True)
 
-    def test_idle_bar_points_new_users_to_daily_practice_and_refresher(self):
+    def test_idle_bar_points_new_users_to_daily_practice(self):
         daily.save({"days": {}})
         self.runner.refresh_idle()
-        self.assertIn("Wiedereinsteiger", self.app.daily_bar.note_var.get())
+        self.assertIn("Neu hier", self.app.daily_bar.note_var.get())
         daily.save({"days": {"2020-01-01": {"stars": [], "minutes": 5.0}}})
         self.runner.refresh_idle()
         self.assertNotIn("Neu hier", self.app.daily_bar.note_var.get())

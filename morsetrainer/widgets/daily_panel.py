@@ -334,15 +334,21 @@ class DailyBar:
     """Leiste der Tagesübung über den Reitern: Startknopf, Wochenstreifen und
     Ziel; während der Übung Block, Restzeit und die Zwischenkarte."""
     def __init__(self, parent, on_start, on_continue, on_end=None, on_skip=None):
-        self.frame = ttk.Frame(parent, padding=(10, 6, 10, 2))
+        self.frame = ttk.Frame(parent, padding=(10, 4, 10, 0))
         self.squeezed = False  # ganz ausgeblendet (squeeze)
         self.before = None  # das Element, vor dem die Leiste wieder erscheint
-        self.frame.columnconfigure(1, weight=1)
-        self.idle = ttk.Frame(self.frame)
+        # Umrandung: hält Startknopf, Wochenstreifen und Hinweise als einen Block zusammen.
+        # Genau 1 Pixel in der Schriftfarbe (ein ttk-Rahmen zeichnet je nach Auflösung dicker).
+        border = tk.Frame(self.frame, background=theme.TEXT)
+        border.pack(fill="x")
+        self.box = ttk.Frame(border, padding=(8, 6, 8, 2))
+        self.box.pack(fill="x", padx=1, pady=1)
+        self.idle = ttk.Frame(self.box)
         top = ttk.Frame(self.idle)
         top.pack(fill="x")
         start_part, week_part = ttk.Frame(top), ttk.Frame(top)
         wrap_pair(top, start_part, week_part, gap=12, sticky="w")
+        start_part.grid_configure(sticky="nw")  # oben, auf Höhe des Streifens, nicht mittig zur Legende
         self.start_button = ttk.Button(
             start_part, text=tr("▶ Tagesübung ({minutes} Min, {key})").format(
                 minutes=daily.TOTAL_MINUTES, key=daily_key()),
@@ -350,17 +356,18 @@ class DailyBar:
         self.start_button.pack(side="left")
         self.week_var = tk.StringVar(value="")
         self.week_label = ttk.Label(week_part, textvariable=self.week_var)
-        self.week_label.pack(side="left", padx=(0, 12))
+        self.week_label.grid(row=0, column=0, sticky="w", padx=(0, 12))
         self.goal_var = tk.StringVar(value="")
         self.goal_label = ttk.Label(week_part, textvariable=self.goal_var, style="Score.TLabel")
-        self.goal_label.pack(side="left")
+        self.goal_label.grid(row=0, column=1, sticky="w")
         # Eigene Zeile mit Umbruch: neben dem Wochenstreifen würde ein langer
         # Hinweis bei schmalem Fenster abgeschnitten.
         self.note_var = tk.StringVar(value="")
         self.note = theme.hint(self.idle, textvariable=self.note_var, wrap=640)
         # Erklärt die Zeichen im Wochenstreifen, solange diese Woche noch kein
-        # Stern verdient ist (danach kennt man sie).
-        self.legend = theme.hint(self.idle, text=week_legend(), wrap=640)
+        # Stern verdient ist (danach kennt man sie). Steht direkt unter dem Streifen.
+        # Umbruch setzt nur _fit_wraps: mit wrap= wäre sie so schmal wie der Streifen.
+        self.legend = theme.hint(week_part, text=week_legend(), justify="left")
         self.legend_wanted = False
         # Bei sehr großer Schrift (set_compact): nur das Wochenziel, ohne
         # Wochenstreifen und Legende, damit für die Übung Platz bleibt.
@@ -369,7 +376,7 @@ class DailyBar:
         # nicht mitwachsen kann.
         self.idle.bind("<Configure>", self._fit_wraps, add="+")
 
-        self.active = ttk.Frame(self.frame)
+        self.active = ttk.Frame(self.box)
         self.active.columnconfigure(1, weight=1)
         ttk.Label(self.active, text=tr("Tagesübung"), style="Score.TLabel").grid(row=0, column=0, sticky="w")
         self.phases_var = tk.StringVar(value="")
@@ -392,7 +399,7 @@ class DailyBar:
         self.notice_var = tk.StringVar(value="")
         theme.hint(end_row, textvariable=self.notice_var).pack(side="left")
 
-        self.card = ttk.LabelFrame(self.frame, padding=(10, 4, 10, 8))
+        self.card = ttk.LabelFrame(self.box, padding=(10, 4, 10, 8))
         self.card_lines = ttk.Frame(self.card)
         self.card_lines.pack(fill="x")
         footer = ttk.Frame(self.card)
@@ -402,10 +409,13 @@ class DailyBar:
             side="left", padx=(10, 0))
         self.show_idle()
 
-    def _fit_wraps(self, event) -> None:
-        width = max(event.width - theme.scaled(8), theme.scaled(200))
+    def _fit_wraps(self, _event=None) -> None:
+        # Umbruch erst am Rand des Blocks, nicht schon mitten in der Zeile.
+        if self.idle.winfo_width() <= 1:  # noch nicht angezeigt: keine Breite bekannt
+            return
+        width = max(self.idle.winfo_width() - theme.scaled(8), theme.scaled(200))
         for label in (self.note, self.legend):
-            label.configure(wraplength=min(theme.scaled(640), width))
+            label.configure(wraplength=width)
 
     def pack(self, **options):
         """Packt die Leiste in voller Breite."""
@@ -437,9 +447,7 @@ class DailyBar:
         self.idle.pack(fill="x")
         self.note_var.set(note)
         if note:
-            # Über der Legende, falls sie schon steht.
-            order = {"before": self.legend} if self.legend.winfo_manager() else {}
-            self.note.pack(anchor="w", pady=(2, 0), **order)
+            self.note.pack(anchor="w", pady=(2, 0))
         else:
             self.note.pack_forget()
 
@@ -457,13 +465,13 @@ class DailyBar:
 
     def _place_week(self) -> None:
         if self.compact:
-            self.week_label.pack_forget()
-        elif not self.week_label.winfo_manager():
-            self.week_label.pack(side="left", padx=(0, 12), before=self.goal_label)
-        if self.legend_wanted and not self.compact:
-            self.legend.pack(anchor="w", pady=(2, 0))
+            self.week_label.grid_remove()
         else:
-            self.legend.pack_forget()
+            self.week_label.grid()
+        if self.legend_wanted and not self.compact:
+            self.legend.grid(row=1, column=0, columnspan=2, sticky="w", pady=(2, 0))
+        else:
+            self.legend.grid_remove()
 
     def show_active(self) -> None:
         """Während der Übung: Block und Fortschritt statt des Startknopfs."""

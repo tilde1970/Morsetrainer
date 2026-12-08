@@ -914,7 +914,6 @@ class MorseTrainerApp:
             var.trace_add("write", lambda *_: self._show_header_summary())
         self._announce_settings_hints()
         self._fit_settings()
-        ttk.Separator(self.root).pack(fill="x", padx=10, pady=(4, 0))
 
     def open_settings(self) -> None:
         """Einstellungsfenster zeigen (Strg+Komma); der Fokus geht hinein."""

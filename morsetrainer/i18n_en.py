@@ -26,10 +26,7 @@ EN.update({
     "Wiedereinsteiger: Tagesübung steigt schneller auf (drei Lektionen bei 95 %)":
         "Returning to CW: the daily practice moves up faster (three lessons at 95 %)",
     "Wiedereinsteiger": "returning to CW",
-    "Neu hier? Los geht es mit ▶ Tagesübung. CW früher gekonnt? Unter „▸ Weitere Optionen“: "
-    "„Wiedereinsteiger“ und Start-Lektion setzen.":
-        "New here? Start with ▶ Daily practice. Knew CW before? Under “▸ More options” set “Returning to CW” "
-        "and the starting lesson.",
+    "Neu hier? Los geht es mit ▶ Tagesübung.": "New here? Start with ▶ Daily practice.",
     "Tagesübung ab Lektion": "Daily practice from lesson",
     "Setzen": "Set",
     "Sterne und Verlauf bleiben; 42 = nach Koch": "Stars and history stay; 42 = after Koch",
