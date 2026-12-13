@@ -280,6 +280,35 @@ class DailyRunnerTest(AppTestCase):
         self.assertIsNone(self.runner.summary.extra_button)
         self.runner.summary.close()
 
+    def _summary_with_main_part(self, correct, completed_run):
+        """Abendbilanz eines abgebrochenen Durchgangs nach einem Hauptteil mit `correct` von 100."""
+        state, today = daily.load(), date.today()
+        state["lesson"] = 30  # ohne Verwechslungen gibt es ab hier einen Rufz-Durchgang
+        block = daily.Block(daily.MAIN, "group", 6)
+        daily.finish_block(state, today, block, {"correct": correct, "total": 100, "first_try_correct": correct,
+                                                 "first_try_total": 100, "minutes": 10.0})
+        daily.finish_day(state, today, completed_run)
+        self.runner.state, self.runner.today = state, today
+        self.runner._show_summary(daily.stars_on(state, today), False)
+        summary = self.runner.summary
+        self.addCleanup(summary.close)
+        return summary
+
+    def test_aborted_second_run_still_offers_the_extra(self):
+        self.assertIsNotNone(self._summary_with_main_part(90, completed_run=True).extra_button)
+
+    def test_aborted_only_run_offers_no_extra(self):
+        summary = self._summary_with_main_part(90, completed_run=False)
+        self.assertIsNone(summary.extra_button)
+        self.assertEqual(summary.missed_text, "")
+
+    def test_summary_says_why_there_is_no_extra(self):
+        summary = self._summary_with_main_part(74, completed_run=True)
+        self.assertIsNone(summary.extra_button)
+        self.assertIn("75 %", summary.missed_text)
+        self.assertIn("74 %", summary.missed_text)
+        self.assertIn(summary.missed_text.rstrip("."), summary.spoken)
+
     def test_start_card_names_the_lower_tempo_after_a_long_pause(self):
         long_ago = date.fromordinal(date.today().toordinal() - 30).isoformat()
         daily.save({"lesson": 12, "tempo": {"wpm": 20, "effective": 20},

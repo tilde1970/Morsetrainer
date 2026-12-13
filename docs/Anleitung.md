@@ -544,7 +544,9 @@ beim Abbrechen.
   Zufall abhebt; sonst „keine deutliche Änderung“, bei einem deutlich
   langsamer gewordenen Zeichen „etwas schwächer“), wie
   viel bis zur nächsten Lektion fehlt und das Tempo für morgen mit dem
-  Grund. Lief der Hauptteil gut, gibt es einmal am Tag **Noch 5 Min** mit
+  Grund. Ab 75 % beim ersten Versuch im Hauptteil gibt es einmal am Tag
+  **Noch 5 Min** (sonst sagt die Bilanz, was fehlt; nach einem abgebrochenen
+  zweiten Durchgang bleibt das Angebot offen) mit
   etwas anderem: deine Verwechslungen aus der Lektion, einen Rufz-Durchgang
   oder Wörter. Mit Betriebszeichen und ab Tempo 15 (effektiv) gibt es einmal je
   Woche stattdessen **Noch ein QSO** (etwa 6 bis 10 Minuten, freiwillig): ein

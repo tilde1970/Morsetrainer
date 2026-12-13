@@ -865,6 +865,8 @@ EN.update({
         "Characters, sorted by error rate – the top ones still need practice",
     "Neu: {stars}": "New: {stars}",
     "{block} geschafft": "{block} done",
+    "Die Zugabe von {minutes} Minuten gibt es ab {min} % beim ersten Versuch im Hauptteil, heute waren es "
+    "{share} %.": "The {minutes}-minute encore needs {min} % first-try accuracy in the main part; today it was {share} %.",
     "Zugabe geschafft.": "Encore done.",
     "Zugabe beendet.": "Encore stopped.",
 })

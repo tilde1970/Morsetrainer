@@ -742,10 +742,10 @@ class DailyRunner:
 
     def _show_summary(self, stars, completed: bool) -> None:
         """Öffnet die Abendbilanz, nach einer vollständigen Übung mit dem Angebot
-        „Noch 5 Min“."""
-        offer = None
+        „Noch 5 Min“; das bleibt offen, wenn danach ein zweiter Durchgang abbricht."""
+        offer = missed = None
         prosigns = prosign_repeat = False
-        if completed:
+        if completed or daily.completed_on(self.state, self.today):
             app = self.app
             lesson = daily.current_lesson(self.state, 1)
             learned = review.boxed_chars()
@@ -754,6 +754,10 @@ class DailyRunner:
             confusions = "".join(ch for ch in confusions if ch in charset)
             offer = daily.extra_offer(self.state, self.today, lesson, confusions,
                                       qso_minutes=self.extra_qso_minutes(learned))
+            missed = daily.extra_missed_share(self.state, self.today)
+        if completed:
+            app = self.app
+            learned = review.boxed_chars()
             try:
                 header_lesson = app.lesson_var.get()
             except tk.TclError:
@@ -777,6 +781,6 @@ class DailyRunner:
             seals=[seal_name(awards.BY_KEY[key], level) for key, level, _ in self.app.pending_seals],
             on_close=self.app.show_pending_seals,
             on_prosigns=self.app.start_prosign_lessons if prosigns else None, prosign_repeat=prosign_repeat,
-            band=daily.band_change(self.state, self.today), tempo=tempo,
+            band=daily.band_change(self.state, self.today), tempo=tempo, missed_share=missed,
             today=today_line(daily.today_numbers(self.state, self.today),
                              sum(len(chars) for chars in review.by_box()[1:])))

@@ -124,7 +124,7 @@ def tempo_text(tempo: dict) -> str:
 
 
 def _share(correct: int, total: int) -> str:
-    return number(round(correct / total * 100)) if total else "0"
+    return number(daily.percent(correct, total))
 
 
 def block_lines(summary: dict) -> list:
@@ -553,7 +553,7 @@ class EveningSummary:
     def __init__(self, root, stars, comparison: dict, outlook=None, offer=None, on_extra=None,
                  completed: bool = True, week_stars: Optional[int] = None, seals=(), on_close=None, on_prosigns=None,
                  prosign_repeat: bool = False,
-                 band=None, tempo=None, today=""):
+                 band=None, tempo=None, today="", missed_share=None):
         self.on_extra = on_extra
         self.on_prosigns = on_prosigns
         self.prosign_text = tr(PROSIGN_REPEAT_TEXT if prosign_repeat else PROSIGN_HINT_TEXT)
@@ -622,6 +622,14 @@ class EveningSummary:
         if on_prosigns:
             box = theme.card(frame, tr("Betriebszeichen"), padx=0, pady=(8, 0))
             ttk.Label(box, text=self.prosign_text, wraplength=theme.scaled(460), justify="left").pack(anchor="w")
+
+        self.missed_text = ""
+        if missed_share is not None:
+            self.missed_text = tr("Die Zugabe von {minutes} Minuten gibt es ab {min} % beim ersten Versuch im "
+                                  "Hauptteil, heute waren es {share} %.").format(
+                minutes=daily.EXTRA_MINUTES, min=round(daily.EXTRA_MIN_SHARE * 100), share=number(missed_share))
+            ttk.Label(frame, text=self.missed_text, wraplength=theme.scaled(460), justify="left").pack(
+                anchor="w", pady=(8, 0))
 
         buttons = self.bar
         self.done_button = ttk.Button(buttons, text=tr("Fertig"), style="Accent.TButton", command=self.close)
@@ -696,6 +704,8 @@ class EveningSummary:
             parts.append(self.prosign_text)
         if seals:
             parts.append((tr("Neues Siegel: ") if len(seals) == 1 else tr("Neue Siegel: ")) + "; ".join(seals))
+        if self.missed_text:
+            parts.append(self.missed_text)
         parts.append(tr("Enter: Fertig."))
         if self.extra_button is not None:
             parts.append(tr("Mit Tab: {label}.").format(label=extra_spoken(self.offer)))

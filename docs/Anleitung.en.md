@@ -549,8 +549,9 @@ early.
   improved compared with the week before (only with enough data and only if
   it stands out from chance; otherwise “no clear change”, or “a little
   weaker” for a character that has clearly become slower), how much is missing for the next lesson and tomorrow's speed
-  with the reason. If the main part went well, you get **5 more min** once
-  a day with something different: your confusions within the lesson, a RufZ
+  with the reason. From 75 % first-try accuracy in the main part you get
+  **5 more min** once a day (otherwise the summary says what was missing; after
+  an aborted second run the offer stays open) with something different: your confusions within the lesson, a RufZ
   run or words. With the prosigns and from speed 15 (effective), once a week
   you get **One more QSO** instead (about 6 to 10 minutes, optional): a normal
   head-copy QSO with questions that you hear once, without “Again” and without

@@ -635,6 +635,23 @@ class ThresholdBoundaryTest(unittest.TestCase):
             daily.finish_block(state, TODAY, main_block(), main_result(correct, 100))
             self.assertEqual(daily.extra_offer(state, TODAY, 20, ""), expected, correct)
 
+    def test_share_below_the_limit_is_rounded_down_and_named(self):
+        state = {"lesson": 20, "days": {}}
+        daily.finish_block(state, TODAY, main_block(), main_result(142, 190))  # 74,7 %
+        self.assertEqual(daily.percent(142, 190), 74)
+        self.assertEqual(daily.extra_missed_share(state, TODAY), 74)
+        self.assertIsNone(daily.extra_offer(state, TODAY, 20, ""))
+        daily.finish_block(state, TODAY, main_block(), main_result(80, 100))
+        self.assertIsNone(daily.extra_missed_share(state, TODAY))
+
+    def test_stopped_main_part_of_a_second_run_keeps_the_extra_offer(self):
+        state = {"lesson": 20, "days": {}}
+        daily.finish_block(state, TODAY, main_block(), main_result(80, 100))
+        daily.finish_day(state, TODAY, completed=True)
+        daily.finish_block(state, TODAY, main_block(), {**main_result(1, 10), "stopped": True})
+        self.assertTrue(daily.completed_on(state, TODAY))
+        self.assertEqual(daily.extra_offer(state, TODAY, 20, ""), (daily.WORD, ""))
+
     def test_sauber_needs_50_characters_and_90_percent(self):
         def stars(correct, total, new_lesson=False):
             state = {"days": {}, "lesson": daily.POST_KOCH, "tempo": {"wpm": 20, "effective": 12}}

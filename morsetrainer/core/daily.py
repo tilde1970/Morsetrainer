@@ -576,9 +576,23 @@ def finish_day(state: dict, today: date, completed: bool) -> list:
     """Am Ende der Tagesübung: ★ Dabei, wenn alle Blöcke zu Ende liefen und
     die Zeit zusammenkam. Gibt die neu verdienten Sterne zurück."""
     entry = day_entry(state, today)
+    if completed:
+        entry["completed"] = True  # die Zugabe bleibt offen, auch wenn ein zweiter Durchgang abbricht
     if completed and entry["minutes"] >= TOTAL_MINUTES - DABEI_TOLERANCE_MIN and _add_star(entry, DABEI):
         return [DABEI]
     return []
+
+
+def completed_on(state: dict, day: date) -> bool:
+    """Lief an `day` schon eine Tagesübung bis zum Ende? ★ Dabei gibt es nur dafür."""
+    entry = state.get("days", {}).get(day.isoformat(), {})
+    return bool(isinstance(entry, dict) and entry.get("completed")) or DABEI in stars_on(state, day)
+
+
+def percent(correct: int, total: int) -> int:
+    """Anteil in ganzen Prozent, abgerundet: 74,7 % darf nicht als „75 %“ dastehen,
+    solange eine Schwelle von 75 % nicht erreicht ist."""
+    return correct * 100 // total if total else 0
 
 
 def stars_on(state: dict, day: date) -> list:
@@ -908,7 +922,7 @@ def tempo_outlook(state: dict, today: date) -> Optional[dict]:
         return None
     following = state["pending_tempo"]
     change = (following["effective"] > current["effective"]) - (following["effective"] < current["effective"])
-    return {"tempo": following, "change": change, "share": round(correct / total * 100),
+    return {"tempo": following, "change": change, "share": percent(correct, total),
             "plateau": plateau_due(state, today), "lesson": current_lesson(state, 1)}
 
 
@@ -1019,6 +1033,24 @@ def extra_qso_due(state: dict, today: date) -> bool:
     return since is None or since >= EXTRA_QSO_DAYS
 
 
+def _extra_main(entry: dict):
+    """(richtig, gesamt) des letzten zu Ende gelaufenen Hauptteils, sonst None."""
+    mains = [b for b in entry.get("blocks", [])
+             if isinstance(b, dict) and b.get("kind") == MAIN and not b.get("stopped")]
+    return _first_try(mains[-1]) if mains else None
+
+
+def extra_missed_share(state: dict, today: date) -> Optional[int]:
+    """Prozent des heutigen Hauptteils, wenn es „Noch 5 Min“ nur deshalb nicht
+    gibt, weil er unter EXTRA_MIN_SHARE blieb; sonst None."""
+    entry = state.get("days", {}).get(today.isoformat(), {})
+    main = _extra_main(entry)
+    if entry.get(EXTRA) or main is None:
+        return None
+    correct, total = main
+    return percent(correct, total) if total and correct / total < EXTRA_MIN_SHARE else None
+
+
 def extra_offer(state: dict, today: date, lesson: int, confusion_chars: str, qso_minutes=None):
     """„Noch 5 Min“ oder „Noch ein QSO“: (Art, Zeichensatz bzw. bei QSO_HEAD die
     geschätzten Minuten) oder None. Nur einmal am Tag und nur, wenn der
@@ -1027,10 +1059,10 @@ def extra_offer(state: dict, today: date, lesson: int, confusion_chars: str, qso
     das letzte EXTRA_QSO_DAYS Tage her ist; sonst Inhalt anders als heute: die
     häufigsten Verwechslungen, ein Rufz-Durchgang, sonst Wörter."""
     entry = state.get("days", {}).get(today.isoformat(), {})
-    main = _main_result(entry)
+    main = _extra_main(entry)
     if entry.get(EXTRA) or main is None:
         return None
-    correct, total = _first_try(main)
+    correct, total = main
     if not total or correct / total < EXTRA_MIN_SHARE:
         return None
     if qso_minutes and extra_qso_due(state, today):
