@@ -1,5 +1,15 @@
 # Änderungen
 
+## 2.93
+
+- **Noch 5 Min mit Begründung:** Liegt der Hauptteil beim ersten Versuch unter
+  75 %, sagt die Abendbilanz, warum es keine Zugabe gibt, auch in der
+  Sprachansage.
+- **Prozentzahlen abgerundet:** Auf der Zwischenkarte und beim Tempo für morgen
+  stehen 74,7 % jetzt als 74 %, nicht mehr als 75 %.
+- **Zweiter Durchgang:** Brichst du nach einer vollständigen Tagesübung einen
+  zweiten Durchgang am selben Tag ab, bleibt die offene Zugabe angeboten.
+
 ## 2.92
 
 - **Tagesübung als Block:** Startknopf, Wochenstreifen und Hinweise stehen jetzt

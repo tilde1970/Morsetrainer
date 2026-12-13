@@ -1,5 +1,15 @@
 # Changes
 
+## 2.93
+
+- **5 more min, with a reason:** If first-try accuracy in the main part is below
+  75 %, the evening summary says why there is no encore, also in the spoken
+  announcement.
+- **Percentages rounded down:** The card between blocks and tomorrow's speed now
+  show 74.7 % as 74 %, no longer as 75 %.
+- **Second run:** If you abort a second daily practice after a completed one on
+  the same day, the open encore is still offered.
+
 ## 2.92
 
 - **Daily practice as a block:** Start button, week strip and notes now sit in
