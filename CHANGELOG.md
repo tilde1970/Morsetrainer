@@ -1,5 +1,16 @@
 # Änderungen
 
+## 2.94
+
+- **Lernkartei steigt früher auf:** Ein Zeichen rückt ab 85 % flüssiger Treffer
+  ein Fach weiter (bisher 90 %), bleibt ab 70 % und geht ab 60 % ein Fach
+  zurück, darunter in Fach 1. Deine Fächer bleiben beim Update, wie sie sind.
+- **Versuche über mehrere Tage:** Entschieden wird ab 20 Versuchen, die sich
+  auch über mehrere Tage sammeln (bisher ab 8 an einem Tag), höchstens einmal am
+  Tag.
+- **Rufzeichen und Wörter:** Sie zählen nicht mehr für die Lernkartei. Bisher
+  konnten sie Zeichen nur zurückstufen.
+
 ## 2.93
 
 - **Noch 5 Min mit Begründung:** Liegt der Hauptteil beim ersten Versuch unter

@@ -1,5 +1,15 @@
 # Changes
 
+## 2.94
+
+- **Review box moves up sooner:** A character moves up one box from 85 % fluent
+  answers (was 90 %), stays from 70 % and moves down one box from 60 %, below
+  that back to box 1. Your boxes stay as they are on update.
+- **Attempts over several days:** A character is judged from 20 attempts, which
+  may be collected over several days (was 8 on one day), at most once a day.
+- **Callsigns and words:** They no longer count for the review box. Until now
+  they could only move characters down.
+
 ## 2.93
 
 - **5 more min, with a reason:** If first-try accuracy in the main part is below
