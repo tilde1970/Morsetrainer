@@ -135,7 +135,7 @@ def block_lines(summary: dict) -> list:
         lines.append(tr("{n} fällige Zeichen geübt, {sure} davon heute sicher").format(
             n=summary["due_practiced"], sure=summary["due_sure"]))
         if summary.get("due_undecided"):
-            lines.append(tr("Bei {n} fehlen noch Versuche für die Lernkartei; sie bleiben fällig.").format(
+            lines.append(tr("Bei {n} waren es heute zu wenige Versuche für ein Urteil.").format(
                 n=summary["due_undecided"]))
     elif summary["kind"] == daily.MAIN:
         lines.append(tr("{mode}: {correct} von {total} Zeichen beim ersten Versuch ({share} %)").format(

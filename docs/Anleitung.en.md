@@ -406,9 +406,12 @@ overview.
 - **Ø WPM:** the effective speed of the correct answers.
 - **Review box** (spaced repetition over days): characters recognised
   reliably and quickly come back after 1, 2, 4 … 32 days (box 1 to 6),
-  uncertain ones the next day. Decided once a day from 8 attempts. Due
-  characters come up more often with “Favour weak characters”; below, each
-  box lists the characters in it.
+  uncertain ones the next day. Each character is judged from 20 attempts,
+  also collected over several days, at most once a day: from 85 % fluent one
+  box up (due characters only, from random characters only), from 70 % it
+  stays, from 60 % one box down, below that back to box 1. Callsigns and
+  words do not count. Due characters come up more often with “Favour weak
+  characters”; below, each box lists the characters in it.
 - **Most frequent confusions** of the last 30 days, with a button to
   practise them. A pair is listed from 3 cases; pairs that do not sound
   alike (such as E and 7) are marked “typo?” and stay out of the practice.
@@ -459,8 +462,8 @@ part and wind-down depend on your level:
 
 - **Warm-up:** all characters of the lesson; those due today in the review
   box come more often, or, if nothing is due, your most frequent
-  confusions. With many due characters it takes up to 4 minutes, because
-  each needs eight attempts for the review box to decide it today. The
+  confusions. With many due characters it takes up to 4 minutes, so that
+  each gets about eight attempts. The
   time limit follows your effective speed. The characters come as fast as
   set in the header if that is above the daily practice's character speed;
   the pauses stay at the daily speed. If you need longer than the time

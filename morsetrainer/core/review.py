@@ -9,8 +9,12 @@ Zeichen kurz vor dem Vergessen wieder – öfter, solange es wackelt,
 seltener, sobald es sitzt.
 
 Ehrliche Grundlage:
-- Die Versuche eines Tages werden je Zeichen gesammelt; entschieden wird
-  einmal am Tag, sobald MIN_ATTEMPTS Versuche beisammen sind.
+- Die Versuche werden je Zeichen auch über mehrere Tage gesammelt; ab
+  MIN_ATTEMPTS Versuchen wird entschieden, höchstens einmal am Tag, danach
+  beginnt das Sammeln neu. Ohne Entscheidung zählen ältere Versuche nach und
+  nach weniger (WINDOW).
+- Rufzeichen und Wörter zählen nicht (stats.commit): Zusammenhang und
+  Wiederholen sagen wenig über das einzelne Zeichen.
 - Flüssig ist ein Treffer nur ohne Wiederholen und rechtzeitig: nicht
   angenommen (siehe stats.record_char) und, wo gemessen, mit höchstens
   FLUENT_LATENCY_S Latenz; galt für das Zeichen ein Zeitlimit, ist dieses die
@@ -45,10 +49,11 @@ from morsetrainer.core import db, errorlog, fsrs_shadow
 from morsetrainer.core.morse import MORSE_CODE
 
 INTERVALS = (1, 2, 4, 8, 16, 32)  # Tage bis zur nächsten Wiederholung je Fach
-MIN_ATTEMPTS = 8    # unter so vielen Versuchen am Tag entscheidet die Lernkartei nicht
-SURE_SHARE = 0.9    # ab diesem Anteil flüssiger Treffer: sicher
-NEUTRAL_SHARE = 0.8  # zwischen hier und SURE_SHARE bleibt ein Zeichen, wo es ist
-SHAKY_SHARE = 0.75  # darunter: zurück ins erste Fach, sonst ein Fach zurück
+MIN_ATTEMPTS = 20   # unter so vielen gesammelten Versuchen entscheidet die Lernkartei nicht
+WINDOW = 2 * MIN_ATTEMPTS  # ab so vielen ohne Entscheidung werden die Zähler halbiert
+SURE_SHARE = 0.85   # ab diesem Anteil flüssiger Treffer: sicher
+NEUTRAL_SHARE = 0.7  # zwischen hier und SURE_SHARE bleibt ein Zeichen, wo es ist
+SHAKY_SHARE = 0.6   # darunter: zurück ins erste Fach, sonst ein Fach zurück
 FLUENT_LATENCY_S = 1.5
 PROMOTE_MIN_CHARSET = 8
 DUE_FACTOR = 2.0
@@ -65,9 +70,9 @@ LOG_MAX = 20000  # älteste Einträge fallen heraus
 MAX_ELAPSED_DAYS = 3650  # längere Pausen (oder kaputte Daten) zählt das Schattenmodell als zehn Jahre
 
 
-# Zahlenfelder eines Eintrags: Fächer und die Zähler des Tages ("day").
+# Zahlenfelder eines Eintrags: Fächer und die gesammelten Zähler.
 BOX_FIELDS = ("box", "best_box", "award_box")
-DAY_FIELDS = ("n", "fluent", "pn", "pfluent")
+COUNT_FIELDS = ("n", "fluent", "pn", "pfluent")
 SHADOW_FIELDS = ("s", "d", "last")
 
 
@@ -81,7 +86,7 @@ def load() -> dict:
 def _clean(entry: dict) -> dict:
     """Eintrag mit falsch typisierten Feldern (von Hand verändert,
     beschädigt) brauchbar machen: ein unlesbares Fach gilt als erstes Fach,
-    unlesbare Tageszähler beginnen neu."""
+    unlesbare Zähler beginnen neu."""
     for key in BOX_FIELDS:
         if key in entry:
             # Ein Fach außerhalb der bekannten (von Hand verändert, aus einer Version mit mehr
@@ -91,7 +96,7 @@ def _clean(entry: dict) -> dict:
     if any(key in entry for key in SHADOW_FIELDS) and not _shadow_ok(*shadow):
         for key in SHADOW_FIELDS:
             entry.pop(key, None)
-    if "day" in entry and not (all(_is_int(entry.get(key)) for key in DAY_FIELDS)
+    if "day" in entry and not (all(_is_int(entry.get(key)) for key in COUNT_FIELDS)
                                and isinstance(entry.get("decided"), bool)):
         del entry["day"]
     return entry
@@ -214,8 +219,11 @@ def update(per_char: dict, promote: bool = False, today=None, events=None, fast:
         if attempts <= 0:
             continue
         entry = data.setdefault(char, {})
-        if entry.get("day") != day:
-            entry.update(day=day, n=0, fluent=0, pn=0, pfluent=0, decided=False)
+        if "day" not in entry:
+            entry.update(n=0, fluent=0, pn=0, pfluent=0, decided=False)
+        elif entry["day"] != day:
+            entry["decided"] = False
+        entry["day"] = day
         fluent = fluent_count(e)
         entry["n"] += attempts
         entry["fluent"] += fluent
@@ -223,6 +231,9 @@ def update(per_char: dict, promote: bool = False, today=None, events=None, fast:
             entry["pn"] += attempts
             entry["pfluent"] += fluent
         _decide(char, entry, today, events, fast, log)
+        if entry["n"] >= WINDOW:
+            for key in COUNT_FIELDS:
+                entry[key] = round(entry[key] / 2)
     if _save(data, strict):  # sonst stünde die Entscheidung im Protokoll, aber nicht in der Lernkartei
         _save_log(log)
     return data
@@ -255,7 +266,8 @@ def _decide(char: str, entry: dict, today: date, events=None, fast: bool = True,
     if log is not None and shadow is not None:
         log.append({"c": char, "day": today.isoformat(), "r": shadow["rating"], "share": round(share, 3),
                     "n": entry["n"], "t": shadow["elapsed"], "p": shadow["p"], "from": old_box, "to": box})
-    entry.update(box=box, due=(today + timedelta(days=INTERVALS[box])).isoformat(), decided=True)
+    entry.update(box=box, due=(today + timedelta(days=INTERVALS[box])).isoformat(), decided=True,
+                 n=0, fluent=0, pn=0, pfluent=0)
     if box > old_best:
         entry.update(best_box=box, best_day=today.isoformat())
     elif "best_box" not in entry:

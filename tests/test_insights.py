@@ -222,9 +222,9 @@ class InsightsTest(unittest.TestCase):
         self.assertEqual(insights.wobbly({"6": entry}, one_day), [])  # ein schlechter Tag kann Zufall sein
         same_day_twice = one_day + [{"c": "6", "day": "2026-09-20", "share": 0.6}]
         self.assertEqual(insights.wobbly({"6": entry}, same_day_twice), [])
-        two_days = one_day + [{"c": "6", "day": "2026-09-21", "share": 0.89}]
+        two_days = one_day + [{"c": "6", "day": "2026-09-21", "share": 0.84}]
         self.assertEqual(insights.wobbly({"6": entry}, two_days), [("6", 5, 1)])
-        sure_second = one_day + [{"c": "6", "day": "2026-09-21", "share": 0.9}]  # 90 % ist sicher
+        sure_second = one_day + [{"c": "6", "day": "2026-09-21", "share": 0.85}]  # 85 % ist sicher
         self.assertEqual(insights.wobbly({"6": entry}, sure_second), [])
         before_best = [{"c": "6", "day": "2026-09-01", "share": 0.5}, {"c": "6", "day": "2026-09-10", "share": 0.5},
                        {"c": "6", "day": "2026-09-20", "share": 0.5}]

@@ -429,21 +429,21 @@ class ReviewThresholdsTest(unittest.TestCase):
 
     def test_close_to_the_threshold_keeps_the_box(self):
         from datetime import date
-        entry, review = self._entry(10, 8)  # 80 %: Zeitlimit pendelt bei etwa 88 %
+        entry, review = self._entry(20, 16)  # 80 %: Zeitlimit pendelt bei etwa 88 %
         review._decide("K", entry, date.today())
         self.assertFalse(entry["decided"])
         self.assertEqual(entry["box"], 2)
 
     def test_clearly_weak_goes_back(self):
         from datetime import date
-        entry, review = self._entry(10, 7)  # 70 %
+        entry, review = self._entry(20, 11)  # 55 %
         review._decide("K", entry, date.today())
         self.assertTrue(entry["decided"])
         self.assertEqual(entry["box"], 0)
 
     def test_sure_moves_up(self):
         from datetime import date
-        entry, review = self._entry(10, 10)
+        entry, review = self._entry(20, 20)
         review._decide("K", entry, date.today())
         self.assertEqual(entry["box"], 3)
 
@@ -519,8 +519,8 @@ class ReviewShadowTest(unittest.TestCase):
         from datetime import date, timedelta
         from morsetrainer.core import fsrs_shadow as fs, review
         today = date.today()
-        entry = {"box": 2, "due": (today - timedelta(days=3)).isoformat(), "n": 10, "fluent": 10, "pn": 10,
-                 "pfluent": 10, "decided": False, "day": today.isoformat()}
+        entry = {"box": 2, "due": (today - timedelta(days=3)).isoformat(), "n": 20, "fluent": 20, "pn": 20,
+                 "pfluent": 20, "decided": False, "day": today.isoformat()}
         log = []
         review._decide("K", entry, today, log=log)
         expected = fs.review(float(review.INTERVALS[2]), 5.0, review.INTERVALS[2] + 3, fs.GOOD)
@@ -533,7 +533,7 @@ class ReviewShadowTest(unittest.TestCase):
         from datetime import date, timedelta
         from morsetrainer.core import review
         today = date.today()
-        base = {"box": 2, "n": 10, "fluent": 10, "pn": 10, "pfluent": 10, "decided": False, "day": today.isoformat()}
+        base = {"box": 2, "n": 20, "fluent": 20, "pn": 20, "pfluent": 20, "decided": False, "day": today.isoformat()}
         log = []
         review._decide("K", dict(base, due="xx"), today, log=log)  # kaputter Termin: nicht uralt
         self.assertEqual(log[0]["t"], review.INTERVALS[2])
@@ -559,16 +559,16 @@ class ReviewShadowTest(unittest.TestCase):
         from datetime import date, timedelta
         today = date.today()
         new = {}
-        self._decide(new, 10, 10, today)
+        self._decide(new, 20, 20, today)
         self.assertEqual(new["box"], 0)
         self.assertEqual((round(new["s"], 4), new["last"]), (2.3065, today.isoformat()))
         old = {"box": 2, "due": (today - timedelta(days=1)).isoformat()}
-        self._decide(old, 10, 10, today)
+        self._decide(old, 20, 20, today)
         self.assertEqual(old["box"], 3)  # Fach wie ohne Schattenmodell
         self.assertGreater(old["s"], 0)
         self.assertEqual(old["last"], today.isoformat())
         weak = {"box": 3, "due": today.isoformat(), "s": 8.0, "d": 5.0, "last": (today - timedelta(days=8)).isoformat()}
-        self._decide(weak, 10, 6, today)
+        self._decide(weak, 20, 11, today)
         self.assertEqual(weak["box"], 0)
         self.assertLess(weak["s"], 8.0)  # Again verkürzt die Stabilität
 
@@ -577,10 +577,10 @@ class ReviewShadowTest(unittest.TestCase):
         from morsetrainer.core import review
         review.reset()
         today = date.today()
-        stat = {"good": 10, "wrong": 0, "latencies": [0.5] * 10}
+        stat = {"good": 20, "wrong": 0, "latencies": [0.5] * 20}
         review.update({"K": stat}, promote=True, today=today)
         later = today + timedelta(days=3)
-        review.update({"K": dict(stat, good=6, wrong=4, latencies=[0.5] * 6)}, promote=True, today=later)
+        review.update({"K": dict(stat, good=11, wrong=9, latencies=[0.5] * 11)}, promote=True, today=later)
         log = review.load_log()
         self.assertEqual([e["c"] for e in log], ["K", "K"])
         self.assertEqual((log[0]["r"], log[0]["t"], log[0]["p"], log[0]["from"], log[0]["to"]), (3, None, None, 0, 0))
@@ -633,7 +633,7 @@ class ReviewShadowTest(unittest.TestCase):
         from morsetrainer.core import review
         today = date.today()
         entry = review._clean({"box": 7, "due": today.isoformat()})
-        self._decide(entry, 10, 8, today)  # 80 %: Neutralzone mit Zurückstufen
+        self._decide(entry, 20, 16, today)  # 80 %: Neutralzone mit Zurückstufen
         self.assertGreaterEqual(entry["box"], 0)
         self.assertLessEqual(entry["box"], len(review.INTERVALS) - 1)
 
@@ -641,7 +641,7 @@ class ReviewShadowTest(unittest.TestCase):
         from datetime import date
         today = date.today()
         entry = {"box": 99, "due": today.isoformat()}
-        self._decide(entry, 10, 10, today)  # IndexError im Schattenmodell darf nichts stören
+        self._decide(entry, 20, 20, today)  # IndexError im Schattenmodell darf nichts stören
         self.assertTrue(entry["decided"])
 
 

@@ -400,9 +400,12 @@ liest eine Übersicht vor.
 - **Ø WPM:** das effektive Tempo der richtigen Antworten.
 - **Lernkartei** (Wiederholung über Tage): Sicher und flüssig erkannte
   Zeichen kommen nach 1, 2, 4 … 32 Tagen wieder (Fach 1 bis 6), unsichere am
-  nächsten Tag. Entschieden wird einmal am Tag ab 8 Versuchen. Fällige
-  Zeichen kommen mit „Schwache Zeichen bevorzugen“ öfter; darunter steht je
-  Fach, welche Zeichen darin liegen.
+  nächsten Tag. Entschieden wird je Zeichen ab 20 Versuchen, auch über
+  mehrere Tage gesammelt, höchstens einmal am Tag: ab 85 % flüssig ein Fach
+  weiter (nur fällige Zeichen und nur aus Zufallszeichen), ab 70 % bleibt es,
+  ab 60 % ein Fach zurück, darunter in Fach 1. Rufzeichen und Wörter zählen
+  nicht. Fällige Zeichen kommen mit „Schwache Zeichen bevorzugen“ öfter;
+  darunter steht je Fach, welche Zeichen darin liegen.
 - **Häufigste Verwechslungen** der letzten 30 Tage, mit Knopf zum gezielten
   Üben. Ein Paar steht ab 3 Fällen in der Liste; Paare, die sich nicht
   ähnlich anhören (etwa E und 7), sind mit „Tippfehler?“ markiert und
@@ -453,8 +456,7 @@ Ausklang richten sich nach deinem Stand:
 - **Aufwärmen:** alle Zeichen der Lektion; die heute fälligen der
   Lernkartei kommen öfter, ist nichts fällig, deine häufigsten
   Verwechslungen. Bei vielen fälligen Zeichen dauert es bis zu 4 Minuten,
-  denn jedes braucht acht Versuche, damit die Lernkartei es heute
-  entscheidet. Das Zeitlimit richtet sich nach deinem effektiven Tempo.
+  damit jedes auf etwa acht Versuche kommt. Das Zeitlimit richtet sich nach deinem effektiven Tempo.
   Die Zeichen kommen so schnell wie in der Kopfleiste eingestellt, wenn das
   über dem Zeichentempo der Tagesübung liegt; die Pausen bleiben beim
   Tagestempo. Brauchst du länger als das Zeitlimit, schalte in den

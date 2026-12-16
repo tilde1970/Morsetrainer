@@ -196,7 +196,7 @@ class ReviewBoundaryTest(unittest.TestCase):
         self.addCleanup(self.patch.stop)
 
     def entry(self, box=2, n=100, fluent=100, pn=100, pfluent=100, due=True, decided=False):
-        """Eintrag eines fälligen Zeichens in `box` mit den Zählern des heutigen Tages."""
+        """Eintrag eines fälligen Zeichens in `box` mit den gesammelten Zählern."""
         entry = {"box": box, "n": n, "fluent": fluent, "pn": pn, "pfluent": pfluent, "decided": decided,
                  "day": self.TODAY.isoformat()}
         if due:
@@ -208,22 +208,22 @@ class ReviewBoundaryTest(unittest.TestCase):
         review._decide("K", entry, self.TODAY)
         return entry
 
-    def test_decision_needs_8_attempts(self):
-        self.assertFalse(self.decide(n=7, fluent=7, due=False)["decided"])
-        self.assertTrue(self.decide(n=8, fluent=8, due=False)["decided"])
+    def test_decision_needs_20_attempts(self):
+        self.assertFalse(self.decide(n=19, fluent=19, due=False)["decided"])
+        self.assertTrue(self.decide(n=20, fluent=20, due=False)["decided"])
 
-    def test_share_thresholds_90_80_75_percent(self):
+    def test_share_thresholds_85_70_60_percent(self):
         # (Anteil flüssig in Prozent bei 100 Versuchen) -> Fach nach der Entscheidung (Start: Fach 3, Index 2)
-        for percent, box, decided in ((100, 3, True), (90, 3, True), (89, 2, False), (80, 2, False),
-                                      (79, 1, True), (75, 1, True), (74, 0, True), (0, 0, True)):
+        for percent, box, decided in ((100, 3, True), (85, 3, True), (84, 2, False), (70, 2, False),
+                                      (69, 1, True), (60, 1, True), (59, 0, True), (0, 0, True)):
             entry = self.decide(n=100, fluent=percent)
             self.assertEqual((entry["box"], entry["decided"]), (box, decided), percent)
 
     def test_a_shaky_character_never_falls_below_the_first_box(self):
-        entry = self.decide(box=0, n=100, fluent=79)
+        entry = self.decide(box=0, n=100, fluent=69)
         self.assertEqual((entry["box"], entry["decided"]), (0, True))
-        self.assertEqual(self.decide(box=1, n=100, fluent=79)["box"], 0)
-        self.assertEqual(self.decide(box=4, n=100, fluent=79)["box"], 3)
+        self.assertEqual(self.decide(box=1, n=100, fluent=69)["box"], 0)
+        self.assertEqual(self.decide(box=4, n=100, fluent=69)["box"], 3)
 
     def test_untimed_correct_answers_are_neither_fluent_nor_slow(self):
         # F11-Ansage ohne Zeitlimit: die Antwort ist richtig, sagt aber nichts über die Flüssigkeit.
@@ -232,18 +232,18 @@ class ReviewBoundaryTest(unittest.TestCase):
         e = {"good": 8, "wrong": 0, "untimed": 3, "latencies": [0.5] * 5, "assumed_latencies": [], "slow": 0}
         self.assertEqual(review.fluent_count(e), 5)
 
-    def test_promotion_needs_8_plain_attempts_with_90_percent_fluent(self):
-        self.assertEqual(self.decide(pn=7, pfluent=7)["box"], 2)        # zu wenige Zufallszeichen
-        self.assertEqual(self.decide(pn=8, pfluent=8)["box"], 3)
-        self.assertEqual(self.decide(pn=100, pfluent=89)["box"], 2)     # 89 % aus Zufallszeichen
-        self.assertEqual(self.decide(pn=100, pfluent=90)["box"], 3)
+    def test_promotion_needs_20_plain_attempts_with_85_percent_fluent(self):
+        self.assertEqual(self.decide(pn=19, pfluent=19)["box"], 2)        # zu wenige Zufallszeichen
+        self.assertEqual(self.decide(pn=20, pfluent=20)["box"], 3)
+        self.assertEqual(self.decide(pn=100, pfluent=84)["box"], 2)     # 84 % aus Zufallszeichen
+        self.assertEqual(self.decide(pn=100, pfluent=85)["box"], 3)
 
     def test_only_a_due_character_moves_up(self):
         entry = self.decide(due=False, n=100, fluent=100)  # ohne Fach: neu, gleich sicher -> erstes Fach
         self.assertEqual(entry["box"], 0)
         # Ein neues Zeichen bekommt auch bei knapp unter „sicher“ sein erstes Fach und einen Termin;
-        # die Schonzone (80–90 %) gilt nur für Zeichen, die schon in der Kartei liegen.
-        new = self.decide(due=False, n=100, fluent=85, box=0)
+        # die Schonzone (70–85 %) gilt nur für Zeichen, die schon in der Kartei liegen.
+        new = self.decide(due=False, n=100, fluent=75, box=0)
         self.assertEqual((new["box"], new["decided"]), (0, True))
         self.assertIn("due", new)
         entry = self.entry(box=2)
@@ -332,20 +332,36 @@ class ReviewTest(unittest.TestCase):
     def test_leitner_boxes(self):
         today = date(2026, 9, 27)
         tomorrow = today + timedelta(days=1)
-        data = review.update(self._chars(K=(10, 0), M=(6, 4), U=(4, 0)), promote=True, today=today)
+        data = review.update(self._chars(K=(20, 0), M=(12, 8), U=(10, 0)), promote=True, today=today)
         self.assertEqual((data["K"]["box"], data["K"]["due"]), (0, "2026-09-28"))
         self.assertEqual(data["M"]["due"], "2026-09-28")
-        self.assertNotIn("due", data["U"])  # erst 4 Versuche heute
-        data = review.update(self._chars(U=(4, 0)), promote=True, today=today)
-        self.assertEqual(data["U"]["due"], "2026-09-28")  # Versuche des Tages zusammen
-        # Fällig und sicher, aber nur aus Klartext/Wörtern: kein Hochstufen
-        data = review.update(self._chars(K=(10, 0)), promote=False, today=tomorrow)
+        self.assertNotIn("due", data["U"])  # erst 10 Versuche
+        data = review.update(self._chars(U=(10, 0)), promote=True, today=tomorrow)
+        self.assertEqual(data["U"]["due"], "2026-09-29")  # Versuche über die Tage zusammen
+        self.assertEqual(data["U"]["n"], 0)  # nach der Entscheidung beginnt das Sammeln neu
+        # Fällig und sicher, aber nur aus Klartext: kein Hochstufen
+        data = review.update(self._chars(K=(20, 0)), promote=False, today=tomorrow)
         self.assertEqual(data["K"]["box"], 0)
         # Aus Zufallszeichen: ein Fach weiter (2 Tage), nur einmal am Tag
-        data = review.update(self._chars(K=(10, 0)), promote=True, today=tomorrow)
+        review._save({"K": {"box": 0, "due": tomorrow.isoformat()}})
+        data = review.update(self._chars(K=(20, 0)), promote=True, today=tomorrow)
         self.assertEqual((data["K"]["box"], data["K"]["due"]), (1, (tomorrow + timedelta(days=2)).isoformat()))
-        data = review.update(self._chars(K=(10, 0)), promote=True, today=tomorrow)
+        data = review.update(self._chars(K=(20, 0)), promote=True, today=tomorrow)
         self.assertEqual(data["K"]["box"], 1)
+
+    def test_old_attempts_fade_without_a_decision(self):
+        today = date(2026, 9, 27)
+        review._save({"K": {"box": 2, "due": today.isoformat()}})
+        data = review.update(self._chars(K=(32, 8)), promote=True, today=today)  # 80 %: keine Entscheidung
+        self.assertEqual((data["K"]["box"], data["K"]["n"], data["K"]["fluent"]), (2, 20, 16))
+
+    def test_callsigns_and_words_do_not_count(self):
+        for mode in ("callsign", "word"):
+            session = stats.SessionStats(mode, "KM", 20, 600)
+            for _ in range(20):
+                session.record_char("K", "K", True, 0.5, 20.0)
+            session.finalize()
+        self.assertEqual(review.load(), {})
 
     def test_slow_or_assumed_is_not_fluent(self):
         day = date(2026, 9, 27)
@@ -353,7 +369,7 @@ class ReviewTest(unittest.TestCase):
         self.assertEqual(data["K"]["fluent"], 5)
         self.assertEqual(data["M"]["fluent"], 7)
         review._save({"R": {"box": 3, "due": day.isoformat()}})
-        data = review.update(self._chars(R=(20, 0, 0, 5)), promote=True, today=day)  # 75 %: ein Fach zurück
+        data = review.update(self._chars(R=(20, 0, 0, 7)), promote=True, today=day)  # 65 %: ein Fach zurück
         self.assertEqual(data["R"]["box"], 2)
         review._save({"R": {"box": 3, "due": day.isoformat()}})
         data = review.update(self._chars(R=(20, 0, 0, 4)), promote=True, today=day)  # 80 %: bleibt, wo es ist
@@ -379,7 +395,7 @@ class ReviewTest(unittest.TestCase):
 
     def test_session_updates_review_and_reset_clears_it(self):
         session = stats.SessionStats("group", "KM", 20, 600)
-        for _ in range(6):
+        for _ in range(20):
             session.record_char("K", "K", True, 0.5, 20.0)
         session.finalize()
         self.assertIn("K", review.load())
@@ -390,7 +406,7 @@ class ReviewTest(unittest.TestCase):
         day = date(2026, 9, 27)
         review._save({"K": {"box": 2, "due": day.isoformat()}, "M": {"box": 3, "due": day.isoformat()}})
         events = []
-        data = review.update(self._chars(K=(10, 0), M=(20, 0, 0, 5)), promote=True, today=day, events=events)
+        data = review.update(self._chars(K=(20, 0), M=(20, 0, 0, 7)), promote=True, today=day, events=events)
         # K steigt erstmals in Fach 3 (box 3); M fällt zurück, behält aber sein bestes Fach.
         self.assertEqual(events, [{"char": "K", "box": 3, "first": True}])
         self.assertEqual((data["K"]["best_box"], data["K"]["best_day"]), (3, day.isoformat()))
@@ -399,7 +415,7 @@ class ReviewTest(unittest.TestCase):
         # Wieder hochgestuft auf ein schon erreichtes Fach: kein „erstmals“.
         later = date.fromisoformat(data["M"]["due"])
         events = []
-        data = review.update(self._chars(M=(10, 0)), promote=True, today=later, events=events)
+        data = review.update(self._chars(M=(20, 0)), promote=True, today=later, events=events)
         self.assertEqual(events, [{"char": "M", "box": 3, "first": False}])
         self.assertNotIn("best_day", data["M"])
 
@@ -407,12 +423,12 @@ class ReviewTest(unittest.TestCase):
         day = date(2026, 9, 27)
         review._save({"K": {"box": 2, "best_box": 2, "best_day": "2026-09-01", "due": day.isoformat()},
                       "M": {"box": 2, "due": day.isoformat()}})
-        data = review.update(self._chars(K=(10, 0), M=(10, 0)), promote=True, today=day, fast=False)
+        data = review.update(self._chars(K=(20, 0), M=(20, 0)), promote=True, today=day, fast=False)
         # Langsam: das Fach steigt, für die Diplome bleibt das bisherige (alter Eintrag: best_box).
         self.assertEqual((data["K"]["box"], review.award_box(data["K"]), data["K"]["award_day"]),
                          (3, 2, "2026-09-01"))
         later = date.fromisoformat(data["M"]["due"])
-        data = review.update(self._chars(M=(10, 0)), promote=True, today=later)
+        data = review.update(self._chars(M=(20, 0)), promote=True, today=later)
         self.assertEqual((review.award_box(data["M"]), data["M"]["award_day"]), (4, later.isoformat()))
 
     def test_old_entries_without_best_box(self):

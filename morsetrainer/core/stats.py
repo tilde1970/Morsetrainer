@@ -332,7 +332,7 @@ class SessionStats:
                     from morsetrainer.core import review  # review importiert stats
                     if promote is None:
                         promote = self.review_promote and review.can_promote(self.charset)
-                    if not self.review_skip:
+                    if not self.review_skip and self.mode not in ("callsign", "word"):
                         review.update(self.kept_char, promote=promote,
                                       events=self.review_events if events is None else events,
                                       fast=(self.wpm or 0) >= SLOW_CHAR_WPM, strict=True)

@@ -550,11 +550,13 @@ EN.update({
     "Sicher und flüssig erkannte Zeichen kommen nach 1, 2, 4, 8, 16 und 32 Tagen wieder, "
     "unsichere schon am nächsten Tag. Mit „schwache bevorzugt“ kommen fällige Zeichen öfter "
     "dran. Hochgestuft wird nur aus Zufallszeichen (Zeichen und Gruppen im Reiter Einzeln, Am Stück), "
-    "entschieden einmal am Tag ab 8 Versuchen; zwischen 80 und 90 % bleibt ein Zeichen, wo es ist.":
+    "entschieden ab 20 Versuchen, auch über mehrere Tage gesammelt; zwischen 70 und 85 % bleibt "
+    "ein Zeichen, wo es ist. Rufzeichen und Wörter zählen nicht.":
         "Characters recognised reliably and quickly come back after 1, 2, 4, 8, 16 and 32 days, "
         "uncertain ones the next day. With “favour weak characters” due characters come up more often. "
         "Only random characters promote a character (characters and groups in the One by one tab, Non-stop); "
-        "decided once a day from 8 attempts; between 80 and 90 % a character stays where it is.",
+        "decided from 20 attempts, also collected over several days; between 70 and 85 % a character "
+        "stays where it is. Callsigns and words do not count.",
     "Fällige gezielt üben": "Practise due characters",
     "Häufigste Verwechslungen (letzte {days} Tage)": "Most frequent confusions (last {days} days)",
     "Gesendet → getippt. Paare, die in beide Richtungen auftauchen (↔), sind "
@@ -807,8 +809,8 @@ EN.update({
     "Fertig": "Done",
     "Neues Zeichen: {char}": "New character: {char}",
     "Neue Zeichen: {char}": "New characters: {char}",
-    "Bei {n} fehlen noch Versuche für die Lernkartei; sie bleiben fällig.":
-        "{n} still need more attempts for the review box; they stay due.",
+    "Bei {n} waren es heute zu wenige Versuche für ein Urteil.":
+        "For {n} there were too few attempts today to judge.",
     "Zu knapp? Unter Einstellungen ({key}) gibt es die „Entspannte Tagesübung“: das Aufwärmen ohne Zeitlimit.":
         "Too tight? Under Settings ({key}) you will find \"Relaxed daily practice\": the warm-up without a time limit.",
     "Morgen: {tempo} – unverändert ({share} % beim ersten Versuch richtig).":

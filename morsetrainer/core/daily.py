@@ -60,8 +60,9 @@ CALLS_FROM_LESSON = 30   # Rufzeichen ab dieser Lektion; davor zu wenige aus gel
 # früher gäbe es zu wenige, man kennte sie bald auswendig.
 PHRASES_FROM_LESSON = 35
 
-# Aufwärmen: fällige Zeichen brauchen je MIN_ATTEMPTS Versuche für die
-# Tagesentscheidung der Lernkartei; bei vielen fälligen wird der Block länger.
+# Aufwärmen: fällige Zeichen sollen je DAY_ATTEMPTS Versuche bekommen; bei
+# vielen fälligen wird der Block länger. So viele braucht es auch für „heute sicher“.
+DAY_ATTEMPTS = 8
 WARMUP_MINUTES = 3
 WARMUP_MAX_MINUTES = 4
 WARMUP_POST_MINUTES = 2
@@ -213,11 +214,11 @@ def lesson_charset(lesson: int, learned: str = "") -> str:
 
 def warmup_minutes(lesson: int, due_count: int) -> float:
     """Länge des Aufwärmens: länger, wenn die fälligen Zeichen sonst nicht auf
-    MIN_ATTEMPTS Versuche kämen (bis WARMUP_MAX_MINUTES), nach Koch fest
+    DAY_ATTEMPTS Versuche kämen (bis WARMUP_MAX_MINUTES), nach Koch fest
     WARMUP_POST_MINUTES."""
     if stage(lesson) == POST:
         return WARMUP_POST_MINUTES
-    needed = due_count * review.MIN_ATTEMPTS * ATTEMPT_SECONDS * WARMUP_SLACK / 60
+    needed = due_count * DAY_ATTEMPTS * ATTEMPT_SECONDS * WARMUP_SLACK / 60
     return min(max(WARMUP_MINUTES, needed), WARMUP_MAX_MINUTES)
 
 
@@ -819,8 +820,8 @@ def week_comparison(today: date) -> dict:
 def block_summary(block: Block, result: dict, due: str = "") -> dict:
     """Zahlen für die Zwischenkarte: richtig/gesamt (Hauptteil beim ersten
     Versuch), beste Serie und beim Aufwärmen die geübten fälligen Zeichen
-    und wie viele davon heute sicher saßen (wie die Lernkartei: genug
-    Versuche, fast alle flüssig)."""
+    und wie viele davon heute sicher saßen (genug Versuche, fast alle
+    flüssig)."""
     correct, total = _first_try(result) if block.kind == MAIN else (result.get("correct", 0), result.get("total", 0))
     summary = {"kind": block.kind, "mode": block.mode, "correct": correct, "total": total,
                "streak": result.get("best_streak", 0)}
@@ -828,8 +829,8 @@ def block_summary(block: Block, result: dict, due: str = "") -> dict:
         chars = result.get("chars", {})
         practiced = [ch for ch in due if ch in chars]
         sure = [ch for ch in practiced
-                if chars[ch][0] >= review.MIN_ATTEMPTS and chars[ch][1] / chars[ch][0] >= review.SURE_SHARE]
-        undecided = [ch for ch in due if chars.get(ch, (0, 0))[0] < review.MIN_ATTEMPTS]
+                if chars[ch][0] >= DAY_ATTEMPTS and chars[ch][1] / chars[ch][0] >= review.SURE_SHARE]
+        undecided = [ch for ch in due if chars.get(ch, (0, 0))[0] < DAY_ATTEMPTS]
         summary.update(due_practiced=len(practiced), due_sure=len(sure), due_undecided=len(undecided))
     return summary
 

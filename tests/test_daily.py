@@ -49,11 +49,11 @@ class StageAndPlanTest(unittest.TestCase):
         self.assertEqual(daily.warmup_minutes(daily.POST_KOCH, 30), daily.WARMUP_POST_MINUTES)
 
     def test_warmup_gives_each_due_char_its_attempts(self):
-        """Wie viele Versuche in der Zeit Platz haben, hängt von MIN_ATTEMPTS ab."""
+        """Wie viele Versuche in der Zeit Platz haben, hängt von DAY_ATTEMPTS ab."""
         for due in (4, 9, 11):
             minutes = daily.warmup_minutes(15, due)
             attempts = minutes * 60 / daily.ATTEMPT_SECONDS
-            self.assertGreaterEqual(attempts, due * review.MIN_ATTEMPTS)
+            self.assertGreaterEqual(attempts, due * daily.DAY_ATTEMPTS)
         self.assertLessEqual(daily.warmup_minutes(15, 40), daily.WARMUP_MAX_MINUTES)
         self.assertAlmostEqual(sum(b.minutes for b in daily.plan(15, 40, 0)), daily.TOTAL_MINUTES)
 
