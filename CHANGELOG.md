@@ -1,5 +1,13 @@
 # Änderungen
 
+## 2.95
+
+- **Netzwerk und Lernkartei:** Zufallszeichen (Einzelzeichen und Gruppen) aus
+  dem Netzwerk können Zeichen jetzt auch ein Fach weiterbringen, ab 8
+  verschiedenen Zeichen (bisher nur zurückstufen).
+- **Rufzeichen als Inhalt:** Auch in „Am Stück“ und im Netzwerk zählen sie
+  nicht mehr für die Lernkartei.
+
 ## 2.94
 
 - **Lernkartei steigt früher auf:** Ein Zeichen rückt ab 85 % flüssiger Treffer

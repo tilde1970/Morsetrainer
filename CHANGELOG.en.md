@@ -1,5 +1,13 @@
 # Changes
 
+## 2.95
+
+- **Network and review box:** Random characters (single characters and groups)
+  from Network can now move characters up a box, with 8 or more different
+  characters (until now only down).
+- **Callsigns as content:** In Non-stop and Network too, they no longer count
+  for the review box.
+
 ## 2.94
 
 - **Review box moves up sooner:** A character moves up one box from 85 % fluent
