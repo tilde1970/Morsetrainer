@@ -363,6 +363,14 @@ class ReviewTest(unittest.TestCase):
             session.finalize()
         self.assertEqual(review.load(), {})
 
+    def test_callsigns_as_content_do_not_count(self):
+        for mode in ("continuous", "network"):
+            session = stats.SessionStats(mode, "KM", 20, 600, config_extra={"content": "calls"})
+            for _ in range(20):
+                session.record_char("K", "K", True, 0.5, 20.0)
+            session.finalize()
+        self.assertEqual(review.load(), {})
+
     def test_slow_or_assumed_is_not_fluent(self):
         day = date(2026, 9, 27)
         data = review.update(self._chars(K=(10, 0, 0, 5), M=(10, 0, 3)), promote=True, today=day)

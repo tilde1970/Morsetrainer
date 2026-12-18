@@ -1867,13 +1867,16 @@ class NetworkModeFrame:
     def _start_client_run(self, charset, wpm, fw, kind=None, band_on=False):
         """`kind`: Inhaltsart des Trainers; Klartext zählt nicht für die
         Zeichenstatistik (unbekannt, etwa beim Dazukommen: zählt), ebenso
-        wenig ein Durchgang mit Bandbedingungen (`band_on`)."""
+        wenig ein Durchgang mit Bandbedingungen (`band_on`). In der Lernkartei
+        stufen nur Zufallszeichen hoch, Rufzeichen zählen dort gar nicht."""
         self._flush_open_paper()
         self._end_client_run()
         self.practice_start()
         plain = isinstance(kind, str) and kind in PLAIN_TEXT
         self.session_stats = SessionStats(self.session_mode, charset, wpm, self._freq(), farnsworth_wpm=fw,
-                                          char_stats=not plain and not band_on)
+                                          char_stats=not plain and not band_on,
+                                          review_promote=kind in ("chars", "groups"),
+                                          config_extra={"content": kind} if isinstance(kind, str) else None)
         # Latenz für richtig, aber unsicher (Wiederholung, zu langsam): wie in
         # sequence_mode doppelt so lang wie üblich, höchstens LATENCY_CAP_S.
         median = (CharPicker(charset, weighted=True).median_latency() if charset else None) or 0.0

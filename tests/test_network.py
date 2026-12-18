@@ -876,6 +876,12 @@ class NetworkTabTest(unittest.TestCase):
         self.assertTrue(wait_for(lambda: self.trainee.connected and "DL4YM" in self.trainer.board.names,
                                  pump=self.pump))
 
+    def test_only_random_characters_promote(self):
+        for kind, promotes in (("chars", True), ("groups", True), ("calls", False), ("custom", False), (None, False)):
+            self.trainee._start_client_run("KMRSUAEN", 20, None, kind=kind)
+            self.assertEqual(self.trainee.session_stats.review_promote, promotes, kind)
+            self.assertEqual(self.trainee.session_stats.review_skip, kind == "calls", kind)
+
     def test_session_box_without_empty_lines(self):
         def shown(var):
             return [w for w in self._labels_of(var) if w.winfo_manager() == "pack"]
