@@ -1,5 +1,21 @@
 # Änderungen
 
+## 2.96
+
+- **Aufsteigen erst nach der Wartezeit:** Ein Zeichen rückt in der Lernkartei nur
+  noch ein Fach weiter, wenn es auch ab dem Termin sitzt (mindestens 8 Versuche,
+  85 % flüssig). Bisher konnten ältere Treffer ein vergessenes Zeichen
+  überdecken. Zurückgestuft wird wie bisher.
+- **Nach dem Update:** Der Zähler ab dem Termin beginnt bei null. Treffer, die
+  bis 2.93 schon einmal gewertet waren, zählen nicht mehr ein zweites Mal.
+- **Kleine Übungssätze:** Viele Versuche mit weniger als 8 Zeichen verhindern das
+  Aufsteigen nicht mehr.
+- **Netzwerk, später dazugekommen:** Auch dann zählen Rufzeichen nicht für die
+  Lernkartei. Hat der Trainer eine ältere Version, zählt die Runde dort nicht.
+- **Noch 5 Min:** Es zählt der beste zu Ende gelaufene Hauptteil des Tages; ein
+  schwächerer zweiter Durchgang nimmt das Angebot nicht mehr weg. Die
+  Begründung „ab 75 %“ erscheint nur, wenn es eine Zugabe gäbe.
+
 ## 2.95
 
 - **Netzwerk und Lernkartei:** Zufallszeichen (Einzelzeichen und Gruppen) aus

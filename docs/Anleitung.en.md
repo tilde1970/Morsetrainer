@@ -413,7 +413,8 @@ overview.
   stays, from 60 % one box down, below that back to box 1. To move up, at
   least 8 attempts from the due date on must also be 85 % fluent, so that
   older hits do not hide a forgotten character. Callsigns and
-  words do not count. Due characters come up more often with “Favour weak
+  words do not count, not even if you join a Network run late (if the trainer
+  runs an older version, such a run does not count). Due characters come up more often with “Favour weak
   characters”; below, each box lists the characters in it.
 - **Most frequent confusions** of the last 30 days, with a button to
   practise them. A pair is listed from 3 cases; pairs that do not sound
@@ -557,7 +558,8 @@ early.
   weaker” for a character that has clearly become slower), how much is missing for the next lesson and tomorrow's speed
   with the reason. From 75 % first-try accuracy in the main part you get
   **5 more min** once a day (otherwise the summary says what was missing; after
-  an aborted second run the offer stays open) with something different: your confusions within the lesson, a RufZ
+  an aborted second run the offer stays open; the best completed main part of
+  the day counts) with something different: your confusions within the lesson, a RufZ
   run or words. With the prosigns and from speed 15 (effective), once a week
   you get **One more QSO** instead (about 6 to 10 minutes, optional): a normal
   head-copy QSO with questions that you hear once, without “Again” and without

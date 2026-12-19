@@ -408,7 +408,8 @@ liest eine Übersicht vor.
   ab 60 % ein Fach zurück, darunter in Fach 1. Zum Aufsteigen müssen auch
   mindestens 8 Versuche ab dem Termin zu 85 % flüssig sein, damit ältere
   Treffer kein vergessenes Zeichen überdecken. Rufzeichen und Wörter zählen
-  nicht. Fällige Zeichen kommen mit „Schwache Zeichen bevorzugen“ öfter;
+  nicht, auch nicht, wenn du im Netzwerk später dazukommst (hat der Trainer
+  eine ältere Version, zählt eine solche Runde nicht). Fällige Zeichen kommen mit „Schwache Zeichen bevorzugen“ öfter;
   darunter steht je Fach, welche Zeichen darin liegen.
 - **Häufigste Verwechslungen** der letzten 30 Tage, mit Knopf zum gezielten
   Üben. Ein Paar steht ab 3 Fällen in der Liste; Paare, die sich nicht
@@ -552,7 +553,8 @@ beim Abbrechen.
   viel bis zur nächsten Lektion fehlt und das Tempo für morgen mit dem
   Grund. Ab 75 % beim ersten Versuch im Hauptteil gibt es einmal am Tag
   **Noch 5 Min** (sonst sagt die Bilanz, was fehlt; nach einem abgebrochenen
-  zweiten Durchgang bleibt das Angebot offen) mit
+  zweiten Durchgang bleibt das Angebot offen; es zählt der beste zu Ende
+  gelaufene Hauptteil des Tages) mit
   etwas anderem: deine Verwechslungen aus der Lektion, einen Rufz-Durchgang
   oder Wörter. Mit Betriebszeichen und ab Tempo 15 (effektiv) gibt es einmal je
   Woche stattdessen **Noch ein QSO** (etwa 6 bis 10 Minuten, freiwillig): ein

@@ -1,5 +1,21 @@
 # Changes
 
+## 2.96
+
+- **Moving up only after the waiting time:** A character now moves up a box in the
+  review box only if it is also solid from the due date on (at least 8 attempts,
+  85 % fluent). Until now older hits could hide a forgotten character. Moving
+  down works as before.
+- **After the update:** The counter from the due date starts at zero. Hits that
+  had already been judged by 2.93 or older are no longer counted a second time.
+- **Small practice sets:** Many attempts with fewer than 8 characters no longer
+  block moving up.
+- **Network, joining late:** Callsigns do not count for the review box then
+  either. If the trainer runs an older version, the run does not count there.
+- **5 more min:** The best completed main part of the day counts; a weaker second
+  run no longer takes the offer away. The “from 75 %” explanation only appears
+  if there would be an extra.
+
 ## 2.95
 
 - **Network and review box:** Random characters (single characters and groups)
