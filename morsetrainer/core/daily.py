@@ -1035,18 +1035,20 @@ def extra_qso_due(state: dict, today: date) -> bool:
 
 
 def _extra_main(entry: dict):
-    """(richtig, gesamt) des letzten zu Ende gelaufenen Hauptteils, sonst None."""
+    """(richtig, gesamt) des besten zu Ende gelaufenen Hauptteils, sonst None."""
     mains = [b for b in entry.get("blocks", [])
              if isinstance(b, dict) and b.get("kind") == MAIN and not b.get("stopped")]
-    return _first_try(mains[-1]) if mains else None
+    return max(map(_first_try, mains), key=lambda r: r[0] / r[1] if r[1] else -1.0, default=None)
 
 
-def extra_missed_share(state: dict, today: date) -> Optional[int]:
+def extra_missed_share(state: dict, today: date, lesson: int, confusion_chars: str,
+                       qso_minutes=None) -> Optional[int]:
     """Prozent des heutigen Hauptteils, wenn es „Noch 5 Min“ nur deshalb nicht
-    gibt, weil er unter EXTRA_MIN_SHARE blieb; sonst None."""
+    gibt, weil er unter EXTRA_MIN_SHARE blieb; sonst None (auch, wenn es mit
+    mehr Prozent nichts anzubieten gäbe)."""
     entry = state.get("days", {}).get(today.isoformat(), {})
     main = _extra_main(entry)
-    if entry.get(EXTRA) or main is None:
+    if entry.get(EXTRA) or main is None or not _extra_content(state, today, lesson, confusion_chars, qso_minutes):
         return None
     correct, total = main
     return percent(correct, total) if total and correct / total < EXTRA_MIN_SHARE else None
@@ -1066,6 +1068,11 @@ def extra_offer(state: dict, today: date, lesson: int, confusion_chars: str, qso
     correct, total = main
     if not total or correct / total < EXTRA_MIN_SHARE:
         return None
+    return _extra_content(state, today, lesson, confusion_chars, qso_minutes)
+
+
+def _extra_content(state: dict, today: date, lesson: int, confusion_chars: str, qso_minutes):
+    """Was die Zugabe heute enthielte (siehe `extra_offer`), oder None."""
     if qso_minutes and extra_qso_due(state, today):
         return QSO_HEAD, qso_minutes
     if len(confusion_chars) >= 2:

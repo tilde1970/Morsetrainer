@@ -5,7 +5,7 @@ import random
 import tempfile
 import threading
 import unittest
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from unittest import mock
 
@@ -358,6 +358,36 @@ class ReviewDueTest(unittest.TestCase):
     def test_undecided_old_counters_are_kept(self):
         self._entry(day="2026-12-10", decided=False, n=12, fluent=12, pn=12, pfluent=12)
         self.assertEqual(self._update(1, 0)["n"], 13)
+
+    def test_halving_never_raises_the_share(self):
+        self._entry()
+        review._save({"K": {"box": 2, "due": (self.TODAY + timedelta(days=5)).isoformat()}})
+        entry = self._update(34, 7)  # 82,9 %
+        self.assertEqual((entry["n"], entry["fluent"], entry["pn"], entry["pfluent"]), (21, 17, 21, 17))
+
+    def test_many_unpromoting_attempts_do_not_block_the_promotion(self):
+        self._entry()
+        for days in range(20, 0, -1):
+            self._update(8, 0, day=self.TODAY - timedelta(days=days), promote=False)
+            self._update(2, 0, day=self.TODAY - timedelta(days=days))
+        self.assertEqual(self._update(10, 0)["box"], 4)
+
+    def test_session_promotes_only_with_8_different_characters(self):
+        for charset, box in (("KMURESN", 2), ("KMURESNA", 3)):
+            review._save({"K": {"box": 2, "due": date.today().isoformat()}})
+            session = stats.SessionStats("network", charset, 20, 600, review_promote=True,
+                                         config_extra={"content": "groups"})
+            for _ in range(20):
+                session.record_char("K", "K", True, 0.5, 20.0, latency=0.5)
+            session.finalize()
+            self.assertEqual(review.load()["K"]["box"], box, charset)
+
+    def test_recovered_run_keeps_its_content_kind(self):
+        session = stats.SessionStats("network", "KMURESNA", 20, 600, config_extra={"content": "calls"})
+        for _ in range(20):
+            session.record_char("K", "K", True, 0.5, 20.0, latency=0.5)
+        self.assertEqual(stats.recover_unfinished(now=datetime.now() + timedelta(hours=3)), 1)
+        self.assertEqual(review.load(), {})
 
     def test_broken_due_counters_are_dropped(self):
         for broken in ({"dn": "x", "dfluent": 1}, {"dn": 9}):

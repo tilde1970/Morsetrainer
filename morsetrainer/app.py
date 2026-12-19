@@ -2149,7 +2149,7 @@ class MorseTrainerApp:
             review_box, wrap=520,
             text=tr("Sicher und flüssig erkannte Zeichen kommen nach 1, 2, 4, 8, 16 und 32 Tagen wieder, "
                     "unsichere schon am nächsten Tag. Mit „schwache bevorzugt“ kommen fällige Zeichen öfter "
-                    "dran. Hochgestuft wird nur aus Zufallszeichen (Zeichen und Gruppen im Reiter Einzeln, Am Stück, Netzwerk), "
+                    "dran. Hochgestuft wird nur aus Zufallszeichen (Zeichen und Gruppen im Reiter Einzeln, Am Stück, Netzwerk) ab 8 verschiedenen Zeichen, "
                     "entschieden ab 20 Versuchen, auch über mehrere Tage gesammelt; hoch geht es nur, wenn auch "
                     "8 Versuche ab dem Termin zu 85 % sitzen; zwischen 70 und 85 % bleibt "
                     "ein Zeichen, wo es ist. Rufzeichen und Wörter zählen nicht."),

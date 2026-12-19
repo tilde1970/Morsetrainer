@@ -639,10 +639,44 @@ class ThresholdBoundaryTest(unittest.TestCase):
         state = {"lesson": 20, "days": {}}
         daily.finish_block(state, TODAY, main_block(), main_result(142, 190))  # 74,7 %
         self.assertEqual(daily.percent(142, 190), 74)
-        self.assertEqual(daily.extra_missed_share(state, TODAY), 74)
+        self.assertEqual(daily.extra_missed_share(state, TODAY, 20, ""), 74)
         self.assertIsNone(daily.extra_offer(state, TODAY, 20, ""))
         daily.finish_block(state, TODAY, main_block(), main_result(80, 100))
-        self.assertIsNone(daily.extra_missed_share(state, TODAY))
+        self.assertIsNone(daily.extra_missed_share(state, TODAY, 20, ""))
+
+    def test_weaker_second_run_keeps_the_extra_offer(self):
+        state = {"lesson": 20, "days": {}}
+        daily.finish_block(state, TODAY, main_block(), main_result(90, 100))
+        daily.finish_block(state, TODAY, main_block(), main_result(60, 100))
+        self.assertEqual(daily.extra_offer(state, TODAY, 20, ""), (daily.WORD, ""))
+        self.assertIsNone(daily.extra_missed_share(state, TODAY, 20, ""))
+
+    def test_missed_share_only_when_there_would_be_an_extra(self):
+        state = {"lesson": 5, "days": {}}
+        daily.finish_block(state, TODAY, main_block(), main_result(60, 100))
+        self.assertIsNone(daily.extra_missed_share(state, TODAY, 5, ""))
+        self.assertEqual(daily.extra_missed_share(state, TODAY, 5, "BD"), 60)
+
+    def test_no_missed_share_at_the_limit_or_after_the_extra(self):
+        for correct, used in ((75, False), (74, True)):
+            state = {"lesson": 20, "days": {}}
+            daily.finish_block(state, TODAY, main_block(), main_result(correct, 100))
+            if used:
+                state["days"][TODAY.isoformat()][daily.EXTRA] = True
+            self.assertIsNone(daily.extra_missed_share(state, TODAY, 20, ""), correct)
+
+    def test_a_star_from_before_the_completed_flag_counts(self):
+        state = {"days": {TODAY.isoformat(): {"stars": [daily.DABEI]}}}
+        self.assertTrue(daily.completed_on(state, TODAY))
+
+    def test_block_lines_and_tempo_outlook_round_down(self):
+        from morsetrainer.widgets.daily_panel import block_lines
+        tempo = {"wpm": 20, "effective": 12}
+        state = {"lesson": 20, "days": {}, "tempo": tempo, "pending_tempo": tempo,
+                 "pending_tempo_since": TODAY.isoformat()}
+        daily.finish_block(state, TODAY, main_block(), main_result(142, 190))
+        self.assertIn("74 %", " ".join(block_lines(state["days"][TODAY.isoformat()]["blocks"][-1])))
+        self.assertEqual(daily.tempo_outlook(state, TODAY)["share"], 74)
 
     def test_stopped_main_part_of_a_second_run_keeps_the_extra_offer(self):
         state = {"lesson": 20, "days": {}}

@@ -402,7 +402,8 @@ liest eine Übersicht vor.
   Zeichen kommen nach 1, 2, 4 … 32 Tagen wieder (Fach 1 bis 6), unsichere am
   nächsten Tag. Entschieden wird je Zeichen ab 20 Versuchen, auch über
   mehrere Tage gesammelt, höchstens einmal am Tag: ab 85 % flüssig ein Fach
-  weiter (nur fällige Zeichen und nur aus Zufallszeichen, auch im Netzwerk),
+  weiter (nur fällige Zeichen und nur aus Zufallszeichen mit mindestens 8 verschiedenen Zeichen, auch im
+  Netzwerk),
   ab 70 % bleibt es,
   ab 60 % ein Fach zurück, darunter in Fach 1. Zum Aufsteigen müssen auch
   mindestens 8 Versuche ab dem Termin zu 85 % flüssig sein, damit ältere

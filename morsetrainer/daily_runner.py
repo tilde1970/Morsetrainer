@@ -752,9 +752,9 @@ class DailyRunner:
             charset = daily.lesson_charset(lesson, learned)
             confusions = app.confusion_charset(stats.recent_char_data(), stats.load_all_time())
             confusions = "".join(ch for ch in confusions if ch in charset)
-            offer = daily.extra_offer(self.state, self.today, lesson, confusions,
-                                      qso_minutes=self.extra_qso_minutes(learned))
-            missed = daily.extra_missed_share(self.state, self.today)
+            qso_minutes = self.extra_qso_minutes(learned)
+            offer = daily.extra_offer(self.state, self.today, lesson, confusions, qso_minutes)
+            missed = daily.extra_missed_share(self.state, self.today, lesson, confusions, qso_minutes)
         if completed:
             app = self.app
             learned = review.boxed_chars()

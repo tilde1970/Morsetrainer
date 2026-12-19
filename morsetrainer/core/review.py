@@ -248,16 +248,20 @@ def update(per_char: dict, promote: bool = False, today=None, events=None, fast:
                 entry["dn"] = entry.get("dn", 0) + attempts
                 entry["dfluent"] = entry.get("dfluent", 0) + fluent
         _decide(char, entry, today, events, fast, log)
-        if entry["n"] >= WINDOW:
-            for key in COUNT_FIELDS:
-                entry[key] = round(entry[key] / 2)
-        # Eigenes Fenster: Viele nicht hochstufende Versuche halten diese Zähler sonst klein.
-        if entry.get("dn", 0) >= WINDOW:
-            for key in DUE_FIELDS:
-                entry[key] = round(entry[key] / 2)
+        # Jedes Paar mit eigenem Fenster: Viele nicht hochstufende Versuche hielten "pn" und
+        # "dn" sonst unter ihrer Mindestzahl.
+        for total, hits in (("n", "fluent"), ("pn", "pfluent"), DUE_FIELDS):
+            if entry.get(total, 0) >= WINDOW:
+                _halve(entry, total, hits)
     if _save(data, strict):  # sonst stünde die Entscheidung im Protokoll, aber nicht in der Lernkartei
         _save_log(log)
     return data
+
+
+def _halve(entry: dict, total: str, hits: str) -> None:
+    """Versuche aufgerundet, Treffer abgerundet halbieren: Der Anteil steigt dabei nie."""
+    entry[total] = (entry[total] + 1) // 2
+    entry[hits] //= 2
 
 
 def _decide(char: str, entry: dict, today: date, events=None, fast: bool = True, log=None) -> None:
