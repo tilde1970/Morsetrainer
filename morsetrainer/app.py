@@ -2150,7 +2150,8 @@ class MorseTrainerApp:
             text=tr("Sicher und flüssig erkannte Zeichen kommen nach 1, 2, 4, 8, 16 und 32 Tagen wieder, "
                     "unsichere schon am nächsten Tag. Mit „schwache bevorzugt“ kommen fällige Zeichen öfter "
                     "dran. Hochgestuft wird nur aus Zufallszeichen (Zeichen und Gruppen im Reiter Einzeln, Am Stück, Netzwerk), "
-                    "entschieden ab 20 Versuchen, auch über mehrere Tage gesammelt; zwischen 70 und 85 % bleibt "
+                    "entschieden ab 20 Versuchen, auch über mehrere Tage gesammelt; hoch geht es nur, wenn auch "
+                    "8 Versuche ab dem Termin zu 85 % sitzen; zwischen 70 und 85 % bleibt "
                     "ein Zeichen, wo es ist. Rufzeichen und Wörter zählen nicht."),
         ).pack(anchor="w", pady=(0, 6))
         self.review_button = ttk.Button(review_box, text=tr("Fällige gezielt üben"), command=self._drill_due)

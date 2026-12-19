@@ -409,7 +409,9 @@ overview.
   uncertain ones the next day. Each character is judged from 20 attempts,
   also collected over several days, at most once a day: from 85 % fluent one
   box up (due characters only, from random characters only, also in Network), from 70 % it
-  stays, from 60 % one box down, below that back to box 1. Callsigns and
+  stays, from 60 % one box down, below that back to box 1. To move up, at
+  least 8 attempts from the due date on must also be 85 % fluent, so that
+  older hits do not hide a forgotten character. Callsigns and
   words do not count. Due characters come up more often with “Favour weak
   characters”; below, each box lists the characters in it.
 - **Most frequent confusions** of the last 30 days, with a button to

@@ -880,7 +880,30 @@ class NetworkTabTest(unittest.TestCase):
         for kind, promotes in (("chars", True), ("groups", True), ("calls", False), ("custom", False), (None, False)):
             self.trainee._start_client_run("KMRSUAEN", 20, None, kind=kind)
             self.assertEqual(self.trainee.session_stats.review_promote, promotes, kind)
-            self.assertEqual(self.trainee.session_stats.review_skip, kind == "calls", kind)
+            self.assertEqual(self.trainee.session_stats.review_skip, kind in ("calls", None), kind)
+
+    def test_late_joiner_learns_the_content_from_the_item(self):
+        item = {"type": "item", "n": 3, "text": "DL4YM", "wpm": 20, "fw": None, "kind": "calls", "silent": True}
+        self.trainee._on_message(item)
+        self.assertTrue(self.trainee.session_stats.review_skip)
+        self.assertFalse(self.trainee.session_stats.review_promote)
+
+    def test_late_joiner_learns_the_content_from_the_stream(self):
+        self.trainee._on_message({"type": "stream", "groups": ["KMRSU"], "wpm": 20, "fw": None,
+                                  "kind": "groups", "silent": True})
+        self.assertTrue(self.trainee.session_stats.review_promote)
+        self.assertFalse(self.trainee.session_stats.review_skip)
+
+    def test_items_carry_the_content_kind(self):
+        self.connect()
+        with mock.patch.object(self.trainer.server, "broadcast") as broadcast:
+            self.trainer.start_run()
+            self.trainer.next_item()
+        sent = [call.args[0] for call in broadcast.call_args_list]
+        self.trainer.stop_run()
+        self.assertTrue(sent)
+        self.assertEqual({m.get("kind") for m in sent if m["type"] in ("start", "item")}, {"groups"})
+        self.assertIn("item", [m["type"] for m in sent])
 
     def test_session_box_without_empty_lines(self):
         def shown(var):

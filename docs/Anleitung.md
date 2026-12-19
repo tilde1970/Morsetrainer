@@ -404,7 +404,9 @@ liest eine Übersicht vor.
   mehrere Tage gesammelt, höchstens einmal am Tag: ab 85 % flüssig ein Fach
   weiter (nur fällige Zeichen und nur aus Zufallszeichen, auch im Netzwerk),
   ab 70 % bleibt es,
-  ab 60 % ein Fach zurück, darunter in Fach 1. Rufzeichen und Wörter zählen
+  ab 60 % ein Fach zurück, darunter in Fach 1. Zum Aufsteigen müssen auch
+  mindestens 8 Versuche ab dem Termin zu 85 % flüssig sein, damit ältere
+  Treffer kein vergessenes Zeichen überdecken. Rufzeichen und Wörter zählen
   nicht. Fällige Zeichen kommen mit „Schwache Zeichen bevorzugen“ öfter;
   darunter steht je Fach, welche Zeichen darin liegen.
 - **Häufigste Verwechslungen** der letzten 30 Tage, mit Knopf zum gezielten

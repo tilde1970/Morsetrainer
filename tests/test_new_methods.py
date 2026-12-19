@@ -198,7 +198,7 @@ class ReviewBoundaryTest(unittest.TestCase):
     def entry(self, box=2, n=100, fluent=100, pn=100, pfluent=100, due=True, decided=False):
         """Eintrag eines fälligen Zeichens in `box` mit den gesammelten Zählern."""
         entry = {"box": box, "n": n, "fluent": fluent, "pn": pn, "pfluent": pfluent, "decided": decided,
-                 "day": self.TODAY.isoformat()}
+                 "dn": pn, "dfluent": pfluent, "day": self.TODAY.isoformat()}
         if due:
             entry["due"] = (self.TODAY - timedelta(days=1)).isoformat()
         return entry
@@ -305,6 +305,64 @@ class ReviewBoundaryTest(unittest.TestCase):
         weights = dict(zip("KMR", CharPicker("KMR", weighted=True).weights()))
         self.assertAlmostEqual(weights["K"] / weights["M"], 4.0)
         self.assertAlmostEqual(weights["R"] / weights["M"], 4.0)
+
+
+class ReviewDueTest(unittest.TestCase):
+    """Hochstufen nur mit Versuchen ab dem Termin; verbrauchte Zähler zählen nicht erneut."""
+    TODAY = date(2026, 12, 18)
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.patch = mock.patch.object(stats, "STATS_DIR", Path(self.tmp.name))
+        self.patch.start()
+
+    def tearDown(self):
+        self.patch.stop()
+        self.tmp.cleanup()
+
+    def _entry(self, **fields):
+        review._save({"K": {"box": 3, "due": self.TODAY.isoformat(), **fields}})
+
+    def _update(self, good, wrong, day=None, promote=True):
+        per_char = {"K": {"good": good, "wrong": wrong, "slow": 0}}
+        return review.update(per_char, promote=promote, today=day or self.TODAY)["K"]
+
+    def test_old_hits_do_not_promote_a_forgotten_character(self):
+        self._entry()
+        self._update(30, 0, day=self.TODAY - timedelta(days=2))
+        self.assertEqual(self._update(0, 5)["box"], 3)
+
+    def test_due_attempts_boundary_and_collection_over_days(self):
+        self._entry()
+        self._update(30, 0, day=self.TODAY - timedelta(days=2))
+        self.assertEqual(self._update(7, 0)["box"], 3)
+        self.assertEqual(self._update(1, 0, day=self.TODAY + timedelta(days=1))["box"], 4)
+
+    def test_due_share_must_be_sure(self):
+        self._entry()
+        self._update(100, 0, day=self.TODAY - timedelta(days=2))
+        self.assertEqual(self._update(6, 2)["box"], 3)
+
+    def test_unpromoting_attempts_do_not_count_as_due(self):
+        self._entry()
+        self._update(30, 0, day=self.TODAY - timedelta(days=2))
+        self.assertEqual(self._update(8, 0, promote=False)["box"], 3)
+
+    def test_counters_of_an_old_decision_are_not_counted_again(self):
+        old = {"decided": True, "n": 30, "fluent": 30, "pn": 30, "pfluent": 30}  # Stand bis 2.93
+        for day in ("2026-12-10", self.TODAY.isoformat()):
+            self._entry(day=day, **old)
+            entry = self._update(0, 1)
+            self.assertEqual((entry["box"], entry["n"], entry["pn"]), (3, 1, 1), day)
+
+    def test_undecided_old_counters_are_kept(self):
+        self._entry(day="2026-12-10", decided=False, n=12, fluent=12, pn=12, pfluent=12)
+        self.assertEqual(self._update(1, 0)["n"], 13)
+
+    def test_broken_due_counters_are_dropped(self):
+        for broken in ({"dn": "x", "dfluent": 1}, {"dn": 9}):
+            self._entry(**broken)
+            self.assertEqual(self._update(1, 0)["dn"], 1, broken)
 
 
 class ReviewTest(unittest.TestCase):

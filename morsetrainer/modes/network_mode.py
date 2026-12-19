@@ -253,6 +253,7 @@ class NetworkModeFrame:
         self.deadline = None
         self.run_paced = False  # Durchgang im festen Takt
         self.run_continuous = False  # kontinuierlicher Durchgang
+        self.run_kind = None         # Inhaltsart, geht mit jeder Sequenz an die Teilnehmer
         self.stream_player = None    # Wiedergabe des kontinuierlichen Texts hier
         self.stream_timing = None    # (Zeitachse, Beginn) beim Trainer, zum Kürzen beim Abbruch
         self.stream_end = None       # Ende des Tons beim Trainer (time.time())
@@ -1022,6 +1023,7 @@ class NetworkModeFrame:
         self.close_paper()
         self.export_var.set("")
         wpm, fw, spec = self.wpm_var.get(), self.farnsworth_wpm(), self._host_spec()
+        self.run_kind = kind
         self.server.broadcast({"type": "start", "kind": kind, "charset": charset, "wpm": wpm, "fw": fw,
                                "signs": self.run_signs, **band_fields(spec), "silent": self.run_speaker})
         if not self.run_signs:
@@ -1059,7 +1061,7 @@ class NetworkModeFrame:
         except tk.TclError:
             wpm = self.item["wpm"] if self.item else 20
         self.item_n += 1
-        self.item = {"type": "item", "n": self.item_n, "text": text, "wpm": wpm, "fw": self.farnsworth_wpm(),
+        self.item = {"type": "item", "kind": self.run_kind, "n": self.item_n, "text": text, "wpm": wpm, "fw": self.farnsworth_wpm(),
                      **band_fields(self._host_spec()), "paced": self.run_paced,
                      "silent": self.run_speaker}
         self.board.add_item(self.item_n, text, self.server.names(), wpm, self.item["fw"])
@@ -1082,7 +1084,7 @@ class NetworkModeFrame:
         self.item = {"type": "stream", "n": len(groups), "text": groups[-1], "wpm": wpm, "fw": fw, "band": None}
         spec = self._host_spec()
         conditions = band.conditions(spec, self._freq()) if spec else None  # vor dem Senden, dauert etwas
-        self.server.broadcast({"type": "stream", "groups": groups, "wpm": wpm, "fw": fw, **band_fields(spec),
+        self.server.broadcast({"type": "stream", "kind": self.run_kind, "groups": groups, "wpm": wpm, "fw": fw, **band_fields(spec),
                                "silent": self.run_speaker})
         entries, seconds = net_stream.timeline(groups, wpm, fw)
         start = time.time() + AUDIO_LATENCY + net_stream.lead_seconds(spec)
@@ -1866,17 +1868,20 @@ class NetworkModeFrame:
 
     def _start_client_run(self, charset, wpm, fw, kind=None, band_on=False):
         """`kind`: Inhaltsart des Trainers; Klartext zählt nicht für die
-        Zeichenstatistik (unbekannt, etwa beim Dazukommen: zählt), ebenso
+        Zeichenstatistik (unbekannt, bei älteren Trainern: zählt dort, aber
+        nicht in der Lernkartei), ebenso
         wenig ein Durchgang mit Bandbedingungen (`band_on`). In der Lernkartei
         stufen nur Zufallszeichen hoch, Rufzeichen zählen dort gar nicht."""
         self._flush_open_paper()
         self._end_client_run()
         self.practice_start()
-        plain = isinstance(kind, str) and kind in PLAIN_TEXT
+        if not isinstance(kind, str):
+            kind = "unknown"
+        plain = kind in PLAIN_TEXT
         self.session_stats = SessionStats(self.session_mode, charset, wpm, self._freq(), farnsworth_wpm=fw,
                                           char_stats=not plain and not band_on,
                                           review_promote=kind in ("chars", "groups"),
-                                          config_extra={"content": kind} if isinstance(kind, str) else None)
+                                          config_extra={"content": kind})
         # Latenz für richtig, aber unsicher (Wiederholung, zu langsam): wie in
         # sequence_mode doppelt so lang wie üblich, höchstens LATENCY_CAP_S.
         median = (CharPicker(charset, weighted=True).median_latency() if charset else None) or 0.0
@@ -1926,7 +1931,7 @@ class NetworkModeFrame:
             self.submit(timed_out=True)
         if self.session_stats is None:
             # Mitten im Durchgang dazugekommen.
-            self._start_client_run("", wpm, fw, band_on=message_spec(item) is not None)
+            self._start_client_run("", wpm, fw, kind=item.get("kind"), band_on=message_spec(item) is not None)
         paced = item.get("paced") is True
         silent = item.get("silent") is True
         spec, quieter = self._local_spec(message_spec(item), silent)
@@ -1972,7 +1977,7 @@ class NetworkModeFrame:
         if self.stream is not None:
             self._finish_stream(stopped_at=time.time())
         if self.session_stats is None:
-            self._start_client_run("", wpm, fw, band_on=message_spec(message) is not None)
+            self._start_client_run("", wpm, fw, kind=message.get("kind"), band_on=message_spec(message) is not None)
         self.current = None
         entries, seconds = net_stream.timeline(groups, wpm, fw)
         silent = message.get("silent") is True

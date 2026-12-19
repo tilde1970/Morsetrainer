@@ -121,7 +121,7 @@ class SessionStats:
         # Entspannte Tagesübung (ohne Zeitlimit) und Rufzeichen als Inhalt (Am Stück,
         # Netzwerk): zählen nicht für die Lernkartei.
         extra = config_extra or {}
-        self.review_skip = bool(extra.get("relaxed")) or extra.get("content") == "calls"
+        self.review_skip = bool(extra.get("relaxed")) or extra.get("content") in ("calls", "unknown")
         self.char_stats = char_stats
         self.start_time = datetime.now()
         self.self_assessed = self_assessed

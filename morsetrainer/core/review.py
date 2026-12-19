@@ -24,11 +24,17 @@ Ehrliche Grundlage:
   In Wörtern, Klartext oder QSOs verrät der Zusammenhang viele Zeichen, und
   unter wenigen Zeichen ist Raten leicht. Solche Sitzungen können Zeichen
   nur zurückstufen.
+- Hochstufen nur, wenn das Zeichen auch nach der Wartezeit sitzt: Zusätzlich
+  braucht es DUE_ATTEMPTS hochstufende Versuche ab dem Termin ("dn",
+  "dfluent"), davon SURE_SHARE flüssig. Sonst überdeckten die Treffer von
+  vorher ein am Termin vergessenes Zeichen.
 
 Fällige Zeichen bekommen in der Gewichtung den Faktor DUE_FACTOR, beim
 gezielten Üben FOCUS_FACTOR (core/weighting.py).
 Gespeichert in der Datenbank unter "review": {Zeichen: {"box", "due", "day", Zähler,
-"best_box", "best_day"}}. "best_box" ist das höchste je erreichte Fach (für
+"best_box", "best_day"}}. "carry" kennzeichnet Einträge, deren Zähler nach einer
+Entscheidung neu beginnen; ohne das Feld sind die Zähler eines entschiedenen
+Eintrags schon verbraucht und werden verworfen. "best_box" ist das höchste je erreichte Fach (für
 Fortschritt und Diplome: ein späteres Zurückstufen nimmt es nicht weg);
 Einträge ohne das Feld (ältere Daten) gelten mit ihrem aktuellen Fach.
 "award_box" und "award_day" ebenso, aber nur aus Sitzungen mit
@@ -51,6 +57,7 @@ from morsetrainer.core.morse import MORSE_CODE
 INTERVALS = (1, 2, 4, 8, 16, 32)  # Tage bis zur nächsten Wiederholung je Fach
 MIN_ATTEMPTS = 20   # unter so vielen gesammelten Versuchen entscheidet die Lernkartei nicht
 WINDOW = 2 * MIN_ATTEMPTS  # ab so vielen ohne Entscheidung werden die Zähler halbiert
+DUE_ATTEMPTS = 8    # so viele Versuche ab dem Termin braucht eine Hochstufung zusätzlich
 SURE_SHARE = 0.85   # ab diesem Anteil flüssiger Treffer: sicher
 NEUTRAL_SHARE = 0.7  # zwischen hier und SURE_SHARE bleibt ein Zeichen, wo es ist
 SHAKY_SHARE = 0.6   # darunter: zurück ins erste Fach, sonst ein Fach zurück
@@ -73,6 +80,7 @@ MAX_ELAPSED_DAYS = 3650  # längere Pausen (oder kaputte Daten) zählt das Schat
 # Zahlenfelder eines Eintrags: Fächer und die gesammelten Zähler.
 BOX_FIELDS = ("box", "best_box", "award_box")
 COUNT_FIELDS = ("n", "fluent", "pn", "pfluent")
+DUE_FIELDS = ("dn", "dfluent")  # Zähler ab dem Termin; fehlen sie, gelten sie als null
 SHADOW_FIELDS = ("s", "d", "last")
 
 
@@ -95,6 +103,9 @@ def _clean(entry: dict) -> dict:
     shadow = [entry.get(key) for key in SHADOW_FIELDS]
     if any(key in entry for key in SHADOW_FIELDS) and not _shadow_ok(*shadow):
         for key in SHADOW_FIELDS:
+            entry.pop(key, None)
+    if ("dn" in entry) != ("dfluent" in entry) or not all(_is_int(entry.get(key, 0)) for key in DUE_FIELDS):
+        for key in DUE_FIELDS:
             entry.pop(key, None)
     if "day" in entry and not (all(_is_int(entry.get(key)) for key in COUNT_FIELDS)
                                and isinstance(entry.get("decided"), bool)):
@@ -221,18 +232,28 @@ def update(per_char: dict, promote: bool = False, today=None, events=None, fast:
         entry = data.setdefault(char, {})
         if "day" not in entry:
             entry.update(n=0, fluent=0, pn=0, pfluent=0, decided=False)
-        elif entry["day"] != day:
-            entry["decided"] = False
-        entry["day"] = day
+        else:
+            if entry["decided"] and not entry.get("carry"):
+                entry.update(n=0, fluent=0, pn=0, pfluent=0)  # schon einmal gewertet
+            if entry["day"] != day:
+                entry["decided"] = False
+        entry.update(day=day, carry=True)
         fluent = fluent_count(e)
         entry["n"] += attempts
         entry["fluent"] += fluent
         if promote:
             entry["pn"] += attempts
             entry["pfluent"] += fluent
+            if "due" in entry and is_due(entry, today):
+                entry["dn"] = entry.get("dn", 0) + attempts
+                entry["dfluent"] = entry.get("dfluent", 0) + fluent
         _decide(char, entry, today, events, fast, log)
         if entry["n"] >= WINDOW:
             for key in COUNT_FIELDS:
+                entry[key] = round(entry[key] / 2)
+        # Eigenes Fenster: Viele nicht hochstufende Versuche halten diese Zähler sonst klein.
+        if entry.get("dn", 0) >= WINDOW:
+            for key in DUE_FIELDS:
                 entry[key] = round(entry[key] / 2)
     if _save(data, strict):  # sonst stünde die Entscheidung im Protokoll, aber nicht in der Lernkartei
         _save_log(log)
@@ -258,7 +279,8 @@ def _decide(char: str, entry: dict, today: date, events=None, fast: bool = True,
         box = 0 if share < SHAKY_SHARE else max(box - 1, 0)
     elif "due" not in entry:
         box = 0  # neu und gleich sicher: morgen die erste Wiederholung
-    elif is_due(entry, today) and entry["pn"] >= MIN_ATTEMPTS and entry["pfluent"] / entry["pn"] >= SURE_SHARE:
+    elif (is_due(entry, today) and entry["pn"] >= MIN_ATTEMPTS and entry["pfluent"] / entry["pn"] >= SURE_SHARE
+          and entry.get("dn", 0) >= DUE_ATTEMPTS and entry["dfluent"] / entry["dn"] >= SURE_SHARE):
         box = min(box + 1, len(INTERVALS) - 1)
     else:
         return  # sicher, aber nicht fällig oder nur aus Klartext: Termin bleibt, später am Tag noch möglich
@@ -267,7 +289,7 @@ def _decide(char: str, entry: dict, today: date, events=None, fast: bool = True,
         log.append({"c": char, "day": today.isoformat(), "r": shadow["rating"], "share": round(share, 3),
                     "n": entry["n"], "t": shadow["elapsed"], "p": shadow["p"], "from": old_box, "to": box})
     entry.update(box=box, due=(today + timedelta(days=INTERVALS[box])).isoformat(), decided=True,
-                 n=0, fluent=0, pn=0, pfluent=0)
+                 n=0, fluent=0, pn=0, pfluent=0, dn=0, dfluent=0)
     if box > old_best:
         entry.update(best_box=box, best_day=today.isoformat())
     elif "best_box" not in entry:

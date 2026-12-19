@@ -415,7 +415,7 @@ class ReviewThresholdsTest(unittest.TestCase):
     def _entry(self, n, fluent, due=True):
         from datetime import date, timedelta
         from morsetrainer.core import review
-        entry = {"box": 2, "n": n, "fluent": fluent, "pn": n, "pfluent": fluent, "decided": False,
+        entry = {"box": 2, "n": n, "fluent": fluent, "pn": n, "pfluent": fluent, "dn": n, "dfluent": fluent, "decided": False,
                  "day": date.today().isoformat()}
         if due:
             entry["due"] = (date.today() - timedelta(days=1)).isoformat()
@@ -520,7 +520,7 @@ class ReviewShadowTest(unittest.TestCase):
         from morsetrainer.core import fsrs_shadow as fs, review
         today = date.today()
         entry = {"box": 2, "due": (today - timedelta(days=3)).isoformat(), "n": 20, "fluent": 20, "pn": 20,
-                 "pfluent": 20, "decided": False, "day": today.isoformat()}
+                 "pfluent": 20, "dn": 20, "dfluent": 20, "decided": False, "day": today.isoformat()}
         log = []
         review._decide("K", entry, today, log=log)
         expected = fs.review(float(review.INTERVALS[2]), 5.0, review.INTERVALS[2] + 3, fs.GOOD)
@@ -533,7 +533,7 @@ class ReviewShadowTest(unittest.TestCase):
         from datetime import date, timedelta
         from morsetrainer.core import review
         today = date.today()
-        base = {"box": 2, "n": 20, "fluent": 20, "pn": 20, "pfluent": 20, "decided": False, "day": today.isoformat()}
+        base = {"box": 2, "n": 20, "fluent": 20, "pn": 20, "pfluent": 20, "dn": 20, "dfluent": 20, "decided": False, "day": today.isoformat()}
         log = []
         review._decide("K", dict(base, due="xx"), today, log=log)  # kaputter Termin: nicht uralt
         self.assertEqual(log[0]["t"], review.INTERVALS[2])
@@ -552,7 +552,8 @@ class ReviewShadowTest(unittest.TestCase):
 
     def _decide(self, entry, n, fluent, today):
         from morsetrainer.core import review
-        entry.update(n=n, fluent=fluent, pn=n, pfluent=fluent, decided=False, day=today.isoformat())
+        entry.update(n=n, fluent=fluent, pn=n, pfluent=fluent, dn=n, dfluent=fluent, decided=False,
+                     day=today.isoformat())
         review._decide("K", entry, today)
 
     def test_new_and_old_entries_get_shadow_fields_without_changing_the_boxes(self):
