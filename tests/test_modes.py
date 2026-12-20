@@ -2545,11 +2545,11 @@ class UsabilityTest(AppTestCase):
     def test_single_shows_goal_and_result(self):
         single = self.mode("Einzelzeichen")
         single.start()
-        self.assertEqual(single.progress_var.get(), "0 von 50 Zeichen, Ziel 90 %")
+        self.assertEqual(single.progress_var.get(), "0 von 50 Zeichen, Ziel 90 %, dann Gruppen")
         single.current_char, single.voice, single.waiting_for_input, single.replayed = "K", (20, 600), True, False
         single.play_start_time = time.time() - 0.5
         single.on_key(type("E", (), {"keysym": "K", "char": "K"})())
-        self.assertEqual(single.progress_var.get(), "1 von 50 Zeichen, Ziel 90 %")
+        self.assertEqual(single.progress_var.get(), "1 von 50 Zeichen, Ziel 90 %, dann Gruppen")
         single.stop()
         self.assertEqual(single.status_var.get(), "Durchgang beendet: 1 von 1 Zeichen richtig (100 %).")
         self.assertEqual(single.progress_var.get(), "")
@@ -2992,7 +2992,7 @@ class UsabilityFixesTest(AppTestCase):
     def test_help_button_names_no_key_in_the_contest_tab(self):
         self.app.show_mode("Contest")
         self.root.update()
-        self.assertEqual(self.app.help_button.cget("text"), "Hilfe")
+        self.assertEqual(self.app.help_button.cget("text"), "Hilfe (Strg+F1)")
         self.app.show_mode("Einzelzeichen")
         self.root.update()
         self.assertEqual(self.app.help_button.cget("text"), "Hilfe (F1)")

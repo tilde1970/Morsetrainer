@@ -242,7 +242,7 @@ class RunModeFrame:
                     "Am Ende wird dein Log mit dem verglichen, was wirklich gesendet wurde."),
         ).pack(anchor="w", padx=10, pady=(8, 2))
 
-        box = theme.card(parent, "Contest")
+        box = theme.card(parent, tr("Optionen dieser Übung"))
         box.columnconfigure(1, weight=1)
         row_pad = {"padx": (0, 8), "pady": 2}
         ttk.Label(box, text=tr("Contest:")).grid(row=0, column=0, sticky="w", **row_pad)
@@ -362,15 +362,6 @@ class RunModeFrame:
                 row=i // 4, column=i % 4, padx=(0, 4), pady=2, sticky="we")
         for col in range(4):
             keys.columnconfigure(col, weight=1, uniform="keys")
-        theme.hint(entry_box, wrap=540,
-                   text=tr("Enter sendet die passende nächste Nachricht (leer: CQ, mit Call: Austausch, mit "
-                           "Austausch: TU + loggen). Call nach dem Austausch korrigiert: Enter sendet „Call TU“ "
-                           "und loggt. Call mit „?“ (z. B. DL1? oder DL?ABC) fragt nur nach. "
-                           "Achtung: Anrufer antworten manchmal auch auf ein fast richtiges Call. "
-                           "Esc stoppt deine Sendung, F10 beendet den Contest, Leertaste wechselt das Feld. "
-                           "Ins Feld „Austausch“ gehört nur sein Austausch, ohne 5NN (z. B. 14).")).pack(
-            anchor="w")
-
         log_box = theme.card(parent, "Log")
         columns = ("nr", "call", "exch", "result")
         self.log_tree = ttk.Treeview(log_box, columns=columns, show="headings", height=8)
@@ -384,8 +375,15 @@ class RunModeFrame:
         self.log_tree.tag_configure("ok", foreground=theme.OK)
         self.log_tree.pack(fill="x")
         theme.fit_columns(self.log_tree, widths)
+        keys_help = theme.hint(parent, wrap=540, text=tr("Enter sendet die passende nächste Nachricht (leer: CQ, mit Call: Austausch, mit "
+                           "Austausch: TU + loggen). Call nach dem Austausch korrigiert: Enter sendet „Call TU“ "
+                           "und loggt. Call mit „?“ (z. B. DL1? oder DL?ABC) fragt nur nach. "
+                           "Achtung: Anrufer antworten manchmal auch auf ein fast richtiges Call. "
+                           "Esc stoppt deine Sendung, F10 beendet den Contest, Leertaste wechselt das Feld. "
+                           "Ins Feld „Austausch“ gehört nur sein Austausch, ohne 5NN (z. B. 14)."))
+        keys_help.pack(anchor="w", padx=12)
         # Eingabe und Log stehen über den Optionen: im Contest ohne Rollen sichtbar.
-        theme.place_above(box, controls, score, entry_box, log_box)
+        theme.place_above(box, controls, score, entry_box, log_box, keys_help)
         self.fold_card = box
 
         self.counts_var = tk.StringVar(value=counts_text(awards=True))
@@ -434,17 +432,26 @@ class RunModeFrame:
         else:
             self.start()
 
+    def _missing(self, entry, hint_var, message: str):
+        """Fehlende Angabe: Optionen aufklappen und ins Feld springen, es steht
+        unter dem Log."""
+        if self.options_fold is not None:
+            self.options_fold.open()
+        entry.focus_set()
+        hint_var.set(message)  # die Statuszeile ist dann weggerollt
+        announcer.problem(self.status_var, message)
+
     def start(self):
         """Prüft eigenes Rufzeichen und Austausch und beginnt den Contest mit der
         eingestellten Art, Aktivität und Dauer."""
         kind, my_call = self._kind(), self._my_call()
         if not my_call or not all(ch in MORSE_CODE for ch in my_call):
-            announcer.problem(self.status_var, tr("Bitte ein gültiges eigenes Rufzeichen eintragen."))
+            self._missing(self.my_call_entry, self.call_hint_var, tr("Bitte ein gültiges eigenes Rufzeichen eintragen."))
             return
         my_exchange = self.my_exchange_var.get().strip().upper()
         if not qso_text.uses_serial(kind, my_call):
             if not my_exchange or not all(ch in MORSE_CODE for ch in my_exchange):
-                announcer.problem(self.status_var, tr("Bitte deinen Austausch eintragen."))
+                self._missing(self.my_exchange_entry, self.exchange_hint_var, tr("Bitte deinen Austausch eintragen."))
                 return
             self.my_exchanges[kind] = my_exchange
         try:

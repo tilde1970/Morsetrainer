@@ -363,7 +363,7 @@ class NetworkModeFrame:
             var.trace_add("write", lambda *_, v=var, l=label, p=pad: (
                 l.pack(anchor="w", pady=p, before=hint) if v.get() else l.pack_forget()))
 
-        options = self.fold_card = theme.card(parent, tr("Übung und Optionen"))
+        options = self.fold_card = theme.card(parent, tr("Optionen dieser Übung"))
         content = ttk.Frame(options)
         content.pack(fill="x", pady=1)
         ttk.Label(content, text=tr("Inhalt:")).pack(side="left", padx=(0, 4))
@@ -644,8 +644,7 @@ class NetworkModeFrame:
                                          command=self.toggle_connection)
         self.connect_button.pack(side="right")
         theme.hint(box, wrap=540, text=tr(
-            "Adresse wie beim Trainer angezeigt, z. B. 192.168.1.20 (anderer Port: 192.168.1.20:7400).")).pack(
-            anchor="w", pady=(2, 0))
+            "Adresse wie beim Trainer angezeigt, z. B. 192.168.1.20 (anderer Port: 192.168.1.20:7400).")).pack(anchor="w", pady=(2, 0))
         self.paper_var = tk.BooleanVar(value=False)
         self.paper_check = ttk.Checkbutton(
             box, text=tr("Im festen Takt auf Papier mitschreiben und am Ende abtippen"), variable=self.paper_var)
@@ -664,10 +663,13 @@ class NetworkModeFrame:
             "bleiben. Gilt nicht, wenn der Lautsprecher des Trainers spielt.")).pack(anchor="w", pady=(0, 2))
 
         self.trainee_status_var = tk.StringVar(value=tr("Suche den Trainer oder gib seine Adresse ein."))
-        ttk.Label(parent, textvariable=self.trainee_status_var, style="Status.TLabel", wraplength=560,
-                  justify="center").pack(pady=(14, 6))
+        status = ttk.Label(parent, textvariable=self.trainee_status_var, style="Status.TLabel", wraplength=560,
+                           justify="center")
+        status.pack(pady=(14, 6))
+        theme.place_above(box, status)  # Verbindungsmeldungen ohne Rollen sichtbar
+        self.connect_card = box
 
-        entry_frame = ttk.Frame(parent)
+        entry_frame = self.answer_frame = ttk.Frame(parent)
         entry_frame.pack(pady=4)
         self.input_var = tk.StringVar(value="")
         self.input_var.trace_add("write", self._on_input_change)
@@ -683,7 +685,9 @@ class NetworkModeFrame:
                                         wraplength=560, justify="center")
         self.feedback_label.pack(pady=(10, 2))
         self.diff_var = tk.StringVar(value="")
-        ttk.Label(parent, textvariable=self.diff_var, font=theme.MONO_LARGE, justify="left").pack(pady=(0, 8))
+        diff = ttk.Label(parent, textvariable=self.diff_var, font=theme.MONO_LARGE, justify="left")
+        diff.pack(pady=(0, 8))
+        self.answer_widgets = (entry_frame, self.feedback_label, diff)
 
         # Fester Takt: alle Sequenzen mit Lösung erst am Ende, zum Anhören.
         self.results_holder = ttk.Frame(parent)
@@ -1013,29 +1017,29 @@ class NetworkModeFrame:
             self.wpm_var.get()
             duration = value(self.duration_var, net_stream.DURATION_RANGE, flow == CONTINUOUS)
         except tk.TclError:
-            announcer.problem(self.trainer_status_var, tr("Ungültige Anzahl, Antwortzeit, Schreibpause oder Gruppenlänge!"))
+            self._option_problem(tr("Ungültige Anzahl, Antwortzeit, Schreibpause oder Gruppenlänge!"))
             return
         if not (COUNT_RANGE[0] <= count <= COUNT_RANGE[1] and ANSWER_RANGE[0] <= self.answer_s <= ANSWER_RANGE[1]
                 and GROUP_LEN_RANGE[0] <= group_len <= GROUP_LEN_RANGE[1]
                 and PAUSE_RANGE[0] <= pause_s <= PAUSE_RANGE[1]
                 and net_stream.DURATION_RANGE[0] <= duration <= net_stream.DURATION_RANGE[1]):
-            announcer.problem(self.trainer_status_var, tr("Ungültige Anzahl, Antwortzeit, Schreibpause oder Gruppenlänge!"))
+            self._option_problem(tr("Ungültige Anzahl, Antwortzeit, Schreibpause oder Gruppenlänge!"))
             return
         charset = normalize(self.charset_var.get())
         continuous = self.flow_var.get() == CONTINUOUS
         if continuous and kind == "custom":
-            announcer.problem(self.trainer_status_var, tr("Am Stück geht nicht mit eigenem Text – Gruppen wählen."))
+            self._option_problem(tr("Am Stück geht nicht mit eigenem Text – Gruppen wählen."))
             return
         if kind == "custom":
             text, dropped = sendable(self.custom_text.get("1.0", "end"))
             if dropped:
-                announcer.problem(self.trainer_status_var, tr("Nicht morsbar, bitte entfernen: {chars}").format(
+                self._option_problem(tr("Nicht morsbar, bitte entfernen: {chars}").format(
                     chars=" ".join(dropped)))
                 return
             lines = [" ".join(line.split()) for line in text.splitlines()]
             self.custom_items = [line[:protocol.TEXT_MAX] for line in lines if normalize(line)]
             if not self.custom_items:
-                announcer.problem(self.trainer_status_var, tr("Kein eigener Text – eine Zeile je Sequenz eintragen."))
+                self._option_problem(tr("Kein eigener Text – eine Zeile je Sequenz eintragen."))
                 return
             self.source = None
             self.planned = len(self.custom_items)
@@ -1769,6 +1773,25 @@ class NetworkModeFrame:
         else:
             self.disconnect()
 
+    def _option_problem(self, message: str):
+        """Trainer: Meldung zu einer Einstellung der Übung, dafür aufklappen."""
+        if getattr(self, "options_fold", None):
+            self.options_fold.open()
+        if self.content_var.get() in CONTENTS and CONTENTS[self.content_var.get()] == "custom":
+            self.custom_text.focus_set()
+        announcer.problem(self.trainer_status_var, message)
+
+    def _place_connect_box(self, below: bool):
+        """Verbunden stehen Antwortfeld und Rückmeldung über dem Kasten
+        „Verbinden“, damit sie ohne Rollen zu sehen sind."""
+        box, last = self.connect_card, self.answer_widgets[-1]
+        if below:
+            box.pack_configure(after=last)
+            box.lift(last)  # Tab-Reihenfolge wie auf dem Schirm
+        else:
+            box.pack_configure(before=self.answer_widgets[0])
+            box.lower(self.answer_widgets[0])
+
     def connect(self):
         """Teilnehmer: verbindet sich mit Name und PIN mit dem Trainer an der
         eingegebenen Adresse; die Antwort kommt über die Abfrage der Eingänge."""
@@ -1783,6 +1806,7 @@ class NetworkModeFrame:
         self.client = net_client.TraineeClient()
         self.client.connect(address[0], address[1], name, self.pin_var.get().strip(), self.version)
         self.connect_button.config(text=tr("Trennen"))
+        self._place_connect_box(below=True)
         for widget in (self.name_entry, self.pin_entry, self.address_box):
             widget.config(state="disabled")
         self.trainee_status_var.set(tr("Verbinde…"))
@@ -1800,6 +1824,7 @@ class NetworkModeFrame:
         self.play_token += 1
         self._set_input(False)
         self.connect_button.config(text=tr("Verbinden"))
+        self._place_connect_box(below=False)
         for widget in (self.name_entry, self.pin_entry):
             widget.config(state="normal")
         self.address_box.config(state="normal")

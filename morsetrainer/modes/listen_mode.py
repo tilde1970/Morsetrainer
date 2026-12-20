@@ -214,6 +214,8 @@ class ListenModeFrame:
             group_len = min(max(self.group_len_var.get(), GROUP_LEN_RANGE[0]), GROUP_LEN_RANGE[1])
             wpm, freq = self.wpm_var.get(), self.freq_var.get()
         except (tk.TclError, ValueError):
+            if getattr(self, "options_fold", None):
+                self.options_fold.open()
             announcer.problem(self.status_var, tr("Ungültige Anzahl, Pause, Geschwindigkeit oder Tonhöhe!"))
             return None
         charset = "".join(ch for ch in self.charset_var.get().upper() if ch in MORSE_CODE)
@@ -221,6 +223,8 @@ class ListenModeFrame:
                             self.weighted_var.get())
         problem = source.problem()
         if problem:
+            if getattr(self, "options_fold", None):
+                self.options_fold.open()
             announcer.problem(self.status_var, problem)
             return None
         reason = self.speaker.available()

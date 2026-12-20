@@ -123,26 +123,26 @@ class GroupModeFrame(SequenceModeFrame):
         Sonst steht der Grund in der Statuszeile."""
         charset = "".join(ch for ch in self.charset_var.get().upper() if ch in MORSE_CODE)
         if not charset:
-            announcer.problem(self.status_var, tr("Kein gültiges Zeichen im Zeichensatz!"))
+            self.option_problem(tr("Kein gültiges Zeichen im Zeichensatz!"))
             return False
         try:
             low, high = self.min_len_var.get(), self.max_len_var.get()
         except tk.TclError:
-            announcer.problem(self.status_var, tr("Ungültige Gruppenlänge!"))
+            self.option_problem(tr("Ungültige Gruppenlänge!"))
             return False
         if not 1 <= low <= 10 or not 1 <= high <= 10:
             # Getippt geht auch 0 oder 55: eine leere Sequenz ohne Ton bzw. sehr lange Gruppen.
-            announcer.problem(self.status_var, tr("Die Gruppenlänge muss zwischen 1 und 10 liegen!"))
+            self.option_problem(tr("Die Gruppenlänge muss zwischen 1 und 10 liegen!"))
             return False
         if low > high:
-            announcer.problem(self.status_var, tr("Gruppenlänge „von“ darf nicht größer als „bis“ sein!"))
+            self.option_problem(tr("Gruppenlänge „von“ darf nicht größer als „bis“ sein!"))
             return False
         if self.digits_var.get():
             charset = "".join(ch for ch in charset if ch.isdigit())
             if len(set(charset)) < MIN_NUMBER_DIGITS:
                 first = first_lesson_with_digits()
                 when = tr(" – genug gibt es ab Koch-Lektion {lesson}").format(lesson=first) if first else ""
-                announcer.problem(self.status_var,
+                self.option_problem(
                                   tr("Zahlen brauchen mindestens vier Ziffern im Zeichensatz") + when + ".")
                 return False
         self.koch_progress = not self.digits_var.get()  # nur Ziffern sagen nichts über die Lektion

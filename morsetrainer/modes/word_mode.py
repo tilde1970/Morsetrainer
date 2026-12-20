@@ -170,7 +170,7 @@ class WordModeFrame(SequenceModeFrame):
             self.number_meanings = {}
             problem = self.numbers.problem()
             if problem:
-                announcer.problem(self.status_var, problem)
+                self.option_problem(problem)
                 return False
             self.words, self.charset = [], charset
             return True
@@ -179,7 +179,7 @@ class WordModeFrame(SequenceModeFrame):
             if len(self.words) < MIN_PHRASES:
                 first = first_lesson_with_phrases()
                 when = tr(" – genug gibt es ab Koch-Lektion {lesson}").format(lesson=first) if first else ""
-                announcer.problem(self.status_var, tr("Nur {count} Wendungen mit diesen Zeichen").format(
+                self.option_problem(tr("Nur {count} Wendungen mit diesen Zeichen").format(
                     count=len(self.words)) + when + ".\n" + tr("Übe bis dahin mit Wörtern."))
                 return False
             self.charset = charset
@@ -198,7 +198,7 @@ class WordModeFrame(SequenceModeFrame):
             first = words.first_lesson_with_words(pool, minimum)
             when = tr(" – genug gibt es ab Koch-Lektion {lesson}").format(lesson=first) if first else ""
             count = sum(1 for w in self.words if len(w) > 1)
-            announcer.problem(self.status_var, tr("Nur {count} Wörter mit diesen Zeichen").format(count=count)
+            self.option_problem(tr("Nur {count} Wörter mit diesen Zeichen").format(count=count)
                               + when + ".\n" + tr("Übe bis dahin mit Gruppen."))
             return False
         self.charset = charset

@@ -507,14 +507,14 @@ class ContinuousModeFrame(DailyModeMixin):
         nach „VVV =“ ohne Pause sendet, bis die Dauer um ist (0 = bis Stop)."""
         charset = "".join(ch for ch in self.charset_var.get().upper() if ch in MORSE_CODE)
         if not charset:
-            announcer.problem(self.status_var, tr("Kein gültiges Zeichen im Zeichensatz!"))
+            self.option_problem(tr("Kein gültiges Zeichen im Zeichensatz!"))
             return
         try:
             minutes = self.duration_var.get()
         except tk.TclError:
             minutes = -1
         if minutes < 0:
-            announcer.problem(self.status_var, tr("Ungültige Dauer!"))
+            self.option_problem(tr("Ungültige Dauer!"))
             return
         self.deadline = time.time() + minutes * 60 if minutes else None
         if self.daily_minutes:
@@ -562,7 +562,10 @@ class ContinuousModeFrame(DailyModeMixin):
             self.source = ItemSource(self.content, charset, weighted=self.weighted_var.get())
         problem = self.source.problem()
         if problem:
-            announcer.problem(self.status_var, problem)
+            self.live_var.set("")  # Restzeit eines früheren Durchgangs
+            self.option_problem(problem)
+            if self.content == "custom":
+                self.own_text.focus_set()
             return
         self.session_stats = None if self.listen else SessionStats("continuous", charset, self.wpm, self.freq, farnsworth_wpm=self.fw,
                                           review_promote=self.content == "chars",

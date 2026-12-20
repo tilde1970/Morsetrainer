@@ -1452,7 +1452,7 @@ class MorseTrainerApp:
         if button is None:
             return
         claimed = getattr(self._active_mode(), "claims_help_key", False)
-        button.config(text=tr("Hilfe") if claimed else tr("Hilfe (F1)"))
+        button.config(text=tr("Hilfe ({key})").format(key=ctrl_key("F1")) if claimed else tr("Hilfe (F1)"))
 
     def _announce_tab(self, _event=None) -> None:
         if self.silent_tab is not None:
@@ -2737,6 +2737,7 @@ class MorseTrainerApp:
         """Ein Durchgang beginnt (on_start der Reiter): andere Reiter, Knöpfe der
         Kopfleiste, Tagesübung und Probehören sperren, Übungszeit starten."""
         self.root.focus_set()
+        self._fold_for_run(True)
         current = self.notebook.select()
         for tab_id in self.notebook.tabs():
             if tab_id != current:
@@ -2849,6 +2850,14 @@ class MorseTrainerApp:
         self.daily_bar.set_enabled(True)
         self._sync_lesson()
 
+    def _fold_for_run(self, running: bool):
+        """Im Durchgang sind die Optionen jeder Übung zu, danach wie vorher.
+        Netzwerk klappt selbst (nur beim Trainer)."""
+        mode = self._active_mode()
+        fold = getattr(mode, "options_fold", None)
+        if fold is not None and not isinstance(mode, NetworkModeFrame) and not getattr(mode, "daily_minutes", None):
+            fold.set_auto(running)
+
     def _handle_mode_stop(self):
         """Ein Durchgang ist zu Ende (on_stop der Reiter): Übungszeit buchen, in der
         Tagesübung zum nächsten Block, sonst Reiter freigeben, Statistik,
@@ -2863,6 +2872,7 @@ class MorseTrainerApp:
             self._refresh_all_time()
             self.daily.on_block_end(self._active_mode())
             return
+        self._fold_for_run(False)
         self._unlock_tabs()
         self._refresh_all_time(with_awards=False)
         self._check_awards()

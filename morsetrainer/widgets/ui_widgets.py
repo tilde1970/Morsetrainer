@@ -519,7 +519,7 @@ class Fold:
 
     def __init__(self, card):
         self.card = card
-        self.folded = self.auto = False
+        self.folded = self.auto = self.running = False
         self.button = ttk.Button(card.master, style="Flat.TButton", command=self.toggle)
         self.button.pack(before=card, anchor="w", padx=10, pady=(6, 0))
         self.button.lower(card)  # Tab: erst der Knopf, dann die Optionen
@@ -528,16 +528,23 @@ class Fold:
 
     def toggle(self):
         hidden = self.folded or self.auto
-        self.folded, self.auto = not hidden, False
+        if self.running and not hidden:
+            self.auto = True  # nur bis zum Ende des Durchgangs
+        else:
+            self.folded, self.auto = not hidden, False
         self._update()
         announcer.say(tr("Optionen eingeklappt.") if self.folded else tr("Optionen aufgeklappt."))
+
+    def open(self):
+        self.folded = self.auto = False
+        self._update()
 
     def set_folded(self, folded: bool):
         self.folded = folded
         self._update()
 
     def set_auto(self, auto: bool):
-        self.auto = auto
+        self.auto = self.running = auto
         self._update()
 
     def _update(self):

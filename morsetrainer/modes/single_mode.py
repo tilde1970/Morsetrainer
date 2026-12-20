@@ -596,9 +596,9 @@ class SingleModeFrame(DailyModeMixin):
             return
         need, pct = koch.ADVANCE_MIN_CHARS, number(round(koch.ADVANCE_ACCURACY_PCT))
         if summary["total"] < need:
-            text = tr("{n} von {need} Zeichen, Ziel {pct} %").format(n=summary["total"], need=need, pct=pct)
+            text = tr("{n} von {need} Zeichen, Ziel {pct} %, dann Gruppen").format(n=summary["total"], need=need, pct=pct)
         else:
-            text = tr("{n} Zeichen, {share} % richtig (Ziel {pct} %)").format(
+            text = tr("{n} Zeichen, {share} % richtig (Ziel {pct} %), dann Gruppen").format(
                 n=summary["total"], share=number(round(summary["accuracy_pct"])), pct=pct)
         self.progress_var.set(text)
 

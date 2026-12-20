@@ -5,7 +5,7 @@ Station sendet mit eigener Tonhöhe und etwas anderem Tempo, damit man die
 Durchgänge wie in echt auseinanderhalten kann.
 
 Drei Arten der Auswertung:
-- Mitschreiben + Abfrage: frei mitnotieren, danach das Wichtigste
+- Notizen + Abfrage: frei mitnotieren, danach das Wichtigste
   eintragen (normales QSO: Rufzeichen, Name, QTH, Rapport beider Stationen;
   Contest: Rufzeichen und Austausch jedes QSOs, also das Log) und prüfen
   lassen.
@@ -56,7 +56,7 @@ from morsetrainer.widgets.stats_widget import StatsPanel
 
 EVAL_QUIZ, EVAL_TYPING, EVAL_HEAD, EVAL_LISTEN = "quiz", "typing", "head", "listen"
 EVAL_LABELS = {
-    EVAL_QUIZ: N_("Mitschreiben + Abfrage"),
+    EVAL_QUIZ: N_("Notizen + Abfrage"),
     EVAL_TYPING: N_("Fortlaufend mittippen"),
     EVAL_HEAD: N_("Kopfhören + Fragen"),
     EVAL_LISTEN: N_("Nur hören"),
@@ -213,7 +213,7 @@ class QsoModeFrame(DailyModeMixin):
         self.status_var = tk.StringVar(value=tr("Bereit. „Neues QSO“ mit F5."))
         status = ttk.Label(parent, textvariable=self.status_var, style="Status.TLabel")
         status.pack(pady=(14, 6))
-        theme.place_above(self.options_card, controls, status)
+        theme.place_above(self.options_card, self.choice_box, controls, status)
 
         # Ein- und ausblendbare Bereiche; _update_layout() packt die jeweils
         # sichtbaren in fester Reihenfolge.
@@ -250,23 +250,26 @@ class QsoModeFrame(DailyModeMixin):
     def _build_qso_settings(self, parent):
         """Einstellungen des QSOs: Art (normal oder Contest), Auswertung, Länge,
         Pile-ups, Tempo automatisch anpassen und Bandbedingungen."""
-        box = self.options_card = theme.card(parent, "QSO")
-        box.columnconfigure(1, weight=1)
+        # Was geübt wird, steht über den Optionen und bleibt beim Einklappen sichtbar.
+        self.choice_box = choice = ttk.Frame(parent)
+        choice.pack(fill="x", padx=10, pady=(4, 0))
         row_pad = {"padx": (0, 8), "pady": 2}
 
-        ttk.Label(box, text=tr("Art:")).grid(row=0, column=0, sticky="w", **row_pad)
+        ttk.Label(choice, text=tr("Art:")).grid(row=0, column=0, sticky="w", **row_pad)
         self.kind_var = tk.StringVar(value=qso_text.QSO_TYPES[qso_text.RAGCHEW])
-        self.kind_combo = ChoiceBox(box, self.kind_var, qso_text.QSO_TYPES.values(), width=32)
+        self.kind_combo = ChoiceBox(choice, self.kind_var, qso_text.QSO_TYPES.values(), width=32)
         self.kind_combo.grid(row=0, column=1, sticky="w", pady=2)
 
-        ttk.Label(box, text=tr("Auswertung:")).grid(row=1, column=0, sticky="w", **row_pad)
+        ttk.Label(choice, text=tr("Auswertung:")).grid(row=1, column=0, sticky="w", **row_pad)
         self.eval_var = tk.StringVar(value=EVAL_LABELS[EVAL_QUIZ])
-        self.eval_combo = ChoiceBox(box, self.eval_var, list(EVAL_LABELS.values()), width=32)
+        self.eval_combo = ChoiceBox(choice, self.eval_var, list(EVAL_LABELS.values()), width=32)
         self.eval_combo.grid(row=1, column=1, sticky="w", pady=2)
         # Was bei der gewählten Auswertung zu tun ist.
         self.eval_hint_var = tk.StringVar(value="")
-        theme.hint(box, textvariable=self.eval_hint_var, wrap=420).grid(row=2, column=1, sticky="w")
+        theme.hint(choice, textvariable=self.eval_hint_var, wrap=420).grid(row=2, column=1, sticky="w")
 
+        box = self.options_card = theme.card(parent, tr("Optionen dieser Übung"))
+        box.columnconfigure(1, weight=1)
         ttk.Label(box, text=tr("Länge:")).grid(row=3, column=0, sticky="w", **row_pad)
         length_row = ttk.Frame(box)
         length_row.grid(row=3, column=1, sticky="w", pady=(2, 6))
@@ -390,10 +393,14 @@ class QsoModeFrame(DailyModeMixin):
         ]
         for box, _ in boxes:
             box.pack_forget()
+        # Über den Optionen (samt deren Klappknopf): Notizen, Log und „Prüfen“
+        # sind ohne Rollen zu sehen.
+        anchor = self.options_fold.button if self.options_fold is not None else self.options_card
         for box, visible in boxes:
+            box.lower(anchor)  # Tab-Reihenfolge wie auf dem Schirm
             if visible:
                 # Das Statistik-Panel bringt seinen eigenen Rahmen mit.
-                box.pack(fill="x", **({} if box is self.stats_box else {"padx": 10, "pady": 5}))
+                box.pack(fill="x", before=anchor, **({} if box is self.stats_box else {"padx": 10, "pady": 5}))
 
     def _update_reveal_button(self):
         # Während des ersten Durchlaufs nur im reinen Hörmodus aufdeckbar,
@@ -440,6 +447,8 @@ class QsoModeFrame(DailyModeMixin):
         nach einem gewöhnlichen QSO (der Startknopf hieße sonst weiter
         „Tagesübung beenden“, „Nochmal“ bliebe gesperrt)."""
         super().daily_release()
+        if not self.choice_box.winfo_manager():
+            self.choice_box.pack(fill="x", padx=10, pady=(4, 0), before=self.start_button.master)
         if self.running:
             return
         self.start_button.config(text=tr("Neues QSO (F5)"))
@@ -676,7 +685,7 @@ class QsoModeFrame(DailyModeMixin):
             self.typed_preview_var.set("".join(e["char"] for e in self.typed_log)[-60:])
         if self.play_thread.is_alive():
             label = tr("Wiederholung – ") if not self.tracking and self.quiz_ready else ""
-            self.status_var.set(label + tr("Durchgang {n} von {total}").format(
+            self.status_var.set(label + tr("Sendung {n} von {total}").format(
                 n=self.current_tx + 1, total=len(self.qso.transmissions)))
         elif not self.tracking:
             self._finish()
@@ -717,19 +726,20 @@ class QsoModeFrame(DailyModeMixin):
             spoken = (tr("Ausgewertet. {percent} Prozent der Zeichen richtig.").format(percent=round(accuracy * 100))
                       if accuracy is not None else tr("Ausgewertet."))
         elif mode == EVAL_HEAD and not self.quiz_checked:
-            self.status_var.set(tr("Beantworte die Fragen und drück „Prüfen“."))
+            self.status_var.set(tr("Beantworte die Fragen und drück „Prüfen“ (F8)."))
             spoken = tr("QSO zu Ende. Beantworte die Fragen; Tab springt in die Felder, F8 prüft.")
         elif mode == EVAL_QUIZ and not self.quiz_checked:
-            self.status_var.set(tr("Ergänze dein Log und drück „Prüfen“.") if self.qso.is_contest
-                                else tr("Trag ein, was du gehört hast, und drück „Prüfen“."))
+            self.status_var.set(tr("Ergänze dein Log und drück „Prüfen“ (F8).") if self.qso.is_contest
+                                else tr("Trag ein, was du gehört hast, und drück „Prüfen“ (F8)."))
             spoken = tr("QSO zu Ende. Trag ins Log ein, was du gehört hast; Tab springt in die Felder, F8 prüft.")
         else:
             self.status_var.set(tr("QSO beendet."))
             spoken = tr("QSO beendet.")
         # Tagesübung: Der Fokus geht gleich ins erste Feld; die Ansage nennt es
         # mit, sonst verdrängte die Feldansage die Anleitung.
-        focus_quiz = bool(self.daily_minutes and not stopped and self.quiz.entries)
-        if focus_quiz and mode in (EVAL_HEAD, EVAL_QUIZ) and not self.quiz_checked:
+        focus_quiz = bool((not stopped or not self.daily_minutes) and self.quiz.entries
+                          and mode in (EVAL_HEAD, EVAL_QUIZ) and not self.quiz_checked)
+        if focus_quiz:
             spoken = tr("QSO zu Ende.") + " " + self.quiz.intro(questions=mode == EVAL_HEAD)
         if stopped:
             self.status_var.set(tr("Gestoppt. ") + self.status_var.get())
@@ -744,6 +754,8 @@ class QsoModeFrame(DailyModeMixin):
         self._render_reveal()
         if not self.daily_minutes:
             self.on_stop_cb()
+            if focus_quiz:
+                self.quiz.focus_first()  # rollt zur Abfrage
         elif stopped:
             self._daily_done(None, None)
         elif focus_quiz:
@@ -900,6 +912,7 @@ class QsoModeFrame(DailyModeMixin):
     def daily_configure(self, minutes: float, **values) -> None:
         """Die Tagesübung nutzt immer die normale Wortpause."""
         super().daily_configure(minutes, **({"gap": 1} | values))
+        self.choice_box.pack_forget()
 
     def on_function_key(self, key: str):
         """F5 startet bzw. beendet, F6 spielt nochmal, F7 zeigt den Klartext, F8

@@ -549,14 +549,14 @@ class CallsignModeFrame(SequenceModeFrame):
         genug Rufzeichen aus den erlaubten Zeichen geben; sonst steht der Grund in
         der Statuszeile."""
         if self.rufz_var.get() and self.style_var.get() == HEAD:
-            announcer.problem(self.status_var,
+            self.option_problem(
                               tr("Der Rufz-Durchgang braucht eine Eingabe – Mitschreiben oder Erst merken."))
             return False
         allowed = self._allowed()
         if not self.all_calls:
             self.pool = []
             if allowed is not None and not (allowed & set(LETTERS) and allowed & set(DIGITS)):
-                announcer.problem(self.status_var,
+                self.option_problem(
                                   tr("Für Rufzeichen braucht der Zeichensatz Buchstaben und eine Ziffer."))
                 return False
             return True
@@ -572,7 +572,7 @@ class CallsignModeFrame(SequenceModeFrame):
                 hint = tr("Weitere Lektionen lernen oder „Nur gelernte Zeichen“ ausschalten.")
             else:
                 hint = tr("Präfix-Filter erweitern.")
-            announcer.problem(self.status_var,
+            self.option_problem(
                               tr("Nur {n} passende Rufzeichen.").format(n=len(self.pool)) + "\n" + hint)
             return False
         return True

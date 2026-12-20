@@ -536,7 +536,6 @@ EN.update({
         "That is also where the next lesson is offered.\n\n"
         "Switch to groups?",
     "Hilfe (F1)": "Help (F1)",
-    "Hilfe": "Help",
     "Morsetrainer {version} · entwickelt von {author} · 73!": "Morsetrainer {version} · developed by {author} · 73!",
     "Morsetrainer {version} · {author} · 73!": "Morsetrainer {version} · {author} · 73!",
     "Heute {minutes} von {goal} Min": "Today {minutes} of {goal} min",
@@ -1157,7 +1156,8 @@ EN.update({
 
 # --- modes/qso_mode.py, modes/qso_quiz.py ---
 EN.update({
-    "Mitschreiben + Abfrage": "Copy + log check",
+    "Notizen + Abfrage": "Notes + log check",
+    "Hilfe ({key})": "Help ({key})",
     "Fortlaufend mittippen": "Type along",
     "Kopfhören + Fragen": "Head copy + questions",
     "Nur hören": "Listen only",
@@ -1200,12 +1200,12 @@ EN.update({
     "Leer.": "Empty.",
     "Stop (F5)": "Stop (F5)",
     "Wiederholung – ": "Replay – ",
-    "Durchgang {n} von {total}": "Transmission {n} of {total}",
+    "Sendung {n} von {total}": "Transmission {n} of {total}",
     "QSO zu Ende – tippe die letzten Zeichen noch ein…": "QSO finished – type the last characters…",
     "Ausgewertet – rot markiert: falsch oder verpasst.": "Evaluated – marked red: wrong or missed.",
-    "Beantworte die Fragen und drück „Prüfen“.": "Answer the questions and press “Check”.",
-    "Ergänze dein Log und drück „Prüfen“.": "Complete your log and press “Check”.",
-    "Trag ein, was du gehört hast, und drück „Prüfen“.": "Enter what you heard and press “Check”.",
+    "Beantworte die Fragen und drück „Prüfen“ (F8).": "Answer the questions and press “Check” (F8).",
+    "Ergänze dein Log und drück „Prüfen“ (F8).": "Complete your log and press “Check” (F8).",
+    "Trag ein, was du gehört hast, und drück „Prüfen“ (F8).": "Enter what you heard and press “Check” (F8).",
     "QSO beendet.": "QSO finished.",
     "Gestoppt. ": "Stopped. ",
     "   (gleichzeitig: {calls})": "   (at the same time: {calls})",
@@ -1451,8 +1451,8 @@ EN.update({
         "format change, and a damaged journal is no longer lost. Everything else is under Help, Changes.",
     "Durchgang beendet: {correct} von {total} Zeichen richtig ({share} %).":
         "Run finished: {correct} of {total} characters correct ({share} %).",
-    "{n} von {need} Zeichen, Ziel {pct} %": "{n} of {need} characters, goal {pct} %",
-    "{n} Zeichen, {share} % richtig (Ziel {pct} %)": "{n} characters, {share} % correct (goal {pct} %)",
+    "{n} von {need} Zeichen, Ziel {pct} %, dann Gruppen": "{n} of {need} characters, goal {pct} %, then Groups",
+    "{n} Zeichen, {share} % richtig (Ziel {pct} %), dann Gruppen": "{n} characters, {share} % correct (goal {pct} %), then Groups",
     "≈ {cpm} ZpM effektiv": "≈ {cpm} CPM effective",
     "Wiederholen (Leertaste)": "Repeat (space bar)",
     "Bereit. Start mit F10.": "Ready. Start with F10.",
@@ -1851,7 +1851,6 @@ EN.update({
         "Participants find the session with “Search” or enter the address. The first time, the Windows "
         "firewall may ask – allow it for private networks.",
     "Übung": "Exercise",
-    "Übung und Optionen": "Exercise and options",
     "Anzahl Sequenzen:": "Number of sequences:",
     "(0 = bis Stop)": "(0 = until Stop)",
     "Antwortzeit:": "Answer time:",

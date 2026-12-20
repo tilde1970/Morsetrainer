@@ -131,13 +131,22 @@ class DailyModeMixin:
                 self.start_button.focus_set()
         self.set_options_visible(not running and not self.daily_minutes)
 
+    def option_problem(self, message: str) -> None:
+        """Meldung zu einer Einstellung: dafür die Optionen aufklappen."""
+        if self.options_fold is not None:
+            self.options_fold.open()
+        announcer.problem(self.status_var, message)
+
     def set_options_visible(self, visible: bool) -> None:
         """Einstellungskarte aus- und an derselben Stelle wieder einblenden."""
         card = self.options_card
         if card is None:
             return
-        if self.options_fold is not None:
-            self.options_fold.button.state(["!disabled"] if visible else ["disabled"])
+        fold = self.options_fold
+        if fold is not None:
+            fold.set_auto(not visible)
+            fold.button.state(["disabled"] if self.daily_minutes and not visible else ["!disabled"])
+            return
         if not visible and card.winfo_manager() == "pack":
             siblings = card.master.pack_slaves()
             index = siblings.index(card)

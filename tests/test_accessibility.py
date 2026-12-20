@@ -1501,7 +1501,7 @@ class KeyboardTest(AppTestCase):
             self.assertEqual(counts(words_mode), expected, content)
         qso = self.mode("QSO")
         for label, todo in (("Fortlaufend mittippen", "sofort tippen"), ("Kopfhören + Fragen", "Nur zuhören"),
-                            ("Nur hören", "F7"), ("Mitschreiben + Abfrage", "Felder ausfüllen")):
+                            ("Nur hören", "F7"), ("Notizen + Abfrage", "Felder ausfüllen")):
             qso.eval_var.set(label)
             self.assertIn(todo, qso.eval_hint_var.get(), label)
         self.assertEqual(counts(qso), "Diplome und Übungszeit")

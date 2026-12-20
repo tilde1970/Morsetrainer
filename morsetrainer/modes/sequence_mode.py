@@ -493,10 +493,10 @@ class SequenceModeFrame(DailyModeMixin):
             minutes = 0 if self._fixed_options() else self.duration_var.get()  # sonst ausgeblendet
             wpm, freq = self.wpm_var.get(), self.freq_var.get()
         except tk.TclError:
-            announcer.problem(self.status_var, tr("Ungültige Dauer, Geschwindigkeit oder Tonhöhe!"))
+            self.option_problem(tr("Ungültige Dauer, Geschwindigkeit oder Tonhöhe!"))
             return
         if minutes < 0:
-            announcer.problem(self.status_var, tr("Ungültige Dauer!"))
+            self.option_problem(tr("Ungültige Dauer!"))
             return
         self.deadline = time.time() + minutes * 60 if minutes and not self._fixed_run() else None
         if self.daily_minutes and not self._fixed_run():
