@@ -51,6 +51,7 @@ from morsetrainer.core.morse import (
 from morsetrainer.core.stats import LATENCY_CAP_S, SessionStats
 from morsetrainer.core.storage import is_key, open_with_system
 from morsetrainer.core.weighting import CharPicker
+from morsetrainer.core.words import sendable
 from morsetrainer.i18n import N_, number, tr
 from morsetrainer.modes.content import PLAIN_TEXT, ItemSource, qso_sections
 from morsetrainer.modes.sequence_mode import HISTORY_LEN
@@ -304,6 +305,7 @@ class NetworkModeFrame:
             "dieselbe Sequenz über den eigenen Kopfhörer und tippen mit. Übertragen wird nur Text, der "
             "Ton entsteht auf jedem Rechner selbst.")).pack(anchor="w", padx=10, pady=(8, 2))
 
+        self.counts_var = tk.StringVar(value="")
         role = ttk.Frame(parent)
         role.pack(fill="x", padx=10, pady=(6, 0))
         ttk.Label(role, text=tr("Ich bin:")).pack(side="left", padx=(0, 6))
@@ -321,6 +323,14 @@ class NetworkModeFrame:
         self.trainee_frame = ttk.Frame(parent)
         self._build_trainer(self.trainer_frame)
         self._build_trainee(self.trainee_frame)
+        for frame, text in (
+                (self.trainer_frame, tr("Tempo und Zeichen stellst du oben in der Kopfleiste ein.")),
+                (self.trainee_frame, tr("Der Trainer startet, du hörst mit und tippst. Bei „Am Stück“ tippst du "
+                                        "ohne Enter durch. Flüssig ist eine Antwort, wenn sie beim ersten Hören "
+                                        "innerhalb von 1,5 s plus 0,6 s je Zeichen nach dem Ton richtig ist."))):
+            theme.hint(frame, text=text, wrap=560).pack(anchor="w", padx=10, pady=(4, 0),
+                                                        before=frame.pack_slaves()[0])
+        self.counts_label = theme.counts_line(parent, self.counts_var)
 
     def _build_trainer(self, parent):
         """Baut die Ansicht des Trainers: Sitzung, Inhalt und Ablauf, Knöpfe für
@@ -353,7 +363,7 @@ class NetworkModeFrame:
             var.trace_add("write", lambda *_, v=var, l=label, p=pad: (
                 l.pack(anchor="w", pady=p, before=hint) if v.get() else l.pack_forget()))
 
-        options = theme.card(parent, tr("Übung"))
+        options = self.fold_card = theme.card(parent, tr("Übung und Optionen"))
         content = ttk.Frame(options)
         content.pack(fill="x", pady=1)
         ttk.Label(content, text=tr("Inhalt:")).pack(side="left", padx=(0, 4))
@@ -367,23 +377,28 @@ class NetworkModeFrame:
 
         count = ttk.Frame(options)
         count.pack(fill="x", pady=1)
-        self.count_label = ttk.Label(count, text=tr("Anzahl Sequenzen:"))
+        self.count_box = ttk.Frame(count)
+        self.count_box.pack(side="left")
+        self.count_label = ttk.Label(self.count_box, text=tr("Anzahl Sequenzen:"))
         self.count_label.pack(side="left", padx=(0, 4))
         self.count_var = tk.IntVar(value=DEFAULT_COUNT)
-        self.count_spin = ttk.Spinbox(count, from_=COUNT_RANGE[0], to=COUNT_RANGE[1], textvariable=self.count_var,
+        self.count_spin = ttk.Spinbox(self.count_box, from_=COUNT_RANGE[0], to=COUNT_RANGE[1], textvariable=self.count_var,
                                       width=4)
         self.count_spin.pack(side="left")
-        theme.hint(count, text=tr("(0 = bis Stop)")).pack(side="left", padx=(4, 16))
-        ttk.Label(count, text=tr("Antwortzeit:")).pack(side="left", padx=(0, 4))
+        theme.hint(self.count_box, text=tr("(0 = bis Stop)")).pack(side="left", padx=(4, 16))
+        self.answer_box = ttk.Frame(count)
+        self.answer_box.pack(side="left")
+        ttk.Label(self.answer_box, text=tr("Antwortzeit:")).pack(side="left", padx=(0, 4))
         self.answer_var = tk.IntVar(value=DEFAULT_ANSWER_S)
-        self.answer_spin = ttk.Spinbox(count, from_=ANSWER_RANGE[0], to=ANSWER_RANGE[1],
+        self.answer_spin = ttk.Spinbox(self.answer_box, from_=ANSWER_RANGE[0], to=ANSWER_RANGE[1],
                                        textvariable=self.answer_var, width=4)
         self.answer_spin.pack(side="left")
-        ttk.Label(count, text=tr("s nach dem Ton")).pack(side="left", padx=(4, 0))
-        theme.hint(options, wrap=540, text=tr(
+        ttk.Label(self.answer_box, text=tr("s nach dem Ton")).pack(side="left", padx=(4, 0))
+        self.answer_hint = theme.hint(options, wrap=540, text=tr(
             "Die Antwortzeit ist die harte Grenze. Als flüssig zählt eine richtige Antwort nur beim ersten "
             "Hören und innerhalb von 1,5 s plus 0,6 s je Zeichen nach dem Ton – wer länger braucht, zählt "
-            "vermutlich mit.")).pack(anchor="w", pady=(0, 2))
+            "vermutlich mit."))
+        self.answer_hint.pack(anchor="w", pady=(0, 2))
 
         self.band_var = tk.BooleanVar(value=False)
         self.band_toggle = BandToggle(options, self.band_settings, self.band_var)
@@ -479,8 +494,10 @@ class NetworkModeFrame:
         self.replay_button.pack(side="left", padx=(8, 0))
 
         self.trainer_status_var = tk.StringVar(value=tr("Öffne eine Sitzung, damit sich Teilnehmer anmelden können."))
-        ttk.Label(parent, textvariable=self.trainer_status_var, style="Status.TLabel", wraplength=560,
-                  justify="center").pack(pady=(12, 6))
+        status = ttk.Label(parent, textvariable=self.trainer_status_var, style="Status.TLabel", wraplength=560,
+                           justify="center")
+        status.pack(pady=(12, 6))
+        theme.place_above(options, controls, status)
 
         table = theme.card(parent, tr("Teilnehmer", context="Mehrzahl"))
         head = self.table_head = ttk.Frame(table)
@@ -700,6 +717,10 @@ class NetworkModeFrame:
         self.stats_panel = StatsPanel(parent)
 
     def _show_role(self):
+        # Der Trainer tippt nicht mit: Sein Lauf zählt nur für den Clubabend.
+        self.counts_var.set(tr("Zählt für: Diplom Clubabend (ab 10 Minuten am Tag)") if self.role_var.get() == TRAINER
+                            else tr("Zählt für: Diplome und Übungszeit; Einzelzeichen und Gruppen am Bildschirm "
+                                    "ohne Bandbedingungen auch für die Lernkartei"))
         if self.role_var.get() == TRAINER:
             self.trainee_frame.pack_forget()
             self.trainer_frame.pack(fill="x")
@@ -748,9 +769,15 @@ class NetworkModeFrame:
             self.duration_frame.pack(fill="x", after=self.flow_row)
         else:
             self.duration_frame.pack_forget()
-        for widget in (self.answer_spin, self.auto_check, self.solution_check):
-            widget.config(state="disabled" if paced or continuous else "normal")
-        self.count_spin.config(state="disabled" if continuous else "normal")
+        for widget in (self.count_box, self.answer_box, self.answer_hint, self.auto_check, self.solution_check):
+            widget.pack_forget()
+        if not continuous:
+            self.count_box.pack(side="left")
+        if not paced and not continuous:
+            self.answer_box.pack(side="left")
+            self.answer_hint.pack(anchor="w", pady=(0, 2), before=self.band_toggle.frame)
+            self.auto_check.pack(anchor="w", pady=1, before=self.listen_check)
+            self.solution_check.pack(anchor="w", pady=1, before=self.listen_check)
 
     @property
     def hiding(self) -> bool:
@@ -959,11 +986,26 @@ class NetworkModeFrame:
         if self.server is None:
             return
         kind = CONTENTS.get(self.content_var.get(), "groups")
+        flow = self.flow_var.get()
+
+        def value(variable, limits, used: bool):
+            """Wert eines Felds; ein ausgeblendetes (`used` False) sperrt den
+            Start nicht und gilt notfalls mit seiner unteren Grenze."""
+            try:
+                number = variable.get()
+            except tk.TclError:
+                if used:
+                    raise
+                return limits[0]
+            return number if used or limits[0] <= number <= limits[1] else limits[0]
+
         try:
-            count, self.answer_s = self.count_var.get(), self.answer_var.get()
-            group_len, pause_s = self.group_len_var.get(), self.pause_var.get()
+            count = value(self.count_var, COUNT_RANGE, flow != CONTINUOUS)
+            self.answer_s = value(self.answer_var, ANSWER_RANGE, flow not in (PACED, CONTINUOUS))
+            group_len = self.group_len_var.get()
+            pause_s = value(self.pause_var, PAUSE_RANGE, flow == PACED)
             self.wpm_var.get()
-            duration = self.duration_var.get()
+            duration = value(self.duration_var, net_stream.DURATION_RANGE, flow == CONTINUOUS)
         except tk.TclError:
             announcer.problem(self.trainer_status_var, tr("Ungültige Anzahl, Antwortzeit, Schreibpause oder Gruppenlänge!"))
             return
@@ -979,7 +1021,12 @@ class NetworkModeFrame:
             announcer.problem(self.trainer_status_var, tr("Am Stück geht nicht mit eigenem Text – Gruppen wählen."))
             return
         if kind == "custom":
-            lines = [" ".join(line.upper().split()) for line in self.custom_text.get("1.0", "end").splitlines()]
+            text, dropped = sendable(self.custom_text.get("1.0", "end"))
+            if dropped:
+                announcer.problem(self.trainer_status_var, tr("Nicht morsbar, bitte entfernen: {chars}").format(
+                    chars=" ".join(dropped)))
+                return
+            lines = [" ".join(line.split()) for line in text.splitlines()]
             self.custom_items = [line[:protocol.TEXT_MAX] for line in lines if normalize(line)]
             if not self.custom_items:
                 announcer.problem(self.trainer_status_var, tr("Kein eigener Text – eine Zeile je Sequenz eintragen."))
@@ -1002,6 +1049,8 @@ class NetworkModeFrame:
         for name in self.server.names():
             self.board.add_participant(name)
         self.run_active = True
+        if getattr(self, "options_fold", None):
+            self.options_fold.set_auto(True)  # Platz für die Teilnehmer
         self.band_toggle.set_locked(True)
         self.run_seed = random.randrange(band.SEED_LIMIT)
         self.run_paced = self.flow_var.get() == PACED
@@ -1201,6 +1250,8 @@ class NetworkModeFrame:
         if self.run_continuous:
             self._stop_stream()
         self.run_active = False
+        if getattr(self, "options_fold", None):
+            self.options_fold.set_auto(False)
         self.band_toggle.set_locked(False)
         self.run_token += 1
         if self.server is not None:

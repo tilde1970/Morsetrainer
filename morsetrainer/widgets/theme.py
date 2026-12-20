@@ -257,7 +257,7 @@ def _set_wrap(label, base: int) -> None:
     wrap = scaled(base)
     room = getattr(label, "_mt_room", 0)
     if room >= scaled(MIN_WRAP):
-        wrap = min(wrap, room)
+        wrap = room if _fills_room(label) else min(wrap, room)
     if str(label.cget("wraplength")) != str(wrap):
         label.configure(wraplength=wrap)
 
@@ -271,7 +271,7 @@ def _fit_wrap(label, width: int) -> None:
     try:
         room = width - max(label.winfo_x(), 0) - _right_pad(label) - scaled(WRAP_MARGIN)
         label._mt_room = room
-        full = scaled(label._mt_wrap)
+        full = room if _fills_room(label) else scaled(label._mt_wrap)
         current = int(float(str(label.cget("wraplength"))))
         if label.winfo_reqwidth() > room + scaled(WRAP_MARGIN):
             wrap = max(min(full, room), scaled(MIN_WRAP))
@@ -283,6 +283,31 @@ def _fit_wrap(label, width: int) -> None:
             label.configure(wraplength=wrap)
     except (tk.TclError, ValueError):
         pass
+
+
+def _fills_room(label) -> bool:
+    """Darf `label` den ganzen Platz bis zum rechten Rand nutzen statt an
+    seiner Grundbreite umzubrechen? Nur im Hauptfenster (Dialoge richten ihre
+    Größe nach dem Inhalt), linksbündig und wenn rechts daneben nichts mehr
+    kommt."""
+    if str(label.winfo_toplevel()) != ".":
+        return False
+    # Nicht in umrandeten Kästen: Dort bestimmt der Text die Breite mit, und
+    # Umbruch und Kasten schaukeln sich endlos auf.
+    box = label.master
+    while box is not None:
+        if box.winfo_class() == "TLabelframe":
+            return False
+        box = box.master
+    manager = label.winfo_manager()
+    if manager == "grid":
+        return "w" in str(label.grid_info().get("sticky", ""))
+    if manager != "pack":
+        return False
+    info = label.pack_info()
+    if str(info.get("side")) == "left":
+        return label.master.pack_slaves()[-1] is label
+    return str(info.get("side")) == "top" and (str(info.get("anchor")) == "w" or str(info.get("fill")) in ("x", "both"))
 
 
 def _right_pad(widget) -> int:
@@ -567,7 +592,8 @@ def hint(parent, text=None, textvariable=None, wrap=None, **kwargs) -> ttk.Label
 def fit_wrap(label, wrap: int):
     """`label` bei `wrap` Pixeln (mit der Schriftgröße wachsend) umbrechen,
     aber nie breiter als der Platz im Elternelement – sonst schnitte große
-    Schrift den Text rechts ab. Gibt `label` zurück."""
+    Schrift den Text rechts ab. Im Hauptfenster nutzen linksbündige Texte den
+    ganzen Platz (siehe _fills_room). Gibt `label` zurück."""
     label.configure(wraplength=scaled(wrap))
     label._mt_wrap = wrap
     label.master.bind("<Configure>", lambda e: _fit_wrap(label, e.width), add="+")
@@ -677,6 +703,41 @@ def _scale_trees(widget) -> None:
         if getattr(child, "_mt_columns", None) is not None:
             _size_columns(child)
         _scale_trees(child)
+
+
+def counts_line(parent, variable, padx=10, after=None):
+    """Zeile „Zählt für: …“ eines Übungsreiters, über der Erklärung: unter der
+    Zeile „Inhalt:“ (`after`), sonst ganz oben. Erst aufrufen, wenn der Reiter
+    gebaut ist."""
+    label = hint(parent, textvariable=variable, wrap=560)
+    where = {"after": after} if after else {"before": parent.pack_slaves()[0]}
+    label.pack(anchor="w", padx=padx, pady=(4, 0), **where)
+    return label
+
+
+def place_above(anchor, *widgets) -> None:
+    """Schon gepackte `widgets` in dieser Reihenfolge über `anchor` stellen,
+    auch in der Tab-Reihenfolge (Startzeile über den Optionen)."""
+    for widget in widgets:
+        widget.pack_configure(before=anchor)
+        widget.lower(anchor)
+
+
+def pack_when_filled(widget, *variables) -> None:
+    """`widget` (letztes in seinem Rahmen) nur zeigen, solange eine der
+    `variables` Text hat: Leer nähme es nur Platz weg."""
+    info = widget.pack_info()
+    info.pop("in", None)
+
+    def update(*_):
+        if not any(variable.get() for variable in variables):
+            widget.pack_forget()
+        elif not widget.winfo_manager():
+            widget.pack(**info)
+
+    for variable in variables:
+        variable.trace_add("write", update)
+    update()
 
 
 def card(parent, text: str, **pack) -> ttk.LabelFrame:

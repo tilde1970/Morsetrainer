@@ -1442,6 +1442,75 @@ class ContinuousNumbersTest(AppTestCase):
         self.assertNotIn("Bedeutung", c.diff_var.get())
 
 
+class ListenOnlyTest(AppTestCase):
+    """Am Stück: nur zuhören, eigener Text, Wortpause, Tagesübung."""
+
+    def _run(self, c):
+        import contextlib
+
+        class FakeStream:
+            latency = 0.0
+
+            def write(self, block):
+                pass
+
+        with mock.patch.object(continuous_mode.audio, "output_stream",
+                               lambda: contextlib.nullcontext(FakeStream())), \
+                mock.patch.object(continuous_mode.audio, "play_quietly", lambda *_: None):
+            c.start()
+            c.play_thread.join(timeout=10)
+            c.stop()
+
+    def test_listen_only_keeps_no_statistics_and_reveals_text(self):
+        c = self.mode("Kontinuierlich")
+        c.restore_settings({"content": "custom", "own_text": "um mr", "listen": True, "repeat": True})
+        self._run(c)
+        self.assertIsNone(c.session_stats)
+        self.assertEqual(c.heard_text(), "UM MR")
+        self.assertEqual([e["char"] for e in c.sent_log], list("UMUMMRMR"))
+        c.on_function_key("F7")
+        self.assertEqual(c.reveal_text.get("1.0", "end").strip(), "UM MR")
+
+    def test_typed_own_text_is_evaluated_without_repeat(self):
+        c = self.mode("Kontinuierlich")
+        c.restore_settings({"content": "custom", "own_text": "um mr", "repeat": True, "gap": 3})
+        self._run(c)
+        self.assertEqual([e["char"] for e in c.sent_log], list("UMMR"))
+        self.assertEqual(c.gap_factor, 3)
+
+    def test_random_characters_keep_the_normal_gap(self):
+        c = self.mode("Kontinuierlich")
+        c.restore_settings({"content": "chars", "gap": 3, "listen": True})
+        c.duration_var.set(0)
+        with mock.patch.object(continuous_mode.audio, "output_stream", side_effect=OSError), \
+                mock.patch.object(continuous_mode.audio, "play_quietly", lambda *_: None):
+            with mock.patch("threading.Thread.start"):
+                c.start()
+        self.assertEqual(c.gap_factor, 1)
+        c.running = False
+
+    def test_daily_practice_ignores_listening_and_gap(self):
+        c = self.mode("Kontinuierlich")
+        c.restore_settings({"listen": True, "gap": 2})
+        c.daily_configure(2, content="chars", group_len=5)
+        self.assertEqual((c.settings()["listen"], c.settings()["gap"]), (False, 1))
+        c.daily_release()
+        self.assertEqual((c.settings()["listen"], c.settings()["gap"]), (True, 2))
+        q = self.mode("QSO")
+        q.restore_settings({"gap": 3})
+        q.daily_configure(2)
+        self.assertEqual(q.settings()["gap"], 1)
+        q.daily_release()
+        self.assertEqual(q.settings()["gap"], 3)
+
+
+    def test_own_text_hint_wraps_to_the_card(self):
+        """In einem eigenen Rahmen ohne feste Breite schaukelten sich Umbruch und Breite
+        bei verdecktem Reiter endlos auf (nur bei bestimmten Fenstergrößen)."""
+        c = self.mode("Kontinuierlich")
+        self.assertIs(c.own_hint.master, c.options_card)
+
+
 class SequenceBandTest(AppTestCase):
     def test_start_and_end_signs_carry_the_band_conditions(self):
         from morsetrainer.core import band
@@ -1654,9 +1723,9 @@ class QsoHeadCopyTest(AppTestCase):
         from morsetrainer.core import qso_text
         q = self.mode("QSO")
         self.assertEqual(q.length_var.get(), "Kurz")
-        self.assertEqual(str(q.pileup_combo["state"]), "disabled")  # normales QSO
+        self.assertEqual(q.pileup_row.winfo_manager(), "")  # normales QSO: ausgeblendet
         q.kind_var.set(qso_text.QSO_TYPES["cqww"])
-        self.assertEqual(str(q.pileup_combo["state"]), "readonly")
+        self.assertEqual(q.pileup_row.winfo_manager(), "grid")
         self.assertEqual(q.pileup_var.get(), "aus")
         self.assertIn("Min.", q.length_hint_var.get())
 
@@ -2440,7 +2509,7 @@ class UsabilityTest(AppTestCase):
     def test_focus_leaves_the_hidden_card(self):
         group = self.mode("Gruppen")
         self.app.show_mode("Gruppen")
-        spin = next(w for w in group.options_card.winfo_children()[-1].winfo_children()
+        spin = next(w for w in group.duration_fields.winfo_children()
                     if isinstance(w, ttk.Spinbox))
         spin.focus_force()
         self.root.update()
@@ -2726,6 +2795,32 @@ class UsabilityTest(AppTestCase):
         room = 400 - hint.winfo_x() - 10 - theme.scaled(theme.WRAP_MARGIN)
         self.assertEqual(int(float(str(hint.cget("wraplength")))), room)  # ab seinem Anfang, ohne rechten Rand
 
+    def test_hint_uses_the_whole_width_of_the_main_window(self):
+        row = ttk.Frame(self.root)
+        row.pack(fill="x")
+        hint = theme.hint(row, text="Ein langer Hinweis " * 20, wrap=300)
+        hint.pack(anchor="w")
+        self.root.update_idletasks()
+        theme._fit_wrap(hint, 900)
+        self.assertEqual(int(float(str(hint.cget("wraplength")))), 900 - theme.scaled(theme.WRAP_MARGIN))
+
+    def test_numbers_one_by_one(self):
+        words_mode = self.mode("Wörter")
+        words_mode.charset_var.set("KM0123456789")
+        words_mode.content_var.set("Zahlen")
+        self.assertTrue(words_mode._validate_settings())
+        words_mode._setup_pickers(False)
+        sent = words_mode._generate_sequence()
+        self.assertLessEqual(set(sent), set("KM0123456789"))
+        self.assertTrue(words_mode._explain(sent))
+        groups = self.mode("Gruppen")
+        groups.digits_var.set(True)
+        self.assertTrue(groups._validate_settings())
+        self.assertEqual((groups.charset, groups.koch_progress), ("0123456789", False))
+        groups.digits_var.set(False)
+        self.assertTrue(groups._validate_settings())
+        self.assertTrue(groups.koch_progress)
+
     def test_header_collapses_at_200_percent(self):
         self.tall_screen()
         app = self.app
@@ -2846,16 +2941,40 @@ class UsabilityFixesTest(AppTestCase):
         self.app._lesson_field_left()
         self.assertEqual(self.app.lesson_var.get(), koch.MAX_LESSON)
 
+    def one_by_one_hint(self, title):
+        """Erklärtext der App unter „Zählt für: …“, leer bei Wörtern und Rufzeichen."""
+        if title not in app_module.ONE_BY_ONE_HINTS:
+            return ""
+        label = self.mode(title).counts_label
+        slaves = label.master.pack_slaves()
+        return str(slaves[slaves.index(label) + 1].cget("text"))
+
     def test_one_by_one_hint_follows_the_content(self):
         hints = {}
         for title in ("Einzelzeichen", "Gruppen", "Wörter", "Rufzeichen"):
             self.app.one_by_one_var.set(title)
             self.app._show_one_by_one()
-            hints[title] = self.app.one_by_one_hint_var.get()
+            hints[title] = self.one_by_one_hint(title)
         self.assertIn("Eins nach dem anderen", hints["Einzelzeichen"])
         self.assertIn("Mehrere Zeichen", hints["Gruppen"])
         self.assertEqual(hints["Wörter"], "")
         self.assertEqual(hints["Rufzeichen"], "")
+
+    def test_group_hint_does_not_mention_copying_when_head_copying(self):
+        mode = self.mode("Gruppen")
+        mode.style_var.set("head")
+        self.assertNotIn("mitschreiben", self.one_by_one_hint("Gruppen"))
+        mode.style_var.set("copy")
+        self.assertIn("Am Stück", self.one_by_one_hint("Gruppen"))
+
+    def test_ending_sentence_is_left_out_in_the_daily_exercise(self):
+        for title in ("Einzelzeichen", "Gruppen"):
+            mode = self.mode(title)
+            self.assertIn("F5 oder Esc", str(mode.end_hint_label.cget("text")), title)
+            mode.daily_configure(1)
+            self.assertNotIn("F5 oder Esc", str(mode.end_hint_label.cget("text")), title)
+            mode.daily_release()
+            self.assertIn("F5 oder Esc", str(mode.end_hint_label.cget("text")), title)
 
     def test_input_style_is_explained(self):
         mode = self.mode("Gruppen")

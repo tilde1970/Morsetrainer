@@ -604,10 +604,10 @@ EN.update({
     "Reiter „Am Stück“.":
         "One at a time: listen, answer, the next one. To copy continuously without pauses: "
         "“Non-stop” tab.",
-    "Mehrere Zeichen hintereinander hören, dann abtippen. Ohne Pause fortlaufend "
-    "mitschreiben: Reiter „Am Stück“.":
-        "Listen to several characters in a row, then type them. To copy continuously without pauses: "
-        "“Non-stop” tab.",
+    "Mehrere Zeichen hintereinander hören und als Gruppe beantworten, wie unter „Eingabe“ "
+    "gewählt. Ohne Pause fortlaufend mitschreiben: Reiter „Am Stück“.":
+        "Listen to several characters in a row and answer them as a group, the way chosen under "
+        "“Input”. To copy continuously without pauses: “Non-stop” tab.",
     "Schon während des Tons tippen; mit so vielen Zeichen wie gesendet ist die Antwort fertig. "
     "Die Rücktaste korrigiert, solange noch ein Zeichen fehlt.":
         "Type while the tone plays; with as many characters as were sent, the answer is complete. "
@@ -719,8 +719,9 @@ EN.update({
     "Noch einmal {key} beendet die Tagesübung.": "Press {key} again to end the daily practice.",
     "Noch einmal {key} beendet die Tagesübung und das Programm.":
         "Press {key} again to end the daily practice and quit the program.",
-    "{star} Stern, ✓ frei geübt, – nicht geübt, ○ heute offen, · noch nicht dran":
-        "{star} star, ✓ practised freely, – not practised, ○ today open, · still to come",
+    "{star} Stern, ✓ frei geübt, – nicht geübt, dick umrandet: heute":
+        "{star} star, ✓ practised freely, – not practised, thick border: today",
+    "heute": "today",
     "Mo": "Mon", "Di": "Tue", "Mi": "Wed", "Do": "Thu", "Fr": "Fri", "Sa": "Sat", "So": "Sun",
     "Wochenziel erreicht: {stars} {star}": "Weekly goal reached: {stars} {star}",
     "{stars} {star} diese Woche, Ziel {goal}": "{stars} {star} this week, goal {goal}",
@@ -1523,9 +1524,9 @@ EN.update({
 # --- modes/word_mode.py ---
 EN.update({
     "Es kommen CW-Abkürzungen, Q-Gruppen und Wörter aus QSOs, unter „Art“ auch ganze "
-    "Wendungen – nur solche, die aus den Zeichen oben bestehen. Mit jeder Koch-Lektion werden es mehr.":
+    "Wendungen und Zahlen – nur, was aus den Zeichen oben besteht. Mit jeder Koch-Lektion werden es mehr.":
         "You get CW abbreviations, Q codes and words from QSOs, under “Type” also whole "
-        "phrases – only those made of the characters above. Every Koch lesson adds more.",
+        "phrases and numbers – only what is made of the characters above. Every Koch lesson adds more.",
     "Eigene Wörter bearbeiten": "Edit own words",
     "Mit dem aktuellen Zeichensatz: {count} von {total} Wörtern": "With the current character set: {count} of {total} words",
     " (davon {n} eigene)": " ({n} of them your own)",
@@ -1573,18 +1574,10 @@ EN.update({
 
 # --- modes/callsign_mode.py ---
 EN.update({
-    "Es werden echte Rufzeichen aus der Super-Check-Partial-Liste gesendet "
-    "(aktive Contest-Stationen weltweit). Mit dem Präfix-Filter kannst du dich "
-    "auf bestimmte Länder beschränken, z. B. „DL DK DJ DO“ (Textanfang: „G“ "
-    "umfasst auch GM, GW …).":
-        "Real callsigns from the Super Check Partial list are sent "
-        "(active contest stations worldwide). With the prefix filter you can limit "
-        "them to certain countries, e.g. “K W N” (start of text: “G” also covers GM, GW …).",
     "Präfix-Filter:": "Prefix filter:",
     "(leer = alle)": "(empty = all)",
     "Nur gelernte Zeichen (Zeichensatz oben)": "Only learned characters (character set above)",
     "Anhänge und Gast-Präfixe (/P, /M, OE/…, gelegentlich)": "Suffixes and guest prefixes (/P, /M, OE/…, occasionally)",
-    "Rufz-Durchgang: {n} Rufzeichen, je ein Versuch, Punkte": "RufZ run: {n} callsigns, one attempt each, score",
     "▶ Verpasste nachhören (F6)": "▶ Replay missed (F6)",
     "▶ Verpasste nachhören ({n}, F6)": "▶ Replay missed ({n}, F6)",
     "Liste: {n} Rufzeichen": "List: {n} callsigns",
@@ -1694,13 +1687,15 @@ EN.update({
     "{correct} von {total} Gruppen richtig, {share:.0%} der Zeichen":
         "{correct} of {total} groups correct, {share:.0%} of the characters",
     "Der Ton läuft durch, ohne auf dich zu warten. Tippe mit, was du erkennst "
-    "– auch wenn du mal hinterherhinkst. Auswertung erfolgt beim Stoppen. "
-    "F5 startet und stoppt, Esc stoppt.":
+    "– auch wenn du mal hinterherhinkst. Jede Taste zählt sofort, Korrigieren geht nicht: "
+    "Unklares auslassen und beim nächsten Zeichen weitermachen. Leerzeichen und Enter "
+    "braucht es nicht. Auswertung erfolgt beim Stoppen. F5 startet und stoppt, Esc stoppt.":
         "The audio keeps running without waiting for you. Type what you recognise "
-        "– even if you fall behind. Evaluation happens when you stop. "
+        "– even if you fall behind. Every key counts at once, there is no correcting: skip what "
+        "was unclear and go on with the next character. No space or Enter needed. "
+        "Evaluation happens when you stop. "
         "F5 starts and stops, Esc stops.",
     "Inhalt:": "Content:",
-    "(Klartext zählt nicht für die Lektion)": "(plain text does not count for the lesson)",
     "Gruppen zu": "Groups of",
     "Einheit|Zeichen": "characters",
     "(mit Wortpause dazwischen; 0 = durchgehend)": "(with a word gap in between; 0 = continuous)",
@@ -1790,12 +1785,14 @@ EN.update({
     "Austausch: TU + loggen). Call nach dem Austausch korrigiert: Enter sendet „Call TU“ "
     "und loggt. Call mit „?“ (z. B. DL1? oder DL?ABC) fragt nur nach. "
     "Achtung: Anrufer antworten manchmal auch auf ein fast richtiges Call. "
-    "Esc bricht ab, Leertaste wechselt das Feld.":
+    "Esc stoppt deine Sendung, F10 beendet den Contest, Leertaste wechselt das Feld. "
+    "Ins Feld „Austausch“ gehört nur sein Austausch, ohne 5NN (z. B. 14).":
         "Enter sends the next appropriate message (empty: CQ, with call: exchange, with "
         "exchange: TU + log). Call corrected after the exchange: Enter sends “Call TU” "
         "and logs. A call with “?” (e.g. DL1? or DL?ABC) only asks. "
         "Note: callers sometimes answer to an almost correct call too. "
-        "Esc aborts, space bar switches the field.",
+        "Esc stops your transmission, F10 ends the contest, space bar switches the field. "
+        "The “Exchange” field takes only their exchange, without 5NN (e.g. 14).",
     "Nr": "No.",
     "Ergebnis": "Result",
     "laufende Nummer (automatisch)": "serial number (automatic)",
@@ -1854,6 +1851,7 @@ EN.update({
         "Participants find the session with “Search” or enter the address. The first time, the Windows "
         "firewall may ask – allow it for private networks.",
     "Übung": "Exercise",
+    "Übung und Optionen": "Exercise and options",
     "Anzahl Sequenzen:": "Number of sequences:",
     "(0 = bis Stop)": "(0 = until Stop)",
     "Antwortzeit:": "Answer time:",
@@ -2253,4 +2251,73 @@ EN.update({
         "the ear, which hears CW like a filter of about 50 Hz, it is roughly 16 dB more. Below 400 Hz pitch "
         "the signal is a little quieter; the level buttons then set less noise so the level stays equally "
         "hard. After changing the pitch, choose the level again.",
+})
+
+# --- Eigener Text, Nur zuhören, Wortpause ---
+EN.update({
+    "Eigener Text": "Own text",
+    "Wortpause:": "Word gap:",
+    "▸ Optionen einblenden": "▸ Show options",
+    "▾ Optionen ausblenden": "▾ Hide options",
+    "Optionen eingeklappt.": "Options collapsed.",
+    "Optionen aufgeklappt.": "Options expanded.",
+    "Der Text wird einmal der Reihe nach gesendet, dann ist Schluss, spätestens nach der eingestellten Dauer.":
+        "The text is sent once from start to end, then it stops, at the latest after the set duration.",
+    "Tippe genau, was du hörst, auch 5NN, T und Punkt.": "Type exactly what you hear, including 5NN, T and the period.",
+    "Tempo und Zeichen stellst du oben in der Kopfleiste ein.": "Set speed and characters in the header above.",
+    "Der Trainer startet, du hörst mit und tippst. Bei „Am Stück“ tippst du ohne Enter durch. Flüssig ist eine Antwort, wenn sie beim ersten Hören innerhalb von 1,5 s plus 0,6 s je Zeichen nach dem Ton richtig ist.":
+        "The instructor starts, you listen and type. With “Non-stop” you type on without Enter. An answer is fluent if it is correct at the first hearing within 1.5 s plus 0.6 s per character after the audio.",
+    "Du hörst Rufzeichen. Ist die Contest-Liste geladen (Knopf unten), sind es echte, sonst erfundene. Mit dem Präfix-Filter beschränkst du sie auf Länder, z. B. „DL DK“.":
+        "You hear callsigns. With the contest list loaded (button below) they are real, otherwise made up. The prefix filter limits them to countries, e.g. “DL DK”.",
+    "Weiter geht es von selbst. F5 oder Esc beendet und zeigt das Ergebnis.":
+        "It carries on by itself. F5 or Esc ends it and shows the result.",
+    "Mitschreiben, was du hörst. Nach dem QSO die Felder ausfüllen (Tab) und mit F8 prüfen.":
+        "Note down what you hear. After the QSO fill in the fields (Tab) and check with F8.",
+    "Jedes Zeichen sofort tippen, auch = und +. Leerzeichen und Enter braucht es nicht. Ausgewertet wird am Ende.":
+        "Type every character at once, including = and +. No space or Enter needed. The result comes at the end.",
+    "Nur zuhören. Danach Fragen zum Inhalt beantworten und mit F8 prüfen.":
+        "Just listen. Then answer questions about the content and check with F8.",
+    "Zuhören. F7 zeigt den Text.": "Listen. F7 shows the text.",
+    "Rufzeichen und Austausch schon während des Hörens ins Log eintragen, mit F8 prüfen.":
+        "Enter callsigns and exchanges into the log while listening, check with F8.",
+    "Nächste Lektion: ab 50 Zeichen mit 90 % richtig, auf Anhieb und zügig.":
+        "Next lesson: from 50 characters with 90 % correct, at the first attempt and fast enough.",
+    "Nächste Lektion: ab 50 Zeichen mit 90 % richtig.": "Next lesson: from 50 characters with 90 % correct.",
+    "Mehrere Zeichen hintereinander hören und im Kopf behalten.":
+        "Listen to several characters in a row and keep them in your head.",
+    "Eigener Text:": "Own text:",
+    "Zurücklehnen und zuhören. F7 zeigt den Text, F5 startet und stoppt, Esc stoppt.":
+        "Sit back and listen. F7 shows the text, F5 starts and stops, Esc stops.",
+    "Rufz-Durchgang: {n} Rufzeichen, je ein Versuch, Tempo wächst mit, Punkte":
+        "Rufz run: {n} callsigns, one attempt each, speed adapts, points",
+    "Zählt für: Diplom Clubabend (ab 10 Minuten am Tag)": "Counts for: club night award (from 10 minutes a day)",
+    "Zählt für: Diplome und Übungszeit; Einzelzeichen und Gruppen am Bildschirm ohne Bandbedingungen auch für die Lernkartei":
+        "Counts for: awards and practice time; single characters and groups on screen without band conditions also for the review cards",
+    "Zählt für: Lernkartei, Diplome und Übungszeit": "Counts for: review cards, awards and practice time",
+    "Zählt für: Übungszeit": "Counts for: practice time",
+    "Zählt für: Diplome und Übungszeit": "Counts for: awards and practice time",
+    "Zählt für: Lektion, Diplome und Übungszeit": "Counts for: lesson, awards and practice time",
+    "Zählt für: Lektion, Lernkartei, Diplome und Übungszeit":
+        "Counts for: lesson, review cards, awards and practice time",
+    "Nur Ziffern": "Digits only",
+    "Zahlen wie Rapport, Zone oder Frequenz aus den gelernten Ziffern":
+        "Numbers such as report, zone or frequency from the digits you have learned",
+    "Zufallsziffern in Gruppen statt üblicher Zahlen": "Random digits in groups instead of common numbers",
+    "Wortpause": "Word gap",
+    "Nur zuhören (nichts tippen, keine Wertung)": "Listen only (nothing to type, no scoring)",
+    "Jedes Wort zweimal (nur beim Zuhören)": "Every word twice (listen only)",
+    "Gehörter Text": "Text you heard",
+    "Datei laden…": "Load file…",
+    "Umlaute und ß werden als AE, OE, UE und SS gesendet; nicht morsbare Zeichen fallen weg.":
+        "Umlauts and ß are sent as AE, OE, UE and SS; characters without a Morse code are left out.",
+    "Datei lässt sich nicht lesen: {error}": "Cannot read the file: {error}",
+    "Geladen: {n} Wörter": "Loaded: {n} words",
+    "Läuft – höre zu…": "Running – listen…",
+    "Noch nicht gelernt: {chars}": "Not learned yet: {chars}",
+    "Text zu Ende – Durchgang ausgewertet.": "End of text – run evaluated.",
+    "Text zu Ende – tippe die letzten Zeichen noch ein…": "End of text – type the last characters…",
+    "Nur zuhören: keine Auswertung.": "Listen only: no evaluation.",
+    "Fertig. F7 zeigt den Text.": "Done. F7 shows the text.",
+    "Kein eigener Text – eintragen oder aus einer Datei laden.": "No text of your own – type it in or load a file.",
+    "Nicht morsbar, bitte entfernen: {chars}": "No Morse code, please remove: {chars}",
 })

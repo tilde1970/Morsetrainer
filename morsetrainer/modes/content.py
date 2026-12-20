@@ -99,10 +99,10 @@ class ItemSource:
     hintereinander.
 
     Arten: chars, groups, words, phrases, calls, numbers (Zahlen wie Rapport,
-    Zone, Frequenz mit ihrer Bedeutung) und qso (Klartext eines normalen
+    Zone, Frequenz mit ihrer Bedeutung), digits (Gruppen aus Zufallsziffern) und qso (Klartext eines normalen
     QSOs, Wort für Wort; braucht alle Buchstaben und Ziffern)."""
 
-    def __init__(self, kind: str, charset: str, group_len: int = 5, weighted: bool = False):
+    def __init__(self, kind: str, charset: str, group_len: int = 5, weighted: bool = False, text: str = ""):
         self.kind = kind
         self.charset = charset
         self.group_len = group_len
@@ -110,7 +110,13 @@ class ItemSource:
         self.last = None
         self.items = []
         self.meanings = {}
-        if kind == "words":
+        if kind == "custom":
+            self.items = words.sendable(text)[0].split()
+            self.position = 0
+        elif kind == "digits":
+            digits = "".join(ch for ch in charset if ch.isdigit())
+            self.picker = CharPicker(digits or charset, weighted)
+        elif kind == "words":
             all_words, _, _ = words.load_words()
             self.items = words.words_for_charset(charset, all_words)
             self.meanings = all_words
@@ -147,7 +153,9 @@ class ItemSource:
             if not (set(self.charset) & set("0123456789")):
                 return tr("Rufzeichen brauchen eine Ziffer im Zeichensatz (ab Koch-Lektion 23).")
             return tr("Zu wenige Rufzeichen mit diesen Zeichen (callsigns.scp fehlt oder Zeichensatz zu klein).")
-        if self.kind == "numbers" and sum(ch.isdigit() for ch in self.charset) < MIN_NUMBER_DIGITS:
+        if self.kind == "custom" and not self.items:
+            return tr("Kein eigener Text – eintragen oder aus einer Datei laden.")
+        if self.kind in ("numbers", "digits") and sum(ch.isdigit() for ch in self.charset) < MIN_NUMBER_DIGITS:
             first = first_lesson_with_digits()
             when = tr(" – genug gibt es ab Koch-Lektion {lesson}").format(lesson=first) if first else ""
             return tr("Zahlen brauchen mindestens vier Ziffern im Zeichensatz") + when + "."
@@ -162,7 +170,13 @@ class ItemSource:
 
     def next(self):
         """Nächster Eintrag als (Text, Bedeutung); Wörter, Wendungen und Rufzeichen
-        nicht zweimal hintereinander."""
+        nicht zweimal hintereinander. Eigener Text kommt Wort für Wort der Reihe
+        nach; an seinem Ende ist der Text None."""
+        if self.kind == "custom":
+            if self.position >= len(self.items):
+                return None, ""
+            self.position += 1
+            return self.items[self.position - 1], ""
         if self.kind == "numbers":
             text = meaning = ""
             for _ in range(20):
@@ -171,7 +185,7 @@ class ItemSource:
                     break
             self.last = text
             return text, meaning
-        if self.kind in ("qso", "chars", "groups"):
+        if self.kind in ("qso", "chars", "groups", "digits"):
             # Klartext: Wiederholungen gehören dazu; Zufallszeichen: bei
             # kleinem Zeichensatz stünde sonst die Antwort fest (K M K M …).
             text = self._draw()
@@ -209,7 +223,7 @@ class ItemSource:
             return self.qso_words.pop(0)
         if self.kind == "chars":
             return self.picker.pick()
-        if self.kind == "groups":
+        if self.kind in ("groups", "digits"):
             return self.picker.pick(self.group_len)
         if self.kind in ("words", "plain"):
             return self.word_picker.pick()

@@ -60,6 +60,7 @@ from morsetrainer.core.storage import is_key
 from morsetrainer.core.weighting import CharPicker
 from morsetrainer.modes.daily_support import DailyModeMixin
 from morsetrainer.i18n import N_, number, tr
+from morsetrainer.modes.counts import counts_text
 from morsetrainer.widgets import announcer, theme
 from morsetrainer.widgets.band_settings import BandSettings, BandToggle, toggle_value
 from morsetrainer.widgets.stats_widget import StatsPanel
@@ -290,9 +291,12 @@ class SequenceModeFrame(DailyModeMixin):
         Unterklasse), Start, Ausgabe, Eingabezeile bzw. Kopfhör-Knöpfe, Verlauf und
         Statistik."""
         if self.intro_text:
-            theme.hint(parent, text=tr(self.intro_text), wrap=560).pack(anchor="w", padx=10, pady=(8, 2))
+            intro = theme.hint(parent, wrap=560)
+            intro.pack(anchor="w", padx=10, pady=(8, 2))
+            self.set_intro(intro, lambda: tr(self.intro_text))
 
         options = self.options_card = theme.card(parent, tr("Optionen dieser Übung"))
+        self.counts_var = tk.StringVar(value="")
         self._build_extra_settings(options)
 
         style = ttk.Frame(options)
@@ -309,7 +313,7 @@ class SequenceModeFrame(DailyModeMixin):
         self.style_var.trace_add("write", lambda *_: self._show_style_hint())
         self._show_style_hint()
 
-        give_up = ttk.Frame(options)
+        self.give_up_row = give_up = ttk.Frame(options)
         give_up.pack(fill="x", pady=1)
         ttk.Label(give_up, text=tr("Lösung zeigen nach")).pack(side="left", padx=(0, 4))
         self.give_up_var = tk.IntVar(value=DEFAULT_GIVE_UP)
@@ -317,7 +321,7 @@ class SequenceModeFrame(DailyModeMixin):
                     width=3).pack(side="left")
         ttk.Label(give_up, text=tr("Fehlversuchen")).pack(side="left", padx=(4, 0))
 
-        tempo_row = ttk.Frame(options)
+        self.tempo_row = tempo_row = ttk.Frame(options)
         tempo_row.pack(fill="x", pady=1)
         self.tempo_var = tk.BooleanVar(value=False)
         ttk.Checkbutton(
@@ -332,13 +336,19 @@ class SequenceModeFrame(DailyModeMixin):
 
         duration = ttk.Frame(options)
         duration.pack(fill="x", pady=1)
-        ttk.Label(duration, text=tr("Dauer:")).pack(side="left", padx=(0, 4))
+        self.duration_fields = fields = ttk.Frame(duration)
+        fields.pack(side="left")
+        ttk.Label(fields, text=tr("Dauer:")).pack(side="left", padx=(0, 4))
         self.duration_var = tk.IntVar(value=5)
-        ttk.Spinbox(duration, from_=0, to=120, textvariable=self.duration_var, width=4).pack(side="left")
-        ttk.Label(duration, text=tr("Min.")).pack(side="left", padx=(4, 0))
-        theme.hint(duration, text=tr("(0 = ohne Limit)")).pack(side="left", padx=(4, 0))
+        ttk.Spinbox(fields, from_=0, to=120, textvariable=self.duration_var, width=4).pack(side="left")
+        ttk.Label(fields, text=tr("Min.")).pack(side="left", padx=(4, 0))
+        theme.hint(fields, text=tr("(0 = ohne Limit)")).pack(side="left", padx=(4, 0))
         self.sound_var = tk.BooleanVar(value=False)
         ttk.Checkbutton(duration, text=tr("Quittungston"), variable=self.sound_var).pack(side="right")
+        for variable in (self.style_var, self.band_var):
+            variable.trace_add("write", lambda *_: self._update_option_rows())
+        self._update_option_rows()
+        self.counts_label = theme.counts_line(parent, self.counts_var)
 
         # Der Startknopf steht über den Optionen (sonst rutscht er aus dem Bild), und Tab
         # kommt auch zuerst dorthin.
@@ -408,6 +418,34 @@ class SequenceModeFrame(DailyModeMixin):
         self.feedback_var.trace_add("write", lambda *_: self.root.after_idle(self._show_answer_area))
 
         self.stats_panel = StatsPanel(parent)
+        theme.place_above(options, answer, history)  # Status, Eingabe, Lösung, Verlauf über den Optionen
+        theme.pack_when_filled(result, self.feedback_var, self.diff_var)
+
+    def _fixed_options(self) -> bool:
+        """True, wenn ein fester Durchgang (siehe _fixed_run) eingestellt ist."""
+        return False
+
+    def _update_option_rows(self):
+        """Zeigt nur die Optionen, die wirken: „Lösung zeigen nach“ nicht beim
+        Kopfhören (die Lösung steht schon da); im festen Durchgang weder das
+        noch „Tempo wächst mit“ (immer an) noch die Dauer."""
+        fixed = self._fixed_options()
+        for widget in (self.give_up_row, self.tempo_row, self.duration_fields):
+            widget.pack_forget()
+        if not fixed and self.style_var.get() != HEAD:
+            self.give_up_row.pack(fill="x", pady=1, before=self.band_toggle.frame)
+        if not fixed:
+            self.tempo_row.pack(fill="x", pady=1, before=self.band_toggle.frame)
+            self.duration_fields.pack(side="left")
+        self._update_counts()
+
+    def _update_counts(self):
+        """Sagt über den Optionen, wofür ein Durchgang zählt. Selbst Bewertetes
+        (Kopfhören) zählt nur als Übungszeit."""
+        self.counts_var.set(counts_text() if self.style_var.get() == HEAD else self._counts())
+
+    def _counts(self) -> str:
+        return counts_text(awards=True)
 
     def _show_answer_row(self):
         if self.style == HEAD:
@@ -452,7 +490,7 @@ class SequenceModeFrame(DailyModeMixin):
         if not self._validate_settings():
             return
         try:
-            minutes = self.duration_var.get()
+            minutes = 0 if self._fixed_options() else self.duration_var.get()  # sonst ausgeblendet
             wpm, freq = self.wpm_var.get(), self.freq_var.get()
         except tk.TclError:
             announcer.problem(self.status_var, tr("Ungültige Dauer, Geschwindigkeit oder Tonhöhe!"))
@@ -638,7 +676,7 @@ class SequenceModeFrame(DailyModeMixin):
         """Ins Bild rollen: Antwortfeld mit Verlauf (passt beides hinein), sonst, nach einer
         Rückmeldung, Rückmeldung mit Verlauf, sonst die Rückmeldung bzw. das Antwortfeld."""
         try:
-            if entry_only:
+            if entry_only or not self.result_card.winfo_manager():  # noch keine Rückmeldung
                 self.scroller.show_fit((self.entry, self.history_card), (self.entry, self.entry))
             else:
                 self.scroller.show_fit((self.entry, self.history_card), (self.result_card, self.history_card),

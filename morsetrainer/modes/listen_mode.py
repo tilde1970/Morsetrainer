@@ -32,9 +32,9 @@ from morsetrainer.core.morse import (
 from morsetrainer import i18n
 from morsetrainer.i18n import N_, tr
 from morsetrainer.modes.content import ItemSource
+from morsetrainer.modes.counts import counts_text
 from morsetrainer.widgets import announcer, dialog, theme
 from morsetrainer.widgets.ui_widgets import ChoiceButtons, ScrollableFrame
-from morsetrainer.widgets.tkcompat import set_enabled
 
 CONTENTS = {N_("Zeichen"): "chars", N_("Gruppen"): "groups", N_("Abkürzungen"): "words", N_("Klartext"): "plain",
             N_("Wendungen"): "phrases", N_("Rufzeichen"): "calls"}
@@ -99,8 +99,8 @@ class ListenModeFrame:
                     "Übung auf Handy oder im Auto. F5 startet und stoppt, Leertaste wiederholt."),
         ).pack(anchor="w", padx=8, pady=(4, 2))
 
-        options = theme.card(parent, tr("Optionen dieser Übung"))
-        row = ttk.Frame(options)
+        options = self.fold_card = theme.card(parent, tr("Optionen dieser Übung"))
+        self.group_row = row = ttk.Frame(options)
         row.pack(fill="x", pady=1)
         ttk.Label(row, text=tr("Gruppen zu")).pack(side="left", padx=(0, 4))
         self.group_len_var = tk.IntVar(value=5)
@@ -108,12 +108,8 @@ class ListenModeFrame:
                                          textvariable=self.group_len_var, width=3)
         self.group_len_box.pack(side="left")
         ttk.Label(row, text=tr("Zeichen", context="Einheit")).pack(side="left", padx=(4, 0))
-        # Gruppenlänge gilt nur für den Inhalt Gruppen.
-        self.content_var.trace_add("write", lambda *_: set_enabled(
-            self.group_len_box, self.content_var.get() == "Gruppen"))
-        self.content_var.set(self.content_var.get())
 
-        row = ttk.Frame(options)
+        self.count_row = row = ttk.Frame(options)
         row.pack(fill="x", pady=1)
         ttk.Label(row, text=tr("Anzahl:")).pack(side="left", padx=(0, 4))
         self.count_var = tk.IntVar(value=DEFAULT_COUNT)
@@ -125,18 +121,21 @@ class ListenModeFrame:
                     width=5, format="%.1f").pack(side="left")
         ttk.Label(row, text=tr("s (+0,3 s je Zeichen)")).pack(side="left", padx=(4, 0))
 
-        row = ttk.Frame(options)
+        self.say_row = row = ttk.Frame(options)
         row.pack(fill="x", pady=1)
         self.whole_var = tk.BooleanVar(value=True)
-        ttk.Checkbutton(row, text=tr("Wörter und Wendungen als Ganzes ansagen"), variable=self.whole_var).pack(
-            side="left")
+        self.whole_box = ttk.Checkbutton(row, text=tr("Wörter und Wendungen als Ganzes ansagen"),
+                                         variable=self.whole_var)
         self.meaning_var = tk.BooleanVar(value=True)
-        ttk.Checkbutton(row, text=tr("Beim Buchstabieren mit Bedeutung"), variable=self.meaning_var).pack(
-            side="left", padx=(12, 0))
-        row = ttk.Frame(options)
+        self.meaning_box = ttk.Checkbutton(row, text=tr("Beim Buchstabieren mit Bedeutung"),
+                                           variable=self.meaning_var)
+        self.replay_row = row = ttk.Frame(options)
         row.pack(fill="x", pady=1)
         self.replay_var = tk.BooleanVar(value=True)
         ttk.Checkbutton(row, text=tr("Danach noch einmal morsen"), variable=self.replay_var).pack(side="left")
+        for variable in (self.content_var, self.whole_var):
+            variable.trace_add("write", lambda *_: self._update_options())
+        self._update_options()
 
         controls = ttk.Frame(parent)
         controls.pack(fill="x", padx=10, pady=(8, 0))
@@ -148,13 +147,32 @@ class ListenModeFrame:
         theme.hint(controls, textvariable=self.progress_var).pack(side="right")
 
         self.status_var = tk.StringVar(value=tr("Bereit. Start mit F5."))
-        ttk.Label(parent, textvariable=self.status_var, style="Status.TLabel", wraplength=560,
-                  justify="center").pack(pady=(14, 6))
+        status = ttk.Label(parent, textvariable=self.status_var, style="Status.TLabel", wraplength=560,
+                           justify="center")
+        status.pack(pady=(14, 6))
+        theme.place_above(options, controls, status)
         self.solution_var = tk.StringVar(value="")
         ttk.Label(parent, textvariable=self.solution_var, style="Feedback.TLabel", wraplength=560,
                   justify="center").pack(pady=(4, 2))
         self.meaning_text = tk.StringVar(value="")
         theme.hint(parent, textvariable=self.meaning_text, wrap=560).pack()
+        self.counts_var = tk.StringVar(value=counts_text())
+        self.counts_label = theme.counts_line(parent, self.counts_var, padx=8, after=content)
+
+    def _update_options(self):
+        """Zeigt nur die Optionen, die zum Inhalt passen: Gruppenlänge bei
+        Gruppen, „als Ganzes“ bei Wörtern und Wendungen, „mit Bedeutung“ nur,
+        wo es Bedeutungen gibt und buchstabiert wird."""
+        content = CONTENTS.get(self.content_var.get())
+        for widget in (self.group_row, self.say_row, self.whole_box, self.meaning_box):
+            widget.pack_forget()
+        if content == "groups":
+            self.group_row.pack(fill="x", pady=1, before=self.count_row)
+        if content in ("words", "plain", "phrases"):
+            self.say_row.pack(fill="x", pady=1, before=self.replay_row)
+            self.whole_box.pack(side="left")
+            if content != "plain" and not self.whole_var.get():
+                self.meaning_box.pack(side="left", padx=(12, 0))
 
     # --- Einstellungen --------------------------------------------------
     def settings(self) -> dict:

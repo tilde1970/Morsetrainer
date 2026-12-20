@@ -6,10 +6,13 @@ import random
 import tkinter as tk
 from tkinter import ttk
 
+from morsetrainer.core import koch
 from morsetrainer.core.morse import MORSE_CODE
 from morsetrainer.core.weighting import CharPicker
 from morsetrainer.i18n import tr
 from morsetrainer.modes.sequence_mode import SequenceModeFrame
+from morsetrainer.modes.content import MIN_NUMBER_DIGITS, first_lesson_with_digits
+from morsetrainer.modes.counts import counts_text
 from morsetrainer.widgets import announcer, theme
 
 # So viele Gruppen in Folge beim ersten Versuch richtig -> eine länger.
@@ -59,10 +62,29 @@ class GroupModeFrame(SequenceModeFrame):
     Zählt für den Koch-Aufstieg; auf Wunsch wächst die Gruppenlänge mit dem
     Können."""
     session_mode = "group"
-    daily_keys = SequenceModeFrame.daily_keys + ("adaptive", "min_len", "max_len")
+    daily_keys = SequenceModeFrame.daily_keys + ("adaptive", "min_len", "max_len", "digits")
     send_prosigns = True
     koch_progress = True
     review_promotes = True
+
+    def daily_configure(self, minutes: float, **values) -> None:
+        """Die Tagesübung übt den ganzen Zeichensatz."""
+        super().daily_configure(minutes, **({"digits": False} | values))
+
+    def _config_extra(self, spec, freq: float) -> dict:
+        extra = super()._config_extra(spec, freq)
+        if not self.koch_progress:
+            extra["lesson"] = None  # nur Ziffern: nichts fürs Koch-Diplom
+        return extra
+
+    def _counts(self) -> str:
+        # Unter Bandbedingungen keine Lernkartei, nur Ziffern keine Lektion.
+        lesson = not self.digits_var.get() and koch.has_next(self.charset_var.get().strip().upper())
+        cards = not self.band_var.get()
+        line = counts_text(lesson=lesson, cards=cards, awards=True)
+        if lesson:
+            line += "\n" + tr("Nächste Lektion: ab 50 Zeichen mit 90 % richtig, auf Anhieb und zügig.")
+        return line
 
     def _build_extra_settings(self, parent):
         """Eigene Einstellungen des Reiters: Gruppenlänge von–bis und wachsende
@@ -84,6 +106,11 @@ class GroupModeFrame(SequenceModeFrame):
                 longer=LONGER_AFTER, shorter=SHORTER_AFTER),
             variable=self.adaptive_var,
         ).pack(side="left")
+        self.digits_var = tk.BooleanVar(value=False)
+        for variable in (self.digits_var, self.charset_var):
+            variable.trace_add("write", lambda *_: self._update_counts())
+        ttk.Checkbutton(parent, text=tr("Nur Ziffern"),
+                        variable=self.digits_var).pack(anchor="w", pady=1)
         # Nur während eines Durchgangs mit wachsender Länge, sonst ohne Leerzeile.
         self.length_info_var = tk.StringVar(value="")
         self.length_info_label = theme.hint(parent, textvariable=self.length_info_var)
@@ -110,6 +137,15 @@ class GroupModeFrame(SequenceModeFrame):
         if low > high:
             announcer.problem(self.status_var, tr("Gruppenlänge „von“ darf nicht größer als „bis“ sein!"))
             return False
+        if self.digits_var.get():
+            charset = "".join(ch for ch in charset if ch.isdigit())
+            if len(set(charset)) < MIN_NUMBER_DIGITS:
+                first = first_lesson_with_digits()
+                when = tr(" – genug gibt es ab Koch-Lektion {lesson}").format(lesson=first) if first else ""
+                announcer.problem(self.status_var,
+                                  tr("Zahlen brauchen mindestens vier Ziffern im Zeichensatz") + when + ".")
+                return False
+        self.koch_progress = not self.digits_var.get()  # nur Ziffern sagen nichts über die Lektion
         self.charset = charset
         if self.adaptive_var.get():
             self.adaptive = AdaptiveLength(low, high, self.saved_length)
@@ -156,6 +192,7 @@ class GroupModeFrame(SequenceModeFrame):
         an/aus, zuletzt erreichte Länge und Mindest-/Höchstlänge."""
         data = super().settings()
         data["adaptive"] = self.adaptive_var.get()
+        data["digits"] = self.digits_var.get()
         if self.saved_length is not None:
             data["length"] = self.saved_length
         for key, var in (("min_len", self.min_len_var), ("max_len", self.max_len_var)):
@@ -170,6 +207,8 @@ class GroupModeFrame(SequenceModeFrame):
         super().restore_settings(data)
         if isinstance(data.get("adaptive"), bool):
             self.adaptive_var.set(data["adaptive"])
+        if isinstance(data.get("digits"), bool):
+            self.digits_var.set(data["digits"])
         for key, var in (("min_len", self.min_len_var), ("max_len", self.max_len_var)):
             value = data.get(key)
             if isinstance(value, int) and not isinstance(value, bool) and 1 <= value <= 10:

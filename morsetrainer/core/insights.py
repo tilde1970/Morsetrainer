@@ -100,7 +100,7 @@ def lag_chars(data=None, now=None) -> dict:
     right = {"recent": [0, 0], "before": [0, 0]}
     untyped = {"recent": 0, "before": 0}
     for start, config, chars in load(now) if data is None else data:
-        if config.get("mode") != "continuous":
+        if config.get("mode") != "continuous" or config.get("word_gap"):
             continue
         name = "recent" if start >= split else "before"
         values = [obj["lag_chars"] for obj in chars if _number(obj.get("lag_chars"))]

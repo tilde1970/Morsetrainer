@@ -37,7 +37,7 @@ from morsetrainer.net import certs, update
 from morsetrainer.widgets.awards_panel import AwardsPanel, DiplomaWindow
 from morsetrainer.widgets.band_settings import BandSettings
 from morsetrainer.widgets.banner import Banner, paint_gradient
-from morsetrainer.widgets.daily_panel import DailyBar, week_goal_text, week_legend, week_spoken, week_text
+from morsetrainer.widgets.daily_panel import DailyBar, WeekStrip, week_goal_text, week_legend, week_spoken
 from morsetrainer.widgets.folder_sync import FolderSync
 from morsetrainer.widgets.fsrs_panel import TAB_NAME as FSRS_TAB_NAME, FsrsPanel
 from morsetrainer.widgets.help_window import HelpWindow
@@ -48,6 +48,7 @@ from morsetrainer.widgets.stats_widget import StatsPanel, comparison_text
 from morsetrainer.widgets.updater import DECLINED, HINT, STARTED, Updater
 from morsetrainer.widgets import announcer, dialog, theme
 from morsetrainer.widgets.ui_widgets import (
+    Fold,
     RangedIntVar, ScrollableFrame, focus_keeper, handled, one_tab_stop, settle_on_leave, wrap_pair)
 from morsetrainer.widgets import tkcompat
 from morsetrainer.widgets.tkcompat import is_enabled, set_enabled
@@ -172,9 +173,11 @@ ONE_BY_ONE_LABELS = {"Einzelzeichen": N_("Zeichen")}  # sonst wie der Titel
 ONE_BY_ONE_HINTS = {
     "Einzelzeichen": N_("Eins nach dem anderen: hören, antworten, das nächste. Ohne Pause fortlaufend "
                         "mitschreiben: Reiter „Am Stück“."),
-    "Gruppen": N_("Mehrere Zeichen hintereinander hören, dann abtippen. Ohne Pause fortlaufend "
-                  "mitschreiben: Reiter „Am Stück“."),
+    "Gruppen": N_("Mehrere Zeichen hintereinander hören und als Gruppe beantworten, wie unter „Eingabe“ "
+                  "gewählt. Ohne Pause fortlaufend mitschreiben: Reiter „Am Stück“."),
 }
+# Gruppen mit „Kopfhören“: nichts wird geschrieben, also auch kein Verweis aufs Mitschreiben.
+GROUPS_HEAD_HINT = N_("Mehrere Zeichen hintereinander hören und im Kopf behalten.")
 # Angezeigter Reitername, wo er vom Schlüssel abweicht.
 TAB_NAMES = {"Kontinuierlich": N_("Am Stück")}
 # Einmaliger Hinweis nach einem Update auf (mindestens) diese Version, für
@@ -542,6 +545,8 @@ class MorseTrainerApp:
             "update_declined_on": self.update_declined_on.isoformat() if self.update_declined_on else None,
             "one_by_one": self.one_by_one_var.get(),
             "header_open": self.header_open,
+            "folded": [title for title, mode in zip(self.mode_titles, self.modes)
+                       if getattr(mode, "options_fold", None) and mode.options_fold.folded],
             "seen_version": self._seen_version_to_save(),
         }
         try:
@@ -1299,6 +1304,10 @@ class MorseTrainerApp:
         idle_hint = getattr(mode, "idle_hint", None)
         if idle_hint is not None and not getattr(mode, "running", False):
             parts.append(idle_hint())
+        if not getattr(mode, "running", False):
+            counts = getattr(mode, "counts_var", None) or getattr(mode, "lesson_hint_var", None)
+            if counts is not None:
+                parts.append(counts.get())
         # Hinweis der Tagesübungs-Leiste (Wochenrückblick, Einstieg): wer nicht hinsieht,
         # erführe sonst nie davon.
         parts.append(self.daily.idle_note_spoken())
@@ -2126,8 +2135,8 @@ class MorseTrainerApp:
         # Wochenstreifen auch hier: Bei großer Schrift zeigt ihn die Leiste der
         # Tagesübung nicht.
         week_box = theme.card(frame, tr("Diese Woche"))
-        self.week_strip_var = tk.StringVar(value="")
-        ttk.Label(week_box, textvariable=self.week_strip_var, wraplength=560).pack(anchor="w", pady=(2, 0))
+        self.week_strip = WeekStrip(week_box)
+        self.week_strip.pack(anchor="w", pady=(2, 0))
         self.week_goal_var = tk.StringVar(value="")
         ttk.Label(week_box, textvariable=self.week_goal_var, font=theme.HEADING).pack(anchor="w", pady=(2, 0))
         theme.hint(week_box, text=week_legend(), wrap=560).pack(anchor="w", pady=(2, 4))
@@ -2381,7 +2390,7 @@ class MorseTrainerApp:
         self.confusion_var.set(self._confusion_text(stats.recent_char_data()))
         self.insights_panel.refresh()
         days, stars = self._week()
-        self.week_strip_var.set(week_text(days))
+        self.week_strip.show(days)
         self.week_goal_var.set(week_goal_text(stars))
         review_data = review.load()
         self.review_var.set(self._review_text(review_data))
@@ -2625,6 +2634,22 @@ class MorseTrainerApp:
                     mode.restore_settings(self._saved_mode_settings(title))
                 except Exception:  # kaputte gespeicherte Werte: der Reiter startet mit Standardwerten
                     errorlog.record(*sys.exc_info(), version=__version__)
+            # Erklärung zu Zeichen und Gruppen: unter „Zählt für: …“ im rollenden
+            # Teil der Übung, damit das Fenster nicht höher wird. Wörter und
+            # Rufzeichen erklären sich selbst.
+            hint = ONE_BY_ONE_HINTS.get(title)
+            if hint:
+                label = theme.hint(mode.counts_label.master, wrap=640)
+                label.pack(anchor="w", padx=8, after=mode.counts_label)
+                if title == "Gruppen":
+                    self._follow_input_style(mode, label, hint)
+                else:
+                    mode.set_intro(label, lambda hint=hint: tr(hint))
+            card = getattr(mode, "fold_card", None) or getattr(mode, "options_card", None)
+            if card is not None:
+                mode.options_fold = Fold(card)
+                saved = self.saved_state.get("folded")
+                mode.options_fold.set_folded(isinstance(saved, list) and title in saved)
             self.modes.append(mode)
             self.mode_titles.append(title)
             self.tab_ids.append(tab_id)
@@ -2655,21 +2680,18 @@ class MorseTrainerApp:
                 button.bind(f"<{key}>", lambda e, d=step: self._step_content(d, focus=True) or "break")
             self.one_by_one_buttons.append(button)
         one_tab_stop(self.one_by_one_buttons, self.one_by_one_var)
-        self.one_by_one_hint_var = tk.StringVar(value="")
-        self.one_by_one_hint = theme.hint(tab, wrap=640, textvariable=self.one_by_one_hint_var)
         self.one_by_one_body = ttk.Frame(tab)
         self.one_by_one_body.pack(fill="both", expand=True)
+
+    @staticmethod
+    def _follow_input_style(mode, label, hint: str):
+        """Erklärung der Gruppen passend zur gewählten Eingabe."""
+        mode.set_intro(label, lambda: tr(GROUPS_HEAD_HINT if mode.style_var.get() == "head" else hint))
+        mode.style_var.trace_add("write", lambda *_: mode.show_intro())
 
     def _show_one_by_one(self):
         """Im Reiter „Einzeln“ nur die gewählte Übung zeigen."""
         current = self.one_by_one_var.get()
-        # Wörter und Rufzeichen erklären sich in ihrem Reiter selbst.
-        hint = ONE_BY_ONE_HINTS.get(current)
-        self.one_by_one_hint_var.set(tr(hint) if hint else "")
-        if hint:
-            self.one_by_one_hint.pack(anchor="w", padx=8, before=self.one_by_one_body)
-        else:
-            self.one_by_one_hint.pack_forget()
         for title, frame in self.one_by_one_frames.items():
             if title == current:
                 frame.pack(fill="both", expand=True)
@@ -2773,6 +2795,8 @@ class MorseTrainerApp:
         elif getattr(mode, "uses_network_hooks", False):
             self.announcer.say(tr("Achtung: Ein anderes Programm hat den Fokus, deine Eingaben kommen im "
                                   "Morsetrainer nicht an."))
+        elif getattr(mode, "listen_only_run", False):
+            return  # beim reinen Zuhören wird nichts getippt
         elif getattr(mode, "running", False):
             mode.stop()
             text = tr("Angehalten: Ein anderes Programm hatte den Fokus, deine Eingaben kamen dort an, nicht im "

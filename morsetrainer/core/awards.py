@@ -506,7 +506,8 @@ def _flow(data: Data) -> list:
     for s in data.sessions:
         c = s.config
         if (c.get("mode") == "continuous" and c.get("content") in PLAIN_CONTENT and _full_run(s)
-                and not c.get("user_words") and _contains(c.get("charset"), koch.lesson_charset(15))
+                and not c.get("user_words") and not c.get("word_gap")
+                and _contains(c.get("charset"), koch.lesson_charset(15))
                 and _char_wpm(c) >= MIN_CHAR_WPM and _clean_share(s.summary) >= 0.9):
             wpm = _effective_wpm(s)
             # Gold nur mit Wendungen oder QSO-Text: Einzelne Wörter (Abkürzungen
@@ -536,7 +537,8 @@ def _highspeed(data: Data) -> list:
     for s in data.sessions:
         c = s.config
         if (c.get("mode") == "continuous" and c.get("content") in HIGHSPEED_CONTENT and _full_run(s)
-                and not c.get("user_words") and _contains(c.get("charset"), FULL_CHARSET)
+                and not c.get("user_words") and not c.get("word_gap")
+                and _contains(c.get("charset"), FULL_CHARSET)
                 and not _farnsworth(c) and _clean_share(s.summary) >= 0.9):
             events.append((s.day, _char_wpm(c)))
     return events
@@ -734,7 +736,7 @@ def _headphones_run(data: Data):
     events, any_run, long_run = [], [], []
     bronze = BY_KEY["headphones"].targets[0]
     for r in data.results:
-        if r.get("mode") != "qso_head" or r.get("kind") != RAGCHEW:
+        if r.get("mode") != "qso_head" or r.get("kind") != RAGCHEW or r.get("word_gap"):
             continue
         if not _qso_understood(r):
             any_run, long_run = [], []
@@ -963,6 +965,7 @@ def _heard(data: Data) -> list:
 def _first_qso(data: Data) -> list:
     return [(r["day"], 1) for r in data.results
             if r.get("mode") in ("qso_quiz", "qso_head") and r.get("kind") == RAGCHEW and _qso_understood(r)
+            and not r.get("word_gap")
             and _num(r.get("wpm")) >= 15]
 
 

@@ -70,7 +70,8 @@ already know CW?** Switch on **Returning to CW** under “▸ More options”
 (section 4).
 
 Short and daily beats long and rare: the footer shows today's practice
-time and the daily goal, the week strip at the top the days you practised.
+time and the daily goal, the seven boxes of the week at the top the days you
+practised (shaded: practised, thick border: today).
 
 ### Your learning path
 
@@ -182,6 +183,15 @@ The tabs are **One by one**, **Non-stop**, **Speak**, **QSO**,
 **Contest**, **Network** and **Statistics** (Alt+1 to Alt+7). Start and
 stop with the button or F5 (F10 in Contest).
 
+The start button, input, solution and history sit above the options. You can
+collapse the options of each exercise with **▾ Hide options**; they stay
+collapsed after a restart until you show them again. In Network the trainer's
+box collapses by itself during a run so that the participant table is visible.
+
+Every practice tab has a line **Counts for: …** (lesson, review cards, awards,
+practice time). It follows your choice; the conditions of the individual
+awards, such as minimum speed, are in section 5.
+
 If another program takes the focus during a run, your keys would go there.
 The Morsetrainer then brings its window to the front. If that fails, the
 run stops, and a message (also announced) says so; the answers up to then
@@ -224,7 +234,8 @@ each answer you see your reaction time and the limit, e.g. “0.38 s, limit
 **Groups:** copy groups of characters. The group length can grow: one
 longer after 5 correct groups, one shorter after 2 wrong groups (each on
 the first attempt). After an error you see and hear the solution, then it
-goes on as on the air.
+goes on as on the air. With **Digits only** you get groups made of the digits
+you have learned (at least four); they do not count for the lesson.
 
 **Words:** CW abbreviations, Q codes and QSO words, only from characters
 you already know. The default is “Listen first”: hear the whole word,
@@ -232,6 +243,8 @@ then type. The meaning is shown after the answer. You can add your own
 words (section 11). Under **Type** you choose what comes:
 
 - **Abbreviations:** abbreviations, Q codes and some words written out.
+- **Numbers:** what turns up as a number on the air (report, zone, frequency,
+  time …), from the digits you have learned (at least four).
 - **Plain words:** about 300 English words written out, as they occur in
   QSOs (WEATHER, STATION, THANKS …), without meanings, from lesson 10.
 - **Phrases:** whole pieces of QSOs such as “TNX FER CALL” or “UR RST
@@ -307,8 +320,15 @@ plain text: **Abbreviations**, **Plain words**, **Phrases**,
 **Numbers** mixes what turns up as a number on the air: signal reports
 (599), CQ zones, serial numbers, frequencies, power, times, years and
 short numbers as in contests (5NN for 599, T for 0: TT7 = 007), only from
-the digits you have learned (at least four). Plain text and numbers do not
-count for the lesson. Optionally band conditions run under the whole run.
+the digits you have learned (at least four). Only random characters
+count for the lesson and the review cards. There are also awards for
+abbreviations, plain words, phrases and QSO plain text, not for callsigns,
+numbers and your own text. The line below **Content** says what applies to
+your choice. With **Random digits in groups instead of common
+numbers** you get groups made of the digits you have learned; set the length
+as for random characters (0 = continuous). The window only shows the options
+that apply to the chosen content. Optionally band conditions run under the
+whole run.
 
 - A key only counts if it fits the character: not guessed in advance and
   at most 5 s after it; typing too much counts as an error.
@@ -316,6 +336,20 @@ count for the lesson. Optionally band conditions run under the whole run.
 - **Everything in a separate window** shows the whole run, errors in red
   and marked with ^, optionally only the sent text, to check against your
   paper; the font size can be changed and the text copied.
+
+**Own text:** Under **Content** “Own text”, type a text or load a text file
+(**Load file…**). It is sent word by word in order, and the run ends with the
+text. Umlauts and ß are sent as AE, OE, UE and SS; characters without a Morse
+code are left out. Own text does not count for the lesson, the character
+statistics or awards.
+
+**Listen only:** With this box ticked you type nothing. Nothing is scored or
+saved, only the practice time counts. **F7** or **Show text** reveals what you
+heard. Optionally **every word comes twice**.
+
+**Word gap:** For plain text (not random characters) the gap between words can
+be doubled or tripled. Characters and the gaps within a word stay as they are.
+Work your way back to 1×. Runs with a longer word gap do not count for awards.
 
 ### Speak
 
@@ -358,6 +392,9 @@ Stations with /P or /M after the callsign only occur once the slash is
 among your learned characters. Once D, U and P are learned, a station that
 is already in the log occasionally calls again in a contest run; the
 running station says “DUP”, and that is not a new QSO.
+
+The **word gap** can also be set to 2× or 3× here. Such QSOs do not count for
+awards, and the speed is not adapted after them.
 
 ### Contest
 
@@ -572,9 +609,10 @@ early.
   numbers stay. The speed starts a little slower: 10 % less for each started
   14 days of break (at most 30 %, never below 10 WPM), once per break. The start card names the
   new speed; after that it grows again.
-- **Week:** next to the button is the week strip from Monday, e.g. “Mon
-  ★★★  Tue ★★  Wed ✓  Thu ○  Fri ·” (✓ = practised freely without daily
-  practice, daily goal reached; – = no practice; ○ = today still open), and next to it where you
+- **Week:** next to the button is the week from Monday as seven boxes.
+  Practised days are shaded: ★ for the stars, ✓ for practised freely without
+  daily practice with the daily goal reached; – = no practice. Today has a
+  thick border, days still to come are empty. Next to it is where you
   stand on the **weekly goal of 8 stars**, e.g. “5 ★ this week, goal 8”.
   Five days of practice with one to two stars each get you there. The goal
   is not a limit: up to three stars a day keep counting, all together for

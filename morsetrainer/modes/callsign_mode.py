@@ -176,10 +176,8 @@ class CallsignModeFrame(SequenceModeFrame):
     session_mode = "callsign"
     daily_keys = SequenceModeFrame.daily_keys + ("prefixes", "learned_only", "rufz")
     intro_text = N_(
-        "Es werden echte Rufzeichen aus der Super-Check-Partial-Liste gesendet "
-        "(aktive Contest-Stationen weltweit). Mit dem Präfix-Filter kannst du dich "
-        "auf bestimmte Länder beschränken, z. B. „DL DK DJ DO“ (Textanfang: „G“ "
-        "umfasst auch GM, GW …)."
+        "Du hörst Rufzeichen. Ist die Contest-Liste geladen (Knopf unten), sind es echte, sonst "
+        "erfundene. Mit dem Präfix-Filter beschränkst du sie auf Länder, z. B. „DL DK“."
     )
 
     def _build_extra_settings(self, parent):
@@ -212,7 +210,7 @@ class CallsignModeFrame(SequenceModeFrame):
         rufz = ttk.Frame(parent)
         rufz.pack(fill="x", pady=1)
         ttk.Checkbutton(
-            rufz, text=tr("Rufz-Durchgang: {n} Rufzeichen, je ein Versuch, Punkte").format(n=RUFZ_CALLS),
+            rufz, text=tr("Rufz-Durchgang: {n} Rufzeichen, je ein Versuch, Tempo wächst mit, Punkte").format(n=RUFZ_CALLS),
             variable=self.rufz_var,
         ).pack(side="left")
         self.rufz_best = 0
@@ -239,9 +237,13 @@ class CallsignModeFrame(SequenceModeFrame):
         self.scp_button.pack(anchor="w", pady=(0, 4))
         self.scp_status = None  # {"calls" | "error"} während des Ladens
         self._set_list_text(release)
+        self.rufz_var.trace_add("write", lambda *_: self._update_option_rows())
         for var in (self.prefix_var, self.learned_var, self.charset_var, self.rufz_var):
             var.trace_add("write", lambda *_: self._update_pool())
         self._update_pool()
+
+    def _fixed_options(self) -> bool:
+        return self.rufz_var.get()
 
     def _set_list_text(self, release: str):
         """Stand der Liste und Beschriftung des Ladeknopfs."""

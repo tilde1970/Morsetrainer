@@ -67,8 +67,8 @@ zusammen, was dran ist, und schaltet die Reiter selbst um (Abschnitt 4).
 **Wiedereinsteiger** ein (Abschnitt 4).
 
 Täglich kurz üben schlägt selten lang: Die Fußzeile zeigt die heutige
-Übungszeit und das Tagesziel, der Wochenstreifen oben die Tage, an denen du
-geübt hast.
+Übungszeit und das Tagesziel, die sieben Kästchen der Woche oben die Tage, an
+denen du geübt hast (hinterlegt: geübt, dick umrandet: heute).
 
 ### Der Lernweg
 
@@ -180,6 +180,16 @@ Die Reiter heißen **Einzeln**, **Am Stück**, **Sprechen**, **QSO**,
 **Contest**, **Netzwerk** und **Statistik** (Alt+1 bis Alt+7). Start und
 Stopp gehen mit dem Knopf oder F5 (im Contest F10).
 
+Startknopf, Eingabe, Lösung und Verlauf stehen über den Optionen. Die Optionen
+kannst du je Übung mit **▾ Optionen ausblenden** einklappen; das bleibt auch
+nach einem Neustart so, bis du sie wieder einblendest. Im Netzwerk klappt der
+Trainer-Kasten während eines Durchgangs von selbst ein, damit die
+Teilnehmertabelle zu sehen ist.
+
+In jedem Übungsreiter steht eine Zeile **Zählt für: …** (Lektion, Lernkartei,
+Diplome, Übungszeit). Sie richtet sich nach deiner Auswahl; die Bedingungen der
+einzelnen Diplome, etwa Mindesttempo, stehen in Abschnitt 5.
+
 Nimmt während eines Durchgangs ein anderes Programm den Fokus, kämen deine
 Tasten dort an. Der Morsetrainer holt sein Fenster dann nach vorn. Klappt
 das nicht, hält der Durchgang an, und eine Meldung (auch als Ansage) sagt
@@ -220,7 +230,9 @@ stehen Reaktionszeit und Limit da, z. B. „0,38 s, Limit 1,20 s“.
 **Gruppen:** Zeichengruppen hören und mitschreiben. Die Gruppenlänge wächst
 auf Wunsch mit: nach 5 richtigen Gruppen eine länger, nach 2 falschen eine
 kürzer (jeweils beim ersten Versuch). Nach einem Fehler siehst und hörst du
-die Lösung, dann geht es weiter wie im Funkbetrieb.
+die Lösung, dann geht es weiter wie im Funkbetrieb. Mit **Nur Ziffern** kommen
+Gruppen aus deinen gelernten Ziffern (mindestens vier); sie zählen nicht für
+die Lektion.
 
 **Wörter:** CW-Abkürzungen, Q-Gruppen und QSO-Wörter, nur aus den Zeichen,
 die du schon kannst. Standard ist „Erst merken“: erst das ganze Wort hören,
@@ -228,6 +240,8 @@ dann tippen. Nach der Antwort steht die Bedeutung da. Eigene Wörter lassen
 sich ergänzen (Abschnitt 11). Unter **Art** wählst du, was kommt:
 
 - **Abkürzungen:** Abkürzungen, Q-Gruppen und einige ausgeschriebene Wörter.
+- **Zahlen:** was im Funk als Zahl vorkommt (Rapport, Zone, Frequenz,
+  Uhrzeit …), aus deinen gelernten Ziffern (mindestens vier).
 - **Klartext:** rund 300 ausgeschriebene englische Wörter aus QSOs (WEATHER,
   STATION, THANKS …), ohne Bedeutung, ab Lektion 10.
 - **Wendungen:** ganze Stücke aus QSOs wie „TNX FER CALL“ oder „UR RST 599“,
@@ -301,8 +315,13 @@ Standard 5, mit Wortpause; bei Gruppenlänge 0 durchgehend) oder Klartext:
 oder **QSO-Klartext** (ganze QSOs). **Zahlen** mischt, was im Funk als Zahl
 vorkommt: Rapporte (599), CQ-Zonen, Seriennummern, Frequenzen, Leistungen,
 Uhrzeiten, Jahre und Kurzzahlen wie im Contest (5NN für 599, T für 0:
-TT7 = 007), nur aus den gelernten Ziffern (mindestens vier). Klartext und Zahlen zählen nicht für
-die Lektion. Auf Wunsch laufen Bandbedingungen unter dem ganzen Durchgang.
+TT7 = 007), nur aus den gelernten Ziffern (mindestens vier). Für Lektion
+und Lernkartei zählen nur die Zufallszeichen. Diplome gibt es außerdem für
+Abkürzungen, Klartext, Wendungen und QSO-Klartext, nicht für Rufzeichen,
+Zahlen und eigenen Text. Was für deine Auswahl gilt, steht unter **Inhalt**. Mit **Zufallsziffern in Gruppen statt üblicher Zahlen** kommen
+stattdessen Gruppen aus deinen gelernten Ziffern; die Länge stellst du wie bei
+den Zufallszeichen ein (0 = durchgehend). Im Fenster stehen nur die Optionen,
+die zum gewählten Inhalt passen. Auf Wunsch laufen Bandbedingungen unter dem ganzen Durchgang.
 
 - Eine Taste zählt nur, wenn sie zum Zeichen passt: nicht vorab geraten und
   höchstens 5 s danach; zu viel Getipptes zählt als Fehler.
@@ -311,6 +330,21 @@ die Lektion. Auf Wunsch laufen Bandbedingungen unter dem ganzen Durchgang.
 - **Alles in eigenem Fenster** zeigt die ganze Sitzung, Fehler rot und mit ^
   markiert, wahlweise nur den gesendeten Text zum Vergleichen mit dem Zettel;
   die Schrift lässt sich ändern, der Text ist kopierbar.
+
+**Eigener Text:** Unter **Inhalt** „Eigener Text“ tippst du einen Text ein
+oder lädst eine Textdatei (**Datei laden…**). Er kommt Wort für Wort der
+Reihe nach, der Durchgang endet mit dem Text. Umlaute und ß werden als AE,
+OE, UE und SS gesendet, nicht morsbare Zeichen fallen weg. Eigener Text zählt
+nicht für Lektion, Zeichenstatistik und Diplome.
+
+**Nur zuhören:** Mit diesem Haken tippst du nichts. Es wird nichts gewertet
+oder gespeichert, nur die Übungszeit zählt. **F7** oder **Text zeigen** deckt
+den gehörten Text auf. Auf Wunsch kommt **jedes Wort zweimal**.
+
+**Wortpause:** Bei Klartext (nicht bei Zufallszeichen) lässt sich der Abstand
+zwischen den Wörtern auf das Doppelte oder Dreifache verlängern. Die Zeichen
+und die Pausen im Wort bleiben, wie sie sind. Stell sie nach und nach wieder
+auf 1× zurück. Durchgänge mit längerer Wortpause zählen nicht für Diplome.
 
 ### Sprechen
 
@@ -352,6 +386,9 @@ Stationen mit /P oder /M hinter dem Rufzeichen kommen erst vor, wenn der
 Schrägstrich in deinen gelernten Zeichen steht. Sind D, U und P gelernt,
 ruft in einem Contest-Run ab und zu eine Station noch einmal, die schon im
 Log steht; die Run-Station sagt „DUP“, und das ist kein neues QSO.
+
+Die **Wortpause** lässt sich auch hier auf 2× oder 3× stellen. Solche QSOs
+zählen nicht für Diplome, und das Tempo passt sich nach ihnen nicht an.
 
 ### Contest
 
@@ -568,9 +605,10 @@ beim Abbrechen.
   und Zahlen bleiben. Das Tempo startet etwas langsamer: je angefangene 14
   Tage Pause 10 % weniger (höchstens 30 %, nie unter 10 WPM), einmal je Pause. Die Startkarte
   nennt das neue Tempo; danach wächst es wieder mit.
-- **Woche:** Neben dem Knopf steht der Wochenstreifen ab Montag, z. B.
-  „Mo ★★★  Di ★★  Mi ✓  Do ○  Fr ·“ (✓ = ohne Tagesübung frei geübt, mit
-  erreichtem Tagesziel; – = nicht geübt; ○ = heute noch offen), daneben der Stand zum
+- **Woche:** Neben dem Knopf steht die Woche ab Montag als sieben Kästchen.
+  Geübte Tage sind hinterlegt: ★ für die Sterne, ✓ für ohne Tagesübung frei
+  geübt mit erreichtem Tagesziel; – = nicht geübt. Heute ist dick umrandet,
+  künftige Tage sind leer. Daneben der Stand zum
   **Wochenziel von 8 Sternen**, z. B. „5 ★ diese Woche, Ziel 8“. Das
   schaffst du mit fünf Übungstagen zu ein bis zwei Sternen. Das Ziel ist
   keine Obergrenze: Bis zu drei Sterne am Tag zählen weiter, alle zusammen

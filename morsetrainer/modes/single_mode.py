@@ -51,6 +51,7 @@ from morsetrainer.core.morse import (
 from morsetrainer.core.stats import SessionStats
 from morsetrainer.modes.daily_support import DailyModeMixin
 from morsetrainer.i18n import number, tr
+from morsetrainer.modes.counts import counts_text
 from morsetrainer.widgets import announcer, theme
 from morsetrainer.widgets.stats_widget import StatsPanel
 from morsetrainer.widgets.ui_widgets import ScrollableFrame
@@ -163,6 +164,18 @@ class SingleModeFrame(DailyModeMixin):
         self.scroller = ScrollableFrame(parent)
         self._build_widgets(self.scroller.inner)
 
+    def daily_configure(self, minutes: float, **values) -> None:
+        super().daily_configure(minutes, **values)
+        self._update_counts()
+
+    def daily_release(self) -> None:
+        super().daily_release()
+        self._update_counts()
+
+    def _update_counts(self):
+        # Das entspannte Aufwärmen der Tagesübung geht nicht in die Lernkartei.
+        self.counts_var.set(counts_text(cards=not self.daily_relaxed, awards=not self.daily_relaxed))
+
     def _build_widgets(self, parent):
         """Baut den Reiter: Erklärung, Zeitlimit, Start und Wiederholen, Anzeige von
         Zeichen und Rückmeldung, Verlauf und Statistik."""
@@ -214,6 +227,10 @@ class SingleModeFrame(DailyModeMixin):
         self.scroller.follow(self.feedback_var, self.feedback_label, until=history)
 
         self.stats_panel = StatsPanel(parent)
+        theme.place_above(options, answer, history)  # Status, Eingabe, Lösung, Verlauf über den Optionen
+        theme.pack_when_filled(self.feedback_label, self.feedback_var)
+        self.counts_var = tk.StringVar(value=counts_text(cards=True))
+        self.counts_label = theme.counts_line(parent, self.counts_var)
 
     def _on_icr_toggle(self):
         if self.running:

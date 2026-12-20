@@ -43,6 +43,7 @@ from morsetrainer.core.band import VOICE, BandConditions, apply_spec
 from morsetrainer.core.morse import MORSE_CODE, SAMPLE_RATE, build_text
 from morsetrainer.i18n import N_, tr
 from morsetrainer.modes.qso_quiz import is_correct
+from morsetrainer.modes.counts import counts_text
 from morsetrainer.widgets import announcer, theme
 from morsetrainer.widgets.band_settings import BandSettings, BandToggle, toggle_value
 from morsetrainer.widgets.ui_widgets import ChoiceBox, ScrollableFrame
@@ -273,7 +274,8 @@ class RunModeFrame:
         self.my_exchange_entry.pack(side="left")
         announcer.echo(self.my_exchange_entry)
         self.exchange_hint_var = tk.StringVar(value="")
-        theme.hint(exchange_row, textvariable=self.exchange_hint_var).pack(side="left", padx=6)
+        self.exchange_hint = theme.hint(exchange_row, textvariable=self.exchange_hint_var)
+        self.exchange_hint.pack(side="left", padx=6)
 
         ttk.Label(box, text=tr("Aktivität:")).grid(row=3, column=0, sticky="w", **row_pad)
         activity_row = ttk.Frame(box)
@@ -323,6 +325,8 @@ class RunModeFrame:
         self.start_button.pack(side="left")
         self.status_var = tk.StringVar(value=tr("Bereit. Start mit F10."))
         ttk.Label(controls, textvariable=self.status_var, style="Status.TLabel").pack(side="left", padx=12)
+        theme.place_above(box, controls)
+        self.fold_card = box
 
         self.score_var = tk.StringVar(value="")
         ttk.Label(parent, textvariable=self.score_var, style="Score.TLabel").pack(anchor="w", padx=10, pady=(6, 0))
@@ -362,7 +366,8 @@ class RunModeFrame:
                            "Austausch: TU + loggen). Call nach dem Austausch korrigiert: Enter sendet „Call TU“ "
                            "und loggt. Call mit „?“ (z. B. DL1? oder DL?ABC) fragt nur nach. "
                            "Achtung: Anrufer antworten manchmal auch auf ein fast richtiges Call. "
-                           "Esc bricht ab, Leertaste wechselt das Feld.")).pack(
+                           "Esc stoppt deine Sendung, F10 beendet den Contest, Leertaste wechselt das Feld. "
+                           "Ins Feld „Austausch“ gehört nur sein Austausch, ohne 5NN (z. B. 14).")).pack(
             anchor="w")
 
         log_box = theme.card(parent, "Log")
@@ -384,6 +389,8 @@ class RunModeFrame:
         BandToggle(parent, self.band_settings, self.band_var, on_change=self._apply_band_settings, padx=12,
                    pady=(2, 4))
 
+        self.counts_var = tk.StringVar(value=counts_text(awards=True))
+        self.counts_label = theme.counts_line(parent, self.counts_var)
         self._on_setup_change()
 
     @staticmethod
@@ -404,9 +411,11 @@ class RunModeFrame:
         self.call_hint_var.set("" if call else tr("ohne eigenes Rufzeichen: ein ausgedachtes eintragen"))
         if qso_text.uses_serial(kind, call):
             self.my_exchange_entry.config(state="disabled")
+            self.my_exchange_entry.pack_forget()  # die Nummer zählt das Programm
             self.exchange_hint_var.set(tr("laufende Nummer (automatisch)"))
             return
         self.my_exchange_entry.config(state="normal")
+        self.my_exchange_entry.pack(side="left", before=self.exchange_hint)
         hints = {"cqww": N_("CQ-Zone"), "iaru": N_("ITU-Zone oder Verband"), "wag": N_("dein DOK"),
                  "arrldx": N_("Bundesstaat") if call[:1] in "KNW" else N_("Leistung (z. B. 100, KW)")}
         self.exchange_hint_var.set(tr(hints[kind]) if kind in hints else "")

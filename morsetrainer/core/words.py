@@ -41,6 +41,16 @@ USER_WORDS_TEMPLATE = N_("""\
 
 _UMLAUTS = str.maketrans({"Ä": "AE", "Ö": "OE", "Ü": "UE", "ß": "SS", "ẞ": "SS"})
 
+
+def sendable(text: str):
+    """Fremden Text fürs Morsen aufbereiten: groß, Umlaute und ß umschrieben
+    (AE, OE, UE, SS). Gibt (Text ohne nicht sendbare Zeichen, diese Zeichen
+    ohne Doppelte) zurück; Leerzeichen und Zeilenumbrüche bleiben."""
+    upper = text.upper().translate(_UMLAUTS)
+    kept = "".join(ch for ch in upper if ch.isspace() or ch in MORSE_CODE)
+    dropped = dict.fromkeys(ch for ch in upper if not ch.isspace() and ch not in MORSE_CODE)
+    return kept, "".join(dropped)
+
 WORDS = {
     # Q-Gruppen
     "QRG": "Frequenz", "QRL": "beschäftigt / Frequenz belegt?", "QRM": "Störungen durch andere Stationen",

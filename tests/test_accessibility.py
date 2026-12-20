@@ -7,6 +7,7 @@ from tkinter import ttk
 from unittest import mock
 
 import tests  # noqa: F401  (Pfad und sounddevice-Attrappe)
+from morsetrainer.core import koch
 from morsetrainer import i18n
 from morsetrainer.widgets import theme
 from tests.test_modes import AppTestCase, app_module
@@ -1421,11 +1422,137 @@ class KeyboardTest(AppTestCase):
         m.group_len_var.set(5)
         self.assertIn("5 Zeichen", announcer.describe(units["Zeichen"]))
 
+    def test_only_options_with_effect_are_shown(self):
+        shown = lambda *widgets: [w.winfo_manager() != "" for w in widgets]
+        m = self.mode("Kontinuierlich")
+        m.content_var.set("Wendungen")
+        self.assertEqual(shown(m.group_row, m.gap_row, m.repeat_box), [False, True, False])
+        for content, gap, counts in (("Wendungen", "1×", "Diplome und Übungszeit"), ("Wendungen", "2×", "Übungszeit"),
+                                     ("Rufzeichen", "1×", "Übungszeit"),
+                                     ("Zufallszeichen", "1×", "Lektion, Lernkartei, Diplome und Übungszeit")):
+            m.content_var.set(content)
+            m.gap_var.set(gap)
+            self.assertEqual(m.lesson_hint_var.get().splitlines()[0], "Zählt für: " + counts, (content, gap))
+        m.content_var.set("Wendungen")
+        m.listen_var.set(True)
+        m.content_var.set("Zufallszeichen")
+        self.assertEqual(shown(m.group_row, m.gap_row, m.repeat_box), [True, False, True])
+        m.listen_var.set(False)
+        m.content_var.set("Zahlen")
+        self.assertEqual(shown(m.digits_box, m.group_row, m.gap_row), [True, False, True])
+        m.digits_var.set(True)
+        self.assertEqual(shown(m.group_row, m.gap_row), [True, True])
+        m.group_len_var.set(0)
+        self.assertEqual(shown(m.group_row, m.gap_row), [True, False])
+        m.group_len_var.set(5)
+        m.digits_var.set(False)
+        m.content_var.set("Zufallszeichen")
+        self.assertEqual(shown(m.digits_box), [False])
+
+        m = self.mode("Sprechen")
+        for content, expected in (("Zeichen", [False, False, False]), ("Gruppen", [True, False, False]),
+                                  ("Klartext", [False, True, False]), ("Wendungen", [False, True, False])):
+            m.content_var.set(content)
+            self.assertEqual(shown(m.group_row, m.whole_box, m.meaning_box), expected, content)
+        m.whole_var.set(False)
+        self.assertEqual(shown(m.meaning_box), [True])
+
+        m = self.mode("Rufzeichen")
+        m.style_var.set("head")
+        self.assertEqual(shown(m.give_up_row, m.tempo_row), [False, True])
+        m.style_var.set("copy")
+        m.rufz_var.set(True)
+        self.assertEqual(shown(m.give_up_row, m.tempo_row, m.duration_fields), [False, False, False])
+        m.rufz_var.set(False)
+        self.assertEqual(shown(m.give_up_row, m.tempo_row, m.duration_fields), [True, True, True])
+
+        m = self.mode("Wörter")
+        m.content_var.set("Klartext")
+        self.assertEqual(shown(m.edit_button), [False])
+        m.content_var.set("Abkürzungen")
+        self.assertEqual(shown(m.edit_button), [True])
+
+    def test_every_exercise_says_what_it_counts_for(self):
+        def counts(mode):
+            return mode.counts_var.get().splitlines()[0].removeprefix("Zählt für: ")
+
+        groups = self.mode("Gruppen")
+        groups.style_var.set("copy")
+        groups.band_var.set(False)
+        groups.digits_var.set(False)
+        self.assertEqual(counts(groups), "Lektion, Lernkartei, Diplome und Übungszeit")
+        groups.digits_var.set(True)
+        self.assertEqual(counts(groups), "Lernkartei, Diplome und Übungszeit")
+        groups.charset_var.set(koch.lesson_charset(35))
+        for digits, lesson in ((True, None), (False, 35)):
+            groups.digits_var.set(digits)
+            self.assertTrue(groups._validate_settings())
+            self.assertEqual(groups._config_extra(None, 600)["lesson"], lesson, digits)
+        groups.digits_var.set(False)
+        groups.band_var.set(True)
+        self.assertEqual(counts(groups), "Lektion, Diplome und Übungszeit")
+        groups.style_var.set("head")
+        self.assertEqual(counts(groups), "Übungszeit")
+        words_mode = self.mode("Wörter")
+        words_mode.style_var.set("memorize")
+        for content, expected in (("Abkürzungen", "Diplome und Übungszeit"), ("Klartext", "Übungszeit"),
+                                  ("Zahlen", "Übungszeit")):
+            words_mode.content_var.set(content)
+            self.assertEqual(counts(words_mode), expected, content)
+        qso = self.mode("QSO")
+        for label, todo in (("Fortlaufend mittippen", "sofort tippen"), ("Kopfhören + Fragen", "Nur zuhören"),
+                            ("Nur hören", "F7"), ("Mitschreiben + Abfrage", "Felder ausfüllen")):
+            qso.eval_var.set(label)
+            self.assertIn(todo, qso.eval_hint_var.get(), label)
+        self.assertEqual(counts(qso), "Diplome und Übungszeit")
+        qso.gap_var.set("2×")
+        self.assertEqual(counts(qso), "Übungszeit")
+        qso.gap_var.set("1×")
+        qso.eval_var.set("Nur hören")
+        self.assertEqual(counts(qso), "Übungszeit")
+
+    def test_listening_only_hides_the_empty_evaluation(self):
+        m = self.mode("Kontinuierlich")
+        m.listen_var.set(True)
+        self.assertEqual((m.diff_box.winfo_manager(), m.typed_box.winfo_manager()), ("", ""))
+        self.assertIn("Zurücklehnen", str(m.intro_label.cget("text")))
+        m.listen_var.set(False)
+        slaves = m.diff_box.master.pack_slaves()
+        start = slaves.index(m.result_anchor)
+        self.assertEqual(slaves[start + 1:start + 3], [m.diff_box, m.typed_box])
+
+    def test_lesson_is_only_named_where_one_follows(self):
+        groups = self.mode("Gruppen")
+        groups.style_var.set("copy")
+        groups.band_var.set(False)
+        groups.digits_var.set(False)
+        for charset, named in ((koch.lesson_charset(5), True), ("KMQ", False), (koch.lesson_charset(41), False)):
+            groups.charset_var.set(charset)
+            self.assertEqual("Lektion" in groups.counts_var.get(), named, charset)
+            self.assertEqual("Nächste Lektion: ab 50" in groups.counts_var.get(), named, charset)
+
+    def test_options_can_be_folded_away(self):
+        for title in ("Gruppen", "Einzelzeichen", "Kontinuierlich", "Sprechen", "QSO", "Contest", "Netzwerk"):
+            fold = self.mode(title).options_fold
+            self.assertEqual(fold.card.winfo_manager(), "pack", title)
+            fold.button.invoke()
+            self.assertEqual((fold.card.winfo_manager(), fold.folded), ("", True), title)
+            fold.button.invoke()
+            slaves = fold.card.master.pack_slaves()
+            self.assertEqual(slaves[slaves.index(fold.button) + 1], fold.card, title)
+
+    def test_network_run_folds_the_exercise_for_its_duration(self):
+        fold = self.mode("Netzwerk").options_fold
+        fold.set_auto(True)
+        self.assertEqual(fold.card.winfo_manager(), "")
+        fold.set_auto(False)
+        self.assertEqual((fold.card.winfo_manager(), fold.folded), ("pack", False))
+
     def test_content_of_non_stop_as_option_buttons(self):
         from morsetrainer.widgets import announcer
         m = self.mode("Kontinuierlich")
         row = m.content_buttons
-        self.assertEqual(len(row.buttons), 7)
+        self.assertEqual(len(row.buttons), 8)
         self.assertNotEqual(row.master.master, m.options_card)  # oben im Reiter, nicht in den Einstellungen
         m.content_var.set("Abkürzungen")
         self.assertIn("Inhalt Abkürzungen", announcer.describe(row.buttons[1]))
@@ -1716,7 +1843,7 @@ class AnnouncerModesTest(AnnouncerCase):
         self.assertIn("Lernkartei", text)
         self.assertIn("Diese Woche: ", text)
         self.assertIn("0 ★ diese Woche, Ziel 8", text)  # angesagt als „0 Sterne“ (speakable)
-        self.assertTrue(self.app.week_strip_var.get().startswith("Mo "))  # auch bei 200 % sichtbar
+        self.assertEqual(self.app.week_strip.cells[0][0].cget("text"), "Mo")  # auch bei 200 % sichtbar
 
     def test_week_strip_is_spoken_in_one_sentence(self):
         from datetime import date

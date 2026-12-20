@@ -164,10 +164,11 @@ def build_samples(char: str, wpm: int, freq: int, farnsworth_wpm=None, chirp=Non
     return np.concatenate(parts) if parts else np.zeros(0, dtype=np.float32)
 
 
-def word_gap_extra_seconds(wpm: int, farnsworth_wpm=None) -> float:
+def word_gap_extra_seconds(wpm: int, farnsworth_wpm=None, factor: float = 1) -> float:
     """Zusätzliche Pause für einen Wortabstand: 7 statt 3 Einheiten, also
-    4 Einheiten über die Zeichenpause hinaus (bei Farnsworth gestreckt)."""
-    return char_gap_seconds(wpm, farnsworth_wpm) * 4 / 3
+    4 Einheiten über die Zeichenpause hinaus (bei Farnsworth gestreckt).
+    `factor` verlängert den ganzen Wortabstand, die Zeichenpausen nicht."""
+    return char_gap_seconds(wpm, farnsworth_wpm) * (7 * factor / 3 - 1)
 
 
 def build_text(text: str, wpm: int, freq: int, farnsworth_wpm=None, chirp=None) -> np.ndarray:

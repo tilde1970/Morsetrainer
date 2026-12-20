@@ -1310,7 +1310,7 @@ class NetworkTabTest(unittest.TestCase):
         self.connect()
         self.trainer.flow_var.set(network_mode.CONTINUOUS)
         self.trainer._show_flow_options()
-        self.assertEqual(str(self.trainer.count_spin.cget("state")), "disabled")
+        self.assertEqual(self.trainer.count_box.winfo_manager(), "")
         with mock.patch.object(network_mode.net_stream, "make_groups", lambda *args: ["KMR", "SU"]), \
                 mock.patch.object(network_mode.net_stream, "FINISH_GRACE_SECONDS", 0), \
                 mock.patch.object(network_mode.net_stream.audio, "output_stream",
@@ -1694,14 +1694,14 @@ class NetworkTabTest(unittest.TestCase):
 
     def test_paced_options(self):
         from morsetrainer.modes.network_mode import PACED, WAIT
-        self.assertEqual(str(self.trainer.answer_spin.cget("state")), "normal")
+        self.assertEqual(self.trainer.answer_box.winfo_manager(), "pack")
         self.assertFalse(self.trainer.listen_var.get())
         self.trainer.flow_var.set(PACED)
         self.trainer._on_flow_change()
         # Papier-Teilnehmer hören über den Lautsprecher des Trainers.
         self.assertTrue(self.trainer.listen_var.get())
-        self.assertEqual(str(self.trainer.answer_spin.cget("state")), "disabled")
-        self.assertEqual(str(self.trainer.solution_check.cget("state")), "disabled")
+        self.assertEqual(self.trainer.answer_box.winfo_manager(), "")
+        self.assertEqual(self.trainer.solution_check.winfo_manager(), "")
         # Die Schreibpause folgt dem Inhalt: Einzelzeichen sind schnell notiert.
         self.trainer.content_var.set("Einzelzeichen")
         self.assertEqual(self.trainer.pause_var.get(), 2)
@@ -1712,12 +1712,12 @@ class NetworkTabTest(unittest.TestCase):
         self.assertEqual((data["flow"], data["pause_s"]), (PACED, 7))
         self.trainee.restore_settings(data)
         self.assertEqual(self.trainee.pause_var.get(), 7)
-        self.assertEqual(str(self.trainee.auto_check.cget("state")), "disabled")
+        self.assertEqual(self.trainee.auto_check.winfo_manager(), "")
         self.trainee.listen_var.set(False)
         self.trainee.restore_settings({"flow": PACED})  # Wiederherstellen ändert nichts daran
         self.assertFalse(self.trainee.listen_var.get())
         self.trainee.restore_settings({"flow": WAIT, "pause_s": 99})
-        self.assertEqual(str(self.trainee.auto_check.cget("state")), "normal")
+        self.assertEqual(self.trainee.auto_check.winfo_manager(), "pack")
         self.assertEqual(self.trainee.pause_var.get(), 7)
 
     def test_solution_window(self):

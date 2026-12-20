@@ -28,13 +28,18 @@ class StripTest(unittest.TestCase):
         self.assertEqual([d["stars"] for d in days[:2]], [3, 1])
         self.assertEqual([d["status"] for d in days[2:]],
                          [week.PRACTICED, week.NONE, week.FUTURE, week.FUTURE, week.FUTURE])
-        self.assertEqual(daily_panel.week_text(days), "Mo ★★★  Di ★  Mi ✓  Do ○  Fr ·  Sa ·  So ·")
+        def marks(strip):
+            return [(mark, state, today) for _day, mark, state, today in daily_panel.week_cells(strip)]
+
+        future = ("", "future", False)
+        start = [("★★★", "done", False), ("★", "done", False), ("✓", "done", False)]
+        self.assertEqual(marks(days), start + [("heute", "open", True), future, future, future])
         # Ist ein späterer Tag heute, bleibt der ungeübte Donnerstag ein „–“ (verpasst).
         later = week.strip(state, practice, GOAL, MONDAY + timedelta(days=4))
-        self.assertEqual(daily_panel.week_text(later), "Mo ★★★  Di ★  Mi ✓  Do –  Fr ○  Sa ·  So ·")
-        # Heute schon geübt: kein ○.
+        self.assertEqual(marks(later), start + [("–", "missed", False), ("heute", "open", True), future, future])
+        # Heute schon geübt.
         done = week.strip(state, {**practice, iso(3): 700}, GOAL, MONDAY + timedelta(days=3))
-        self.assertEqual(daily_panel.week_text(done), "Mo ★★★  Di ★  Mi ✓  Do ✓  Fr ·  Sa ·  So ·")
+        self.assertEqual(marks(done), start + [("✓", "done", True), future, future, future])
 
     def test_without_goal_any_practice_counts(self):
         days = week.strip({"days": {}}, {iso(0): 30}, 0, MONDAY)

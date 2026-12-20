@@ -46,21 +46,63 @@ def open_star_lines(stars, spoken: bool = False) -> list:
             for s in daily.STAR_ORDER if s not in stars]
 
 
-def week_text(days: list) -> str:
-    """Wochenstreifen: „Mo ★★★  Di ★★  Mi ✓  Do ○  Fr ·“ (✓ frei geübt, – nicht
-    geübt, ○ heute noch offen, · noch nicht dran). Heute ist der letzte Tag, der nicht
-    mehr in der Zukunft liegt: Ein „–“ dort sähe aus wie ein verpasster Tag."""
-    parts = []
+def week_cells(days: list) -> list:
+    """Ein Feld je Wochentag: (Tag, Zeichen, Stand, ist heute). Stand: „done“
+    geübt, „missed“ nicht geübt, „open“ heute noch offen, „future“ noch nicht
+    dran. Heute ist der letzte Tag, der nicht mehr in der Zukunft liegt: Ein
+    „–“ dort sähe aus wie ein verpasster Tag."""
     today = [item for item in days if item["status"] != week.FUTURE][-1:]
+    cells = []
     for item in days:
         if item["stars"]:
-            mark = FULL_STAR * item["stars"]
-        elif item in today and item["status"] != week.PRACTICED:
-            mark = "○"
+            mark, state = FULL_STAR * item["stars"], "done"
+        elif item["status"] == week.PRACTICED:
+            mark, state = "✓", "done"
+        elif item in today:
+            mark, state = tr("heute"), "open"
+        elif item["status"] == week.FUTURE:
+            mark, state = "", "future"
         else:
-            mark = {week.FUTURE: "·", week.PRACTICED: "✓"}.get(item["status"], "–")
-        parts.append(f"{tr(WEEKDAYS[item['day'].weekday()])} {mark}")
-    return "  ".join(parts)
+            mark, state = "–", "missed"
+        cells.append((tr(WEEKDAYS[item["day"].weekday()]), mark, state, item in today))
+    return cells
+
+
+class WeekStrip(ttk.Frame):
+    """Die Woche als sieben Kästchen: Name des Tags, darunter sein Stand. Geübte
+    Tage sind hinterlegt, heute ist dick umrandet, künftige sind leer und blass."""
+
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.cells = []  # [(Name, Rahmen, Inhalt)] je Wochentag
+        for column in range(7):
+            name = ttk.Label(self)
+            name.grid(row=0, column=column)
+            border = tk.Frame(self)
+            border.grid(row=1, column=column, padx=(0, 4), sticky="nsew")
+            mark = tk.Label(border, width=5, font="TkDefaultFont", borderwidth=0, pady=3)
+            mark.pack(fill="both", expand=True)
+            self.cells.append((name, border, mark))
+
+    def show(self, days: list) -> None:
+        cells = week_cells(days)
+        for index, (name, border, mark) in enumerate(self.cells):
+            if index >= len(cells):
+                name.grid_remove()
+                border.grid_remove()
+                continue
+            day, text, state, today = cells[index]
+            name.grid()
+            border.grid()
+            width = 3 if today else 1
+            muted = state == "future"
+            name.config(text=day, foreground=theme.MUTED if muted else theme.TEXT)
+            border.config(background=theme.MUTED if muted else theme.TEXT)
+            mark.config(text=text, foreground=theme.TEXT,
+                        background=theme.SELECT if state == "done" else theme.BG)
+            # Dickerer Rand nach innen, damit das Kästchen nicht größer wird.
+            mark.pack_configure(padx=width, pady=width)
+            mark.config(pady=4 - width)
 
 
 def week_spoken(days: list) -> str:
@@ -79,8 +121,8 @@ def week_spoken(days: list) -> str:
 
 
 def week_legend() -> str:
-    """Erklärung der Zeichen im Wochenstreifen."""
-    return tr("{star} Stern, ✓ frei geübt, – nicht geübt, ○ heute offen, · noch nicht dran").format(
+    """Erklärung der Zeichen in den Kästchen der Woche."""
+    return tr("{star} Stern, ✓ frei geübt, – nicht geübt, dick umrandet: heute").format(
         star=FULL_STAR)
 
 
@@ -354,8 +396,7 @@ class DailyBar:
                 minutes=daily.TOTAL_MINUTES, key=daily_key()),
             style="Accent.TButton", command=on_start)
         self.start_button.pack(side="left")
-        self.week_var = tk.StringVar(value="")
-        self.week_label = ttk.Label(week_part, textvariable=self.week_var)
+        self.week_label = WeekStrip(week_part)
         self.week_label.grid(row=0, column=0, sticky="w", padx=(0, 12))
         self.goal_var = tk.StringVar(value="")
         self.goal_label = ttk.Label(week_part, textvariable=self.goal_var, style="Score.TLabel")
@@ -453,7 +494,7 @@ class DailyBar:
 
     def show_week(self, days: list, stars: int) -> None:
         """Wochenstreifen (`days`) und Stand des Wochenziels (`stars`) anzeigen."""
-        self.week_var.set(week_text(days))
+        self.week_label.show(days)
         self.goal_var.set(week_goal_text(stars))
         self.legend_wanted = not stars
         self._place_week()

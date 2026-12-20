@@ -21,8 +21,12 @@ from tkinter import ttk
 from typing import Optional
 
 from morsetrainer.core import review, stats
-from morsetrainer.i18n import number, tr
+from morsetrainer.i18n import N_, number, tr
 from morsetrainer.widgets import announcer
+
+# Schluss der Erklärung in jeder Übung von „Einzeln“, außerhalb der Tagesübung
+# (dort beenden F5 und Esc die ganze Tagesübung).
+END_HINT = N_("Weiter geht es von selbst. F5 oder Esc beendet und zeigt das Ergebnis.")
 
 
 class DailyModeMixin:
@@ -37,12 +41,29 @@ class DailyModeMixin:
     last_result = None
     _daily_saved = None
     options_card = None
+    options_fold = None  # Knopf zum Einklappen der Karte (vom Hauptfenster)
     _options_pack = None
     streak = best_streak = 0
     next_waiting = False  # nächstes Zeichen bzw. nächste Sequenz wartet auf eine Ansage
     daily_skipping = False  # Block wird übersprungen: keine Ansage vom Stoppen
     daily_relaxed = False  # Block der entspannten Tagesübung: ohne Zeitlimit, nicht für die Lernkartei
     daily_audio_error = None  # Text, wenn die Tonausgabe den Block beendet hat (AudioError)
+
+    end_hint_label: Optional[ttk.Label] = None
+    end_hint_base: Callable[[], str]
+
+    def set_intro(self, label, base) -> None:
+        """Erklärung einer Übung von „Einzeln“: `label` zeigt `base()` samt END_HINT."""
+        self.end_hint_label, self.end_hint_base = label, base
+        self.show_intro()
+
+    def show_intro(self) -> None:
+        if self.end_hint_label is None:
+            return
+        text = self.end_hint_base()
+        if not self.daily_minutes:
+            text += " " + tr(END_HINT)
+        self.end_hint_label.config(text=text)
 
     def daily_audio_failed(self, exc) -> None:
         """Merkt, dass die Tonausgabe versagt hat; die Tagesübung erfährt es beim Stoppen
@@ -56,6 +77,7 @@ class DailyModeMixin:
         self._daily_saved = {key: current[key] for key in self.daily_keys if key in current}
         self.restore_settings(values)
         self.daily_minutes = minutes
+        self.show_intro()
         self.set_options_visible(False)
 
     def daily_end_button(self) -> None:
@@ -74,6 +96,7 @@ class DailyModeMixin:
         self.daily_relaxed = False
         self.daily_skipping = False
         self.daily_audio_error = None
+        self.show_intro()
         self.set_options_visible(True)
 
     def daily_result(self):
@@ -113,6 +136,8 @@ class DailyModeMixin:
         card = self.options_card
         if card is None:
             return
+        if self.options_fold is not None:
+            self.options_fold.button.state(["!disabled"] if visible else ["disabled"])
         if not visible and card.winfo_manager() == "pack":
             siblings = card.master.pack_slaves()
             index = siblings.index(card)

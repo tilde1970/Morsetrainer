@@ -17,15 +17,18 @@ from morsetrainer.core.storage import open_with_system
 from morsetrainer.core.morse import MORSE_CODE
 from morsetrainer.core.weighting import CharPicker
 from morsetrainer.i18n import N_, tr
-from morsetrainer.modes.content import MIN_ITEMS as MIN_PHRASES, first_lesson_with_phrases
+from morsetrainer.modes.content import MIN_ITEMS as MIN_PHRASES, first_lesson_with_phrases, ItemSource
+from morsetrainer.modes.counts import counts_text
 from morsetrainer.modes.sequence_mode import COPY, FIRST_KEY_S, MEMORIZE, SequenceModeFrame
 from morsetrainer.widgets import announcer, theme
 from morsetrainer.widgets.ui_widgets import ChoiceButtons
 
 # Was der Reiter sendet: angezeigter (deutscher) Name → gespeicherter Wert.
 # „Abkürzungen“ (words.WORDS, dazu eigene Wörter), „Klartext“ (ausgeschriebene
-# Wörter, words.PLAIN_WORDS), Wendungen oder Abkürzungen gemischt mit Wendungen.
-CONTENTS = {N_("Abkürzungen"): "words", N_("Klartext"): "plain", N_("Wendungen"): "phrases", N_("gemischt"): "mixed"}
+# Wörter, words.PLAIN_WORDS), Wendungen, Abkürzungen gemischt mit Wendungen oder
+# Zahlen wie im Funk (content.NUMBER_KINDS).
+CONTENTS = {N_("Abkürzungen"): "words", N_("Klartext"): "plain", N_("Wendungen"): "phrases", N_("gemischt"): "mixed",
+            N_("Zahlen"): "numbers"}
 # „gemischt“: so viele Sequenzen sind Wendungen, die übrigen Wörter.
 # Gemischt statt eigener Wendungs-Tage: Wechsel festigt besser als Blöcke,
 # und die wenigen Wendungen der ersten Lektionen lernte man sonst auswendig.
@@ -46,8 +49,12 @@ class WordModeFrame(SequenceModeFrame):
     char_stats = False
     intro_text = N_(
         "Es kommen CW-Abkürzungen, Q-Gruppen und Wörter aus QSOs, unter „Art“ auch ganze "
-        "Wendungen – nur solche, die aus den Zeichen oben bestehen. Mit jeder Koch-Lektion werden es mehr."
+        "Wendungen und Zahlen – nur, was aus den Zeichen oben besteht. Mit jeder Koch-Lektion werden es mehr."
     )
+
+    def _counts(self) -> str:
+        # Das Q-Gruppen-Diplom: Klartext und Zahlen enthalten keine.
+        return counts_text(awards=self._content() not in ("plain", "numbers"))
 
     def _build_extra_settings(self, parent):
         """Eigene Einstellungen des Reiters: Zahl der passenden Wörter und Knopf zum
@@ -64,12 +71,14 @@ class WordModeFrame(SequenceModeFrame):
         ttk.Label(choice, text=tr("Art:")).pack(side="left", padx=(0, 8))
         self.content_buttons = ChoiceButtons(choice, self.content_var, CONTENTS, tr("Art"))
         self.content_buttons.pack(side="left")
-        self.content_var.trace_add("write", lambda *_: self._show_count())
+        for show in (self._show_count, self._update_counts):
+            self.content_var.trace_add("write", lambda *_, show=show: show())
         row = ttk.Frame(parent)
         row.pack(fill="x", pady=(0, 4))
         self.count_var = tk.StringVar(value="")
         theme.hint(row, textvariable=self.count_var, wrap=360).pack(side="left")
-        ttk.Button(row, text=tr("Eigene Wörter bearbeiten"), command=self._edit_user_words).pack(side="right")
+        self.edit_button = ttk.Button(row, text=tr("Eigene Wörter bearbeiten"), command=self._edit_user_words)
+        self.edit_button.pack(side="right")
         self.charset_var.trace_add("write", lambda *_: self._show_count())
         # Nach dem Bearbeiten im Editor: beim Zurückkehren ins Fenster neu zählen.
         self.root.bind("<FocusIn>", lambda e: self._show_count(), add="+")
@@ -104,6 +113,15 @@ class WordModeFrame(SequenceModeFrame):
         """Liest woerter.txt bei Bedarf neu und zeigt, wie viele Wörter zum
         Zeichensatz passen (davon eigene) und welche Zeilen übersprungen wurden."""
         self._reload_words()
+        if self._content() == "numbers":
+            self.edit_button.pack_forget()
+            self.count_var.set(tr("Zahlen wie Rapport, Zone oder Frequenz aus den gelernten Ziffern"))
+            return
+        # Eigene Wörter kommen nur bei Abkürzungen und gemischt vor.
+        if self._content() in ("words", "mixed"):
+            self.edit_button.pack(side="right")
+        else:
+            self.edit_button.pack_forget()
         if self._phrases():
             count = len(words.phrases_for_charset(self._charset()))
             self.count_var.set(tr("Mit dem aktuellen Zeichensatz: {count} von {total} Wendungen").format(
@@ -147,6 +165,15 @@ class WordModeFrame(SequenceModeFrame):
         self._show_count()
         charset = self._charset()
         self.phrase_list = []  # Wendungen, die „gemischt“ unter die Wörter mischt
+        if self._content() == "numbers":
+            self.numbers = ItemSource("numbers", charset)
+            self.number_meanings = {}
+            problem = self.numbers.problem()
+            if problem:
+                announcer.problem(self.status_var, problem)
+                return False
+            self.words, self.charset = [], charset
+            return True
         if self._phrases():
             self.words = words.phrases_for_charset(charset)
             if len(self.words) < MIN_PHRASES:
@@ -178,6 +205,9 @@ class WordModeFrame(SequenceModeFrame):
         return True
 
     def _setup_pickers(self, weighted: bool):
+        if self._content() == "numbers":
+            self.picker = self.phrase_picker = None
+            return
         # Das neueste Zeichen der Koch-Lektion bevorzugt üben.
         lesson = koch.lesson_of(self.charset)
         favor = koch.newest_char(lesson) if lesson else ""
@@ -188,12 +218,18 @@ class WordModeFrame(SequenceModeFrame):
         self.phrase_picker = words.WordPicker(phrases, chars, favor) if phrases else None
 
     def _generate_sequence(self) -> str:
+        if self._content() == "numbers":
+            text, meaning = self.numbers.next()
+            self.number_meanings[text] = meaning
+            return text
         if self.phrase_picker is not None and random.random() < PHRASE_SHARE:
             return self.phrase_picker.pick()
         return self.picker.pick()
 
     def _explain(self, sequence: str) -> str:
         content = self._content()
+        if content == "numbers":
+            return self.number_meanings.get(sequence, "")
         if content == "phrases":
             meaning = words.PHRASES.get(sequence, "")
         elif content == "plain":

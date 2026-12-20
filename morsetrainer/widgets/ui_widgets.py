@@ -339,7 +339,8 @@ class ScrollableFrame:
         def show():
             try:
                 widget.update_idletasks()
-                self.show(widget, until)
+                if widget.winfo_manager():  # ausgeblendet: nichts zu zeigen
+                    self.show(widget, until)
             except tk.TclError:
                 pass
         root = widget.nametowidget(".")  # nach dem Hauptfenster geplant, das ihn auch wieder abbricht
@@ -509,3 +510,42 @@ class ScrollableFrame:
             self.canvas.yview_scroll(-1, "units")
         else:
             self.canvas.yview_scroll(1, "units")
+
+
+class Fold:
+    """Knopf über einem Optionskasten, der ihn ein- und ausklappt. `folded` ist
+    die Wahl des Nutzers (bleibt gespeichert), `auto` das Einklappen für die
+    Dauer eines Durchgangs."""
+
+    def __init__(self, card):
+        self.card = card
+        self.folded = self.auto = False
+        self.button = ttk.Button(card.master, style="Flat.TButton", command=self.toggle)
+        self.button.pack(before=card, anchor="w", padx=10, pady=(6, 0))
+        self.button.lower(card)  # Tab: erst der Knopf, dann die Optionen
+        self._info = card.pack_info()
+        self._update()
+
+    def toggle(self):
+        hidden = self.folded or self.auto
+        self.folded, self.auto = not hidden, False
+        self._update()
+        announcer.say(tr("Optionen eingeklappt.") if self.folded else tr("Optionen aufgeklappt."))
+
+    def set_folded(self, folded: bool):
+        self.folded = folded
+        self._update()
+
+    def set_auto(self, auto: bool):
+        self.auto = auto
+        self._update()
+
+    def _update(self):
+        hidden = self.folded or self.auto
+        self.button.config(text=tr("▸ Optionen einblenden") if hidden else tr("▾ Optionen ausblenden"))
+        if hidden and self.card.winfo_manager() == "pack":
+            self._info = self.card.pack_info()
+            self.card.pack_forget()
+        elif not hidden and not self.card.winfo_manager():
+            info = {key: value for key, value in self._info.items() if key not in ("in", "before", "after")}
+            self.card.pack(after=self.button, **info)

@@ -37,12 +37,13 @@ import numpy as np
 
 from morsetrainer.core.band import BandConditions, apply_spec, soft_limit
 from morsetrainer.i18n import N_, tr
-from morsetrainer.modes.continuous_mode import STOP_GRACE_SECONDS, plausible
+from morsetrainer.modes.continuous_mode import STOP_GRACE_SECONDS, WORD_GAPS, plausible
 from morsetrainer.modes.daily_support import DailyModeMixin
 from morsetrainer.modes.qso_quiz import QuizPanel
+from morsetrainer.modes.counts import counts_text
 from morsetrainer.widgets import announcer, theme
 from morsetrainer.widgets.band_settings import BandSettings, BandToggle, toggle_value
-from morsetrainer.widgets.ui_widgets import ChoiceBox, ScrollableFrame
+from morsetrainer.widgets.ui_widgets import ChoiceButtons, ChoiceBox, ScrollableFrame
 from morsetrainer.core.latency import char_latency
 from morsetrainer.core.morse import (
     MORSE_CODE, PROSIGNS, SAMPLE_RATE, build_samples, char_gap_seconds, duration_seconds, effective_wpm, silence,
@@ -60,6 +61,16 @@ EVAL_LABELS = {
     EVAL_HEAD: N_("Kopfhören + Fragen"),
     EVAL_LISTEN: N_("Nur hören"),
 }
+# Was bei der Auswertung zu tun ist, unter der Auswahl.
+EVAL_HINTS = {
+    EVAL_QUIZ: N_("Mitschreiben, was du hörst. Nach dem QSO die Felder ausfüllen (Tab) und mit F8 prüfen."),
+    EVAL_TYPING: N_("Jedes Zeichen sofort tippen, auch = und +. Leerzeichen und Enter braucht es nicht. "
+                    "Ausgewertet wird am Ende."),
+    EVAL_HEAD: N_("Nur zuhören. Danach Fragen zum Inhalt beantworten und mit F8 prüfen."),
+    EVAL_LISTEN: N_("Zuhören. F7 zeigt den Text."),
+}
+# Im Contest wird schon beim Hören ins Log geschrieben.
+CONTEST_QUIZ_HINT = N_("Rufzeichen und Austausch schon während des Hörens ins Log eintragen, mit F8 prüfen.")
 # Auswertungen mit Abfrage-Tabelle (Prüfen, Text erst danach).
 QUIZ_MODES = (EVAL_QUIZ, EVAL_HEAD)
 # So viele Inhaltsfragen beim Kopfhören.
@@ -94,7 +105,7 @@ TICK_MS = 250
 ADAPTIVE_STEPS = ((0.9, 1), (0.6, 0), (0.0, -1))
 
 
-def estimate_minutes(kind: str, length: int, wpm: int, fw=None, samples: int = 3) -> float:
+def estimate_minutes(kind: str, length: int, wpm: int, fw=None, samples: int = 3, gap_factor: int = 1) -> float:
     """Geschätzte Dauer eines QSOs dieser Art und Länge (Mittel über einige
     zufällige QSOs, ohne Pile-ups und Hörpausen der Stationen)."""
     total = 0.0
@@ -104,7 +115,7 @@ def estimate_minutes(kind: str, length: int, wpm: int, fw=None, samples: int = 3
         for _, text in qso.transmissions:
             words = text.split()
             total += sum(duration_seconds(ch, wpm, fw) for word in words for ch in word)
-            total += word_gap_extra_seconds(wpm, fw) * (len(words) - 1) + gap
+            total += word_gap_extra_seconds(wpm, fw, gap_factor) * (len(words) - 1) + gap
     return total / samples / 60
 
 
@@ -123,7 +134,7 @@ class QsoModeFrame(DailyModeMixin):
     In der Tagesübung (Ausklang nach Koch) ist ein Block genau ein QSO: Er
     endet, wenn die Abfrage geprüft ist, nicht schon nach dem Abspielen;
     „Nochmal“ und ein weiteres QSO gibt es dort nicht."""
-    daily_keys = ("kind", "eval", "length", "adaptive", "pileups", "band")
+    daily_keys = ("kind", "eval", "length", "adaptive", "pileups", "band", "gap")
     uses_tempo_adjust = True
     uses_band = True  # zentrale Bandbedingungen (widgets/band_settings.py)
 
@@ -138,6 +149,7 @@ class QsoModeFrame(DailyModeMixin):
         self.adjust_tempo = adjust_tempo      # callable(delta) -> (vorher, nachher) als Text
         self.on_start_cb = on_start
         self.on_stop_cb = on_stop
+        self.gap_factor = 1      # Wortpause des laufenden bzw. letzten QSOs
 
         self.running = False
         self.tracking = False      # aktueller Durchlauf wird mitgetippt und ausgewertet
@@ -177,6 +189,7 @@ class QsoModeFrame(DailyModeMixin):
                     "Der Zeichensatz oben gilt hier nicht."),
         ).pack(anchor="w", padx=10, pady=(8, 2))
 
+        self.counts_var = tk.StringVar(value="")
         self._build_qso_settings(parent)
         self.band_var = tk.BooleanVar(value=False)
         BandToggle(parent, self.band_settings, self.band_var, on_change=self._apply_band_settings, padx=12,
@@ -198,7 +211,9 @@ class QsoModeFrame(DailyModeMixin):
         self.reveal_button.pack(side="left")
 
         self.status_var = tk.StringVar(value=tr("Bereit. „Neues QSO“ mit F5."))
-        ttk.Label(parent, textvariable=self.status_var, style="Status.TLabel").pack(pady=(14, 6))
+        status = ttk.Label(parent, textvariable=self.status_var, style="Status.TLabel")
+        status.pack(pady=(14, 6))
+        theme.place_above(self.options_card, controls, status)
 
         # Ein- und ausblendbare Bereiche; _update_layout() packt die jeweils
         # sichtbaren in fester Reihenfolge.
@@ -230,6 +245,7 @@ class QsoModeFrame(DailyModeMixin):
 
         self.stats_box = ttk.Frame(parent)
         self.stats_panel = StatsPanel(self.stats_box, tree_height=5)
+        self.counts_label = theme.counts_line(parent, self.counts_var)
 
     def _build_qso_settings(self, parent):
         """Einstellungen des QSOs: Art (normal oder Contest), Auswertung, Länge,
@@ -247,29 +263,62 @@ class QsoModeFrame(DailyModeMixin):
         self.eval_var = tk.StringVar(value=EVAL_LABELS[EVAL_QUIZ])
         self.eval_combo = ChoiceBox(box, self.eval_var, list(EVAL_LABELS.values()), width=32)
         self.eval_combo.grid(row=1, column=1, sticky="w", pady=2)
+        # Was bei der gewählten Auswertung zu tun ist.
+        self.eval_hint_var = tk.StringVar(value="")
+        theme.hint(box, textvariable=self.eval_hint_var, wrap=420).grid(row=2, column=1, sticky="w")
 
-        ttk.Label(box, text=tr("Länge:")).grid(row=2, column=0, sticky="w", **row_pad)
+        ttk.Label(box, text=tr("Länge:")).grid(row=3, column=0, sticky="w", **row_pad)
         length_row = ttk.Frame(box)
-        length_row.grid(row=2, column=1, sticky="w", pady=(2, 6))
+        length_row.grid(row=3, column=1, sticky="w", pady=(2, 6))
         self.length_var = tk.StringVar(value=LENGTH_LABELS[qso_text.LENGTH_SHORT])
         self.length_combo = ChoiceBox(length_row, self.length_var, LENGTH_LABELS, width=10)
         self.length_combo.pack(side="left")
         self.length_hint_var = tk.StringVar(value="")
         theme.hint(length_row, textvariable=self.length_hint_var).pack(side="left", padx=(8, 0))
 
-        ttk.Label(box, text="Pile-ups:").grid(row=3, column=0, sticky="w", **row_pad)
-        pileup_row = ttk.Frame(box)
-        pileup_row.grid(row=3, column=1, sticky="w", pady=(0, 6))
+        self.pileup_label = ttk.Label(box, text="Pile-ups:")
+        self.pileup_label.grid(row=4, column=0, sticky="w", **row_pad)
+        self.pileup_row = pileup_row = ttk.Frame(box)
+        pileup_row.grid(row=4, column=1, sticky="w", pady=(0, 6))
         self.pileup_var = tk.StringVar(value="aus")
         self.pileup_combo = ChoiceBox(pileup_row, self.pileup_var, list(PILEUP_LEVELS), width=10)
         self.pileup_combo.pack(side="left")
         theme.hint(pileup_row, text=tr("(im Contest rufen weitere Stationen gleichzeitig)")).pack(side="left", padx=(8, 0))
 
         self.adaptive_var = tk.BooleanVar(value=False)
-        ttk.Checkbutton(
+        self.adaptive_box = ttk.Checkbutton(
             box, text=tr("Tempo automatisch anpassen (nach Abfrage/Mittippen, ändert das Tempo oben)"),
             variable=self.adaptive_var,
-        ).grid(row=4, column=0, columnspan=2, sticky="w")
+        )
+        self.adaptive_box.grid(row=5, column=0, columnspan=2, sticky="w")
+
+        ttk.Label(box, text=tr("Wortpause:")).grid(row=6, column=0, sticky="w", **row_pad)
+        gap_row = ttk.Frame(box)
+        gap_row.grid(row=6, column=1, sticky="we", pady=2)
+        self.gap_var = tk.StringVar(value="1×")
+        self.gap_buttons = ChoiceButtons(gap_row, self.gap_var, WORD_GAPS, tr("Wortpause"))
+        self.gap_buttons.pack(side="left")
+        self.gap_var.trace_add("write", lambda *_: self._on_gap_change())
+
+    def _update_adaptive(self):
+        """„Tempo anpassen“ nur zeigen, wo es wirkt: nicht beim reinen Hören
+        (kein Ergebnis) und nicht mit längerer Wortpause."""
+        useless = self._eval_mode() == EVAL_LISTEN or WORD_GAPS.get(self.gap_var.get(), 1) > 1
+        self.adaptive_box.grid_remove() if useless else self.adaptive_box.grid()
+
+    def _on_gap_change(self):
+        self._update_adaptive()
+        self._update_counts()
+        self._update_length_hint()
+
+    def _update_counts(self):
+        """Texte zur Auswahl: was zu tun ist und wofür es zählt (Diplome nur für
+        das normale QSO mit Abfrage bzw. Kopfhören und normaler Wortpause)."""
+        contest_quiz = self._kind() != qso_text.RAGCHEW and self._eval_mode() == EVAL_QUIZ
+        self.eval_hint_var.set(tr(CONTEST_QUIZ_HINT if contest_quiz else EVAL_HINTS[self._eval_mode()]))
+        self.counts_var.set(counts_text(awards=self._kind() == qso_text.RAGCHEW
+                                        and self._eval_mode() in QUIZ_MODES
+                                        and WORD_GAPS.get(self.gap_var.get(), 1) == 1))
 
     def _kind(self) -> str:
         for key, label in qso_text.QSO_TYPES.items():
@@ -285,8 +334,12 @@ class QsoModeFrame(DailyModeMixin):
             self.band.prepare(self.voices[0][1])
 
     def _on_kind_change(self):
+        self._update_counts()
         self._update_length_hint()
-        self.pileup_combo.config(state="disabled" if self._kind() == qso_text.RAGCHEW else "readonly")
+        ragchew = self._kind() == qso_text.RAGCHEW
+        self.pileup_combo.config(state="disabled" if ragchew else "readonly")
+        for widget in (self.pileup_label, self.pileup_row):
+            widget.grid_remove() if ragchew else widget.grid()
         if self.qso is None:
             self._update_layout()
 
@@ -303,7 +356,8 @@ class QsoModeFrame(DailyModeMixin):
         except tk.TclError:
             wpm = 0
         if wpm:
-            minutes = estimate_minutes(self._kind(), length, wpm, self.farnsworth_wpm())
+            minutes = estimate_minutes(self._kind(), length, wpm, self.farnsworth_wpm(),
+                                       gap_factor=WORD_GAPS.get(self.gap_var.get(), 1))
             parts.append(tr("ca. {minutes} Min. bei {tempo}").format(
                 minutes=max(round(minutes), 1), tempo=tempo.label(wpm, self.farnsworth_wpm())))
         self.length_hint_var.set(" · ".join(parts))
@@ -315,6 +369,8 @@ class QsoModeFrame(DailyModeMixin):
         return EVAL_QUIZ
 
     def _on_eval_change(self):
+        self._update_counts()
+        self._update_adaptive()
         self._update_layout()
         self._update_reveal_button()
 
@@ -426,6 +482,7 @@ class QsoModeFrame(DailyModeMixin):
         self.band = BandConditions(len(self.qso.calls))
         self._apply_band_settings()
         self.fw = self.farnsworth_wpm()
+        self.gap_factor = WORD_GAPS.get(self.gap_var.get(), 1)
         self.revealed = False
         self.quiz_ready = False
         self.quiz_checked = False
@@ -446,7 +503,11 @@ class QsoModeFrame(DailyModeMixin):
                 and self.qso_eval == EVAL_HEAD):
             stats.log_result("qso_head", 0, HEAD_QUESTIONS, tempo.effective(self.voices[0][0], self.fw),
                              kind=self.qso.kind, length=self.length_var.get(), replays=self.replays, skipped=True,
-                             char_wpm=self.voices[0][0])
+                             char_wpm=self.voices[0][0], **self._gap_config())
+
+    def _gap_config(self) -> dict:
+        """Kennzeichen für gespeicherte Ergebnisse mit verlängerter Wortpause."""
+        return {"word_gap": self.gap_factor} if self.gap_factor > 1 else {}
 
     def _quiz_view(self):
         """Was die Abfrage-Tabelle zeigt: beim Kopfhören einige zufällige
@@ -486,6 +547,7 @@ class QsoModeFrame(DailyModeMixin):
                 "qso", "QSO-Text", wpm, freq, farnsworth_wpm=self.fw, char_stats=False,
                 group_len={"kind": self.qso.kind, "length": self.length_var.get(), "calls": list(self.qso.calls),
                            "voices": [list(v) for v in self.voices]},
+                config_extra=self._gap_config(),
             )
             self.stats_panel.reset()
             self.typed_preview_var.set("")
@@ -542,7 +604,7 @@ class QsoModeFrame(DailyModeMixin):
                     self._start_overlay(other, other_text, delay)
                 for ch in text:
                     if ch == " ":
-                        if not self._write(stream, silence(word_gap_extra_seconds(wpm, self.fw))):
+                        if not self._write(stream, silence(word_gap_extra_seconds(wpm, self.fw, self.gap_factor))):
                             return
                         continue
                     if not self._write(stream, build_samples(ch, wpm, freq, self.fw, self.band.chirp_for(station)), station):
@@ -562,7 +624,7 @@ class QsoModeFrame(DailyModeMixin):
     def _start_overlay(self, station: int, text: str, delay: float):
         wpm, freq = self.voices[station]
         parts = [silence(delay)] + [
-            silence(word_gap_extra_seconds(wpm, self.fw)) if ch == " "
+            silence(word_gap_extra_seconds(wpm, self.fw, self.gap_factor)) if ch == " "
             else build_samples(ch, wpm, freq, self.fw, self.band.chirp_for(station))
             for ch in text
         ]
@@ -791,7 +853,8 @@ class QsoModeFrame(DailyModeMixin):
         head = self.qso_eval == EVAL_HEAD
         mode = "qso_head" if head else "qso_quiz"
         stats.log_result(mode, correct, total, tempo.effective(self.voices[0][0], self.fw), kind=self.qso.kind,
-                         length=self.length_var.get(), replays=self.replays, char_wpm=self.voices[0][0])
+                         length=self.length_var.get(), replays=self.replays, char_wpm=self.voices[0][0],
+                         **self._gap_config())
         daily_block = bool(self.daily_minutes)
         if not daily_block:
             self.on_stop_cb()  # Statistik-Reiter (Verlauf) aktualisieren
@@ -822,7 +885,7 @@ class QsoModeFrame(DailyModeMixin):
         """Passt bei eingeschalteter Option das Tempo (gemeinsame Einstellung,
         Regel aus core/tempo.py: erst die Farnsworth-Pausen) an die
         Trefferquote an; gibt einen Hinweis für die Statuszeile zurück."""
-        if accuracy is None or not self.adaptive_var.get() or self.adjust_tempo is None:
+        if accuracy is None or not self.adaptive_var.get() or self.adjust_tempo is None or self.gap_factor > 1:
             return ""
         change = next(step for threshold, step in ADAPTIVE_STEPS if accuracy >= threshold)
         result = self.adjust_tempo(change)
@@ -834,6 +897,10 @@ class QsoModeFrame(DailyModeMixin):
         return tr(" Tempo: {before} → {after}.").format(before=before, after=after)
 
     # --- Schnittstelle zur App ------------------------------------------------
+    def daily_configure(self, minutes: float, **values) -> None:
+        """Die Tagesübung nutzt immer die normale Wortpause."""
+        super().daily_configure(minutes, **({"gap": 1} | values))
+
     def on_function_key(self, key: str):
         """F5 startet bzw. beendet, F6 spielt nochmal, F7 zeigt den Klartext, F8
         prüft die Abfrage."""
@@ -862,6 +929,7 @@ class QsoModeFrame(DailyModeMixin):
             "adaptive": self.adaptive_var.get(),
             "pileups": self.pileup_var.get(),
             "band": self.band_var.get(),
+            "gap": WORD_GAPS.get(self.gap_var.get(), 1),
         }
 
     def restore_settings(self, data: dict) -> None:
@@ -876,6 +944,9 @@ class QsoModeFrame(DailyModeMixin):
             self.length_var.set(LENGTH_LABELS[length])
         if isinstance(data.get("adaptive"), bool):
             self.adaptive_var.set(data["adaptive"])
+        for label, factor in WORD_GAPS.items():
+            if data.get("gap") == factor:
+                self.gap_var.set(label)
         if is_key(data.get("pileups"), PILEUP_LEVELS):
             self.pileup_var.set(data["pileups"])
         if "band" in data and toggle_value(data["band"]) is not None:
