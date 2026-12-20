@@ -228,7 +228,8 @@ class SingleModeFrame(DailyModeMixin):
 
         self.stats_panel = StatsPanel(parent)
         theme.place_above(options, answer, history)  # Status, Eingabe, Lösung, Verlauf über den Optionen
-        theme.pack_when_filled(self.feedback_label, self.feedback_var)
+        self.hold_feedback = theme.pack_when_filled(self.feedback_label, self.feedback_var,
+                                                    keep=lambda: self.running)
         self.counts_var = tk.StringVar(value=counts_text(cards=True))
         self.counts_label = theme.counts_line(parent, self.counts_var)
 
@@ -296,6 +297,7 @@ class SingleModeFrame(DailyModeMixin):
             return
         self.charset = charset
         self.running = True
+        self.hold_feedback()
         self.session_no += 1
         self.pending_misses = []
         self.timeouts = 0
@@ -326,6 +328,7 @@ class SingleModeFrame(DailyModeMixin):
     def stop(self):
         """Beendet den Durchgang, speichert die Statistik und gibt die Reiter frei."""
         self.running = False
+        self.hold_feedback()
         self.waiting_for_input = False
         self.answer_open = False  # sonst verwürfe F11 im nächsten Durchgang ein Zeichen von diesem
         self.timeout_token += 1

@@ -383,7 +383,7 @@ class DailyBar:
         # Genau 1 Pixel in der Schriftfarbe (ein ttk-Rahmen zeichnet je nach Auflösung dicker).
         border = tk.Frame(self.frame, background=theme.TEXT)
         border.pack(fill="x")
-        self.box = ttk.Frame(border, padding=(8, 6, 8, 2))
+        self.box = ttk.Frame(border, padding=(8, 6, 8, 8))
         self.box.pack(fill="x", padx=1, pady=1)
         self.idle = ttk.Frame(self.box)
         top = ttk.Frame(self.idle)
@@ -405,11 +405,9 @@ class DailyBar:
         # Hinweis bei schmalem Fenster abgeschnitten.
         self.note_var = tk.StringVar(value="")
         self.note = theme.hint(self.idle, textvariable=self.note_var, wrap=640)
-        # Erklärt die Zeichen im Wochenstreifen, solange diese Woche noch kein
-        # Stern verdient ist (danach kennt man sie). Steht direkt unter dem Streifen.
+        # Erklärt die Zeichen im Wochenstreifen und steht direkt darunter.
         # Umbruch setzt nur _fit_wraps: mit wrap= wäre sie so schmal wie der Streifen.
         self.legend = theme.hint(week_part, text=week_legend(), justify="left")
-        self.legend_wanted = False
         # Bei sehr großer Schrift (set_compact): nur das Wochenziel, ohne
         # Wochenstreifen und Legende, damit für die Übung Platz bleibt.
         self.compact = False
@@ -496,7 +494,6 @@ class DailyBar:
         """Wochenstreifen (`days`) und Stand des Wochenziels (`stars`) anzeigen."""
         self.week_label.show(days)
         self.goal_var.set(week_goal_text(stars))
-        self.legend_wanted = not stars
         self._place_week()
 
     def set_compact(self, compact: bool) -> None:
@@ -507,12 +504,10 @@ class DailyBar:
     def _place_week(self) -> None:
         if self.compact:
             self.week_label.grid_remove()
+            self.legend.grid_remove()
         else:
             self.week_label.grid()
-        if self.legend_wanted and not self.compact:
             self.legend.grid(row=1, column=0, columnspan=2, sticky="w", pady=(2, 0))
-        else:
-            self.legend.grid_remove()
 
     def show_active(self) -> None:
         """Während der Übung: Block und Fortschritt statt des Startknopfs."""

@@ -419,7 +419,8 @@ class SequenceModeFrame(DailyModeMixin):
 
         self.stats_panel = StatsPanel(parent)
         theme.place_above(options, answer, history)  # Status, Eingabe, Lösung, Verlauf über den Optionen
-        theme.pack_when_filled(result, self.feedback_var, self.diff_var)
+        self.hold_result = theme.pack_when_filled(result, self.feedback_var, self.diff_var,
+                                                  keep=lambda: self.running)
 
     def _fixed_options(self) -> bool:
         """True, wenn ein fester Durchgang (siehe _fixed_run) eingestellt ist."""
@@ -503,6 +504,7 @@ class SequenceModeFrame(DailyModeMixin):
             self.deadline = self._daily_deadline()
         self.session_id += 1
         self.running = True
+        self.hold_result()
         self.band_toggle.set_locked(True)
         self.style = self.style_var.get()
         self._show_answer_row()
@@ -604,6 +606,7 @@ class SequenceModeFrame(DailyModeMixin):
         """Beendet den Durchgang (mit „+“, wo send_prosigns gesetzt ist), speichert
         die Statistik und gibt die Reiter frei."""
         self.running = False
+        self.hold_result()
         self.band_toggle.set_locked(False)
         self.waiting_for_input = False
         self.submit_pending = False

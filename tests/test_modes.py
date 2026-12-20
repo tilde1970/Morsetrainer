@@ -374,6 +374,17 @@ class GroupEvaluationTest(AppTestCase):
         self.assertEqual(len(g.session_stats.rounds), 3)  # zweiter Versuch nicht gezählt
         self.assertEqual(g.first_try_correct, 1)  # nur das K aus dem ersten Versuch
 
+    def test_feedback_keeps_its_place_during_a_run(self):
+        single = self.app.modes[self.app.mode_titles.index("Einzelzeichen")]
+        self.app.show_mode("Einzelzeichen")
+        single.start()
+        self.assertEqual(single.feedback_label.winfo_manager(), "pack")
+        single.feedback_var.set("")
+        self.assertEqual(single.feedback_label.winfo_manager(), "pack")
+        single.stop()
+        single.feedback_var.set("")
+        self.assertEqual(single.feedback_label.winfo_manager(), "")
+
     def test_lesson_hint_and_legend(self):
         self._start()
         g = self.group

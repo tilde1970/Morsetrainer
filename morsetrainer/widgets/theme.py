@@ -725,14 +725,16 @@ def place_above(anchor, *widgets) -> None:
         widget.lower(anchor)
 
 
-def pack_when_filled(widget, *variables) -> None:
+def pack_when_filled(widget, *variables, keep=lambda: False):
     """`widget` (letztes in seinem Rahmen) nur zeigen, solange eine der
-    `variables` Text hat: Leer nähme es nur Platz weg."""
+    `variables` Text hat: Leer nähme es nur Platz weg. Solange `keep` gilt
+    (Durchgang läuft), bleibt der Platz frei, damit darunter nichts springt.
+    Zurück kommt die Funktion, die nach einem Wechsel von `keep` aufzurufen ist."""
     info = widget.pack_info()
     info.pop("in", None)
 
     def update(*_):
-        if not any(variable.get() for variable in variables):
+        if not keep() and not any(variable.get() for variable in variables):
             widget.pack_forget()
         elif not widget.winfo_manager():
             widget.pack(**info)
@@ -740,6 +742,7 @@ def pack_when_filled(widget, *variables) -> None:
     for variable in variables:
         variable.trace_add("write", update)
     update()
+    return update
 
 
 def card(parent, text: str, **pack) -> ttk.LabelFrame:
