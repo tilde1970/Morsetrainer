@@ -375,7 +375,18 @@ class NetworkModeFrame:
         self.group_len_spin = ttk.Spinbox(content, from_=GROUP_LEN_RANGE[0], to=GROUP_LEN_RANGE[1],
                                           textvariable=self.group_len_var, width=3)
 
-        count = ttk.Frame(options)
+        # Der Ablauf steht über allem, was er ein- und ausblendet: Sonst rutschte
+        # die angeklickte Auswahl unter der Maus weg.
+        self.flow_row = ttk.Frame(options)
+        self.flow_row.pack(fill="x", pady=1)
+        ttk.Label(self.flow_row, text=tr("Ablauf:")).grid(row=0, column=0, sticky="nw", padx=(0, 4))
+        self.flow_var = tk.StringVar(value=WAIT)
+        for row, (value, label) in enumerate(((WAIT, tr("Warten auf Antworten")),
+                                              (PACED, tr("Fester Takt (Mitschreiben auf Papier)")),
+                                              (CONTINUOUS, tr("Am Stück (ohne Pause, feste Dauer)")))):
+            ttk.Radiobutton(self.flow_row, text=label, value=value, variable=self.flow_var,
+                            command=self._on_flow_change).grid(row=row, column=1, sticky="w")
+        count = self.count_row = ttk.Frame(options)
         count.pack(fill="x", pady=1)
         self.count_box = ttk.Frame(count)
         self.count_box.pack(side="left")
@@ -406,15 +417,6 @@ class NetworkModeFrame:
         ttk.Checkbutton(options, text=tr("Anfangs- und Schlusszeichen senden (VVV = und +)"),
                         variable=self.signs_var).pack(anchor="w", pady=1)
 
-        self.flow_row = ttk.Frame(options)
-        self.flow_row.pack(fill="x", pady=1)
-        ttk.Label(self.flow_row, text=tr("Ablauf:")).grid(row=0, column=0, sticky="nw", padx=(0, 4))
-        self.flow_var = tk.StringVar(value=WAIT)
-        for row, (value, label) in enumerate(((WAIT, tr("Warten auf Antworten")),
-                                              (PACED, tr("Fester Takt (Mitschreiben auf Papier)")),
-                                              (CONTINUOUS, tr("Am Stück (ohne Pause, feste Dauer)")))):
-            ttk.Radiobutton(self.flow_row, text=label, value=value, variable=self.flow_var,
-                            command=self._on_flow_change).grid(row=row, column=1, sticky="w")
         self.duration_frame = ttk.Frame(options)
         duration = ttk.Frame(self.duration_frame)
         duration.pack(fill="x")
@@ -448,6 +450,8 @@ class NetworkModeFrame:
         self.sheet_var = tk.StringVar(value="")
         theme.hint(sheet, textvariable=self.sheet_var, wrap=400).pack(side="left", padx=(8, 0))
 
+        for frame in (self.duration_frame, self.pause_frame):
+            frame.lower(self.band_toggle.frame)  # Tab-Reihenfolge wie auf dem Schirm
         self.auto_var = tk.BooleanVar(value=True)
         self.auto_check = ttk.Checkbutton(
             options, text=tr("Automatisch weiter, sobald alle geantwortet haben oder die Zeit um ist"),
@@ -762,16 +766,18 @@ class NetworkModeFrame:
         paced = self.flow_var.get() == PACED
         continuous = self.flow_var.get() == CONTINUOUS
         if paced:
-            self.pause_frame.pack(fill="x", after=self.flow_row)
+            self.pause_frame.pack(fill="x", after=self.count_row)
         else:
             self.pause_frame.pack_forget()
         if continuous:
-            self.duration_frame.pack(fill="x", after=self.flow_row)
+            self.duration_frame.pack(fill="x", after=self.count_row)
         else:
             self.duration_frame.pack_forget()
         for widget in (self.count_box, self.answer_box, self.answer_hint, self.auto_check, self.solution_check):
             widget.pack_forget()
-        if not continuous:
+        if continuous:
+            self.count_row.config(height=1)  # leer behielte der Rahmen sonst seine Höhe
+        else:
             self.count_box.pack(side="left")
         if not paced and not continuous:
             self.answer_box.pack(side="left")

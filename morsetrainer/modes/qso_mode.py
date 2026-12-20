@@ -192,8 +192,8 @@ class QsoModeFrame(DailyModeMixin):
         self.counts_var = tk.StringVar(value="")
         self._build_qso_settings(parent)
         self.band_var = tk.BooleanVar(value=False)
-        BandToggle(parent, self.band_settings, self.band_var, on_change=self._apply_band_settings, padx=12,
-                   pady=(2, 4))
+        BandToggle(self.options_card, self.band_settings, self.band_var, on_change=self._apply_band_settings,
+                   pady=(4, 0))
 
         self.eval_var.trace_add("write", lambda *_: self._on_eval_change())
         self.kind_var.trace_add("write", lambda *_: self._on_kind_change())

@@ -233,6 +233,8 @@ def zoom_step(percent: int, direction: int) -> int:
 # kleinste Breite, ab der das gilt (darunter wäre es nur noch ein Wort je Zeile).
 WRAP_MARGIN = 4
 MIN_WRAP = 120
+# Längste Zeile im Hauptfenster: Sehr breite Zeilen liest man schlecht.
+MAX_WRAP = 900
 
 
 def scale_wraps(widget) -> None:
@@ -257,7 +259,7 @@ def _set_wrap(label, base: int) -> None:
     wrap = scaled(base)
     room = getattr(label, "_mt_room", 0)
     if room >= scaled(MIN_WRAP):
-        wrap = room if _fills_room(label) else min(wrap, room)
+        wrap = min(room, scaled(MAX_WRAP)) if _fills_room(label) else min(wrap, room)
     if str(label.cget("wraplength")) != str(wrap):
         label.configure(wraplength=wrap)
 
@@ -271,7 +273,7 @@ def _fit_wrap(label, width: int) -> None:
     try:
         room = width - max(label.winfo_x(), 0) - _right_pad(label) - scaled(WRAP_MARGIN)
         label._mt_room = room
-        full = room if _fills_room(label) else scaled(label._mt_wrap)
+        full = min(room, scaled(MAX_WRAP)) if _fills_room(label) else scaled(label._mt_wrap)
         current = int(float(str(label.cget("wraplength"))))
         if label.winfo_reqwidth() > room + scaled(WRAP_MARGIN):
             wrap = max(min(full, room), scaled(MIN_WRAP))

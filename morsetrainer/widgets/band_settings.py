@@ -607,7 +607,10 @@ class BandToggle:
         self.variable = variable
         self.on_change = on_change
         self.frame = ttk.Frame(parent)
-        self.frame.pack(**({"fill": "x", "pady": 1} | pack))
+        if parent.grid_slaves():  # Karte mit Raster: dort setzt der Aufrufer selbst
+            self.frame.grid(column=0, columnspan=parent.grid_size()[0], sticky="we", **pack)
+        else:
+            self.frame.pack(**({"fill": "x", "pady": 1} | pack))
         top = ttk.Frame(self.frame)
         top.pack(fill="x")
         self.check = ttk.Checkbutton(top, text=tr("Bandbedingungen"), variable=variable)

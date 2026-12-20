@@ -316,6 +316,9 @@ class RunModeFrame:
                                 "F10 startet und beendet den Contest."), wrap=520).grid(
             row=6, column=0, columnspan=3, sticky="w", pady=(2, 6))
 
+        self.band_var = tk.BooleanVar(value=False)
+        BandToggle(box, self.band_settings, self.band_var, on_change=self._apply_band_settings, pady=(2, 0))
+
         self.kind_var.trace_add("write", lambda *_: self._on_setup_change())
         self.my_call_var.trace_add("write", lambda *_: self._on_setup_change())
 
@@ -325,11 +328,9 @@ class RunModeFrame:
         self.start_button.pack(side="left")
         self.status_var = tk.StringVar(value=tr("Bereit. Start mit F10."))
         ttk.Label(controls, textvariable=self.status_var, style="Status.TLabel").pack(side="left", padx=12)
-        theme.place_above(box, controls)
-        self.fold_card = box
-
         self.score_var = tk.StringVar(value="")
-        ttk.Label(parent, textvariable=self.score_var, style="Score.TLabel").pack(anchor="w", padx=10, pady=(6, 0))
+        score = ttk.Label(parent, textvariable=self.score_var, style="Score.TLabel")
+        score.pack(anchor="w", padx=10, pady=(6, 0))
 
         entry_box = theme.card(parent, tr("Eingabe"))
         fields = ttk.Frame(entry_box)
@@ -383,11 +384,9 @@ class RunModeFrame:
         self.log_tree.tag_configure("ok", foreground=theme.OK)
         self.log_tree.pack(fill="x")
         theme.fit_columns(self.log_tree, widths)
-
-        # Unten, damit Eingabe und Log im laufenden Contest ohne Scrollen sichtbar sind.
-        self.band_var = tk.BooleanVar(value=False)
-        BandToggle(parent, self.band_settings, self.band_var, on_change=self._apply_band_settings, padx=12,
-                   pady=(2, 4))
+        # Eingabe und Log stehen über den Optionen: im Contest ohne Rollen sichtbar.
+        theme.place_above(box, controls, score, entry_box, log_box)
+        self.fold_card = box
 
         self.counts_var = tk.StringVar(value=counts_text(awards=True))
         self.counts_label = theme.counts_line(parent, self.counts_var)
