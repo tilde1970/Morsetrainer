@@ -2254,6 +2254,8 @@ EN.update({
 
 # --- Eigener Text, Nur zuhören, Wortpause ---
 EN.update({
+    "Die Übungsreiter sind neu geordnet: Start, Eingabe und Ergebnis stehen oben, die Optionen klappen beim Start ein, und jede Übung sagt, wofür sie zählt. Neu in „Am Stück“: nur zuhören, eigener Text und längere Wortpausen. Alles Weitere steht unter Hilfe, Änderungen.":
+        "The practice tabs have a new order: start, input and result are at the top, the options collapse when a run starts, and every exercise says what it counts for. New in “Non-stop”: listen only, your own text and longer word gaps. More under Help, Changes.",
     "Eigener Text": "Own text",
     "Wortpause:": "Word gap:",
     "▸ Optionen einblenden": "▸ Show options",

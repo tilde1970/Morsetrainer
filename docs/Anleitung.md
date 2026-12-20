@@ -180,11 +180,12 @@ Die Reiter heißen **Einzeln**, **Am Stück**, **Sprechen**, **QSO**,
 **Contest**, **Netzwerk** und **Statistik** (Alt+1 bis Alt+7). Start und
 Stopp gehen mit dem Knopf oder F5 (im Contest F10).
 
-Startknopf, Eingabe, Lösung und Verlauf stehen über den Optionen. Die Optionen
-kannst du je Übung mit **▾ Optionen ausblenden** einklappen; das bleibt auch
-nach einem Neustart so, bis du sie wieder einblendest. Im Netzwerk klappt der
-Trainer-Kasten während eines Durchgangs von selbst ein, damit die
-Teilnehmertabelle zu sehen ist.
+Startknopf, Eingabe, Lösung und Verlauf stehen über den **Optionen dieser
+Übung**. Beim Start klappen die Optionen ein, danach sind sie wieder da. Mit
+**▾ Optionen ausblenden** lassen sie sich auch dauerhaft einklappen, je Übung
+und über einen Neustart hinweg. Fehlt beim Start eine Angabe, klappen sie auf,
+beim Rufzeichen im Contest und beim eigenen Text steht der Cursor gleich im
+Feld.
 
 In jedem Übungsreiter steht eine Zeile **Zählt für: …** (Lektion, Lernkartei,
 Diplome, Übungszeit). Sie richtet sich nach deiner Auswahl; die Bedingungen der
@@ -368,9 +369,10 @@ Stimme die Lösung an, und das Zeichen kommt noch einmal.
 Komplette QSOs (Funkverbindungen) hören: normales QSO oder Contest-Runs (CQ
 WW, CQ WPX, WAG, ARRL DX, IARU HF) mit einstellbarem Pile-up (viele Anrufer
 gleichzeitig, Standard aus). Neben der Länge steht die geschätzte Dauer.
-Ausgewertet wird wahlweise:
+**Art** und **Auswertung** stehen über dem Startknopf, Notizen, Log und Abfrage
+über den Optionen. Ausgewertet wird wahlweise:
 
-- per **Abfrage/Log**: danach einloggen, F8 prüft;
+- mit **Notizen + Abfrage**: danach ausfüllen bzw. ins Log eintragen, F8 prüft;
 - durch **Mittippen**: fortlaufend wie in Am Stück, Ergebnis in Prozent;
 - als **Kopfhören + Fragen**: ohne Notizen, danach Fragen zu Name, QTH, Rig,
   Wetter … bzw. zum Austausch;
@@ -394,7 +396,9 @@ zählen nicht für Diplome, und das Tempo passt sich nach ihnen nicht an.
 
 Du bist selbst die Run-Station (ähnlich Morse Runner): CQ rufen, Anrufer
 aufnehmen, Austausch geben, loggen. F10 startet und beendet. Die
-Funktionstasten sind wie in Contest-Programmen belegt (Abschnitt 9).
+Funktionstasten sind wie in Contest-Programmen belegt (Abschnitt 9). Eingabe
+und Log stehen oben; Contest, eigenes Rufzeichen, Austausch, Dauer und Anrufer
+stellst du darunter unter **Optionen dieser Übung** ein.
 
 - Wie im echten Contest antworten Anrufer manchmal auf ein fast richtiges
   Rufzeichen. Wer den Fehler bemerkt, korrigiert das Call und bestätigt mit
@@ -894,7 +898,9 @@ und passt gut zum festen Takt, wenn Papier und Rechner gemischt sind.
    und die PIN ein.
 2. Wähle **Suchen** (oder gib die Adresse des Trainers ein) und
    **Verbinden**.
-3. Tippe schon während des Tons. Mit dem letzten Zeichen ist die Antwort
+3. Verbunden rückt der Kasten „Verbinden“ (mit **Trennen**) nach unten, damit
+   Antwortfeld und Lösung ohne Rollen zu sehen sind.
+4. Tippe schon während des Tons. Mit dem letzten Zeichen ist die Antwort
    fertig; Enter braucht es nur, wenn du weniger Zeichen hast.
 
 - Je Sequenz gibt es einen Versuch, danach steht die Lösung da. War sie nicht

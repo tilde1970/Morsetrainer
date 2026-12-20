@@ -183,10 +183,11 @@ The tabs are **One by one**, **Non-stop**, **Speak**, **QSO**,
 **Contest**, **Network** and **Statistics** (Alt+1 to Alt+7). Start and
 stop with the button or F5 (F10 in Contest).
 
-The start button, input, solution and history sit above the options. You can
-collapse the options of each exercise with **▾ Hide options**; they stay
-collapsed after a restart until you show them again. In Network the trainer's
-box collapses by itself during a run so that the participant table is visible.
+The start button, input, solution and history sit above the **options for this
+exercise**. When a run starts the options collapse, afterwards they are back.
+**▾ Hide options** also collapses them permanently, per exercise and across
+restarts. If something is missing at the start, they open, and for the callsign
+in Contest and for your own text the cursor is placed in the field.
 
 Every practice tab has a line **Counts for: …** (lesson, review cards, awards,
 practice time). It follows your choice; the conditions of the individual
@@ -374,9 +375,10 @@ voice announces the solution and the code comes once more.
 Listen to complete QSOs (radio contacts): normal QSO or contest runs (CQ
 WW, CQ WPX, WAG, ARRL DX, IARU HF) with adjustable pile-ups (many callers
 at once, default off). Next to the length the estimated duration is shown.
-Evaluation is your choice:
+**Type** and **Evaluation** sit above the start button; notes, log and questions
+sit above the options. Evaluation is your choice:
 
-- **log check**: log afterwards, F8 checks;
+- **Notes + log check**: fill in or log afterwards, F8 checks;
 - **typing along**: continuously as in Non-stop, result in percent;
 - **head copy + questions**: no notes, afterwards questions about name,
   QTH, rig, weather … or the exchange;
@@ -400,7 +402,9 @@ awards, and the speed is not adapted after them.
 
 You are the running station (similar to Morse Runner): call CQ, pick up
 callers, send the exchange, log. F10 starts and ends. The function keys
-are laid out as in contest programs (section 9).
+are laid out as in contest programs (section 9). Entry and log are at the top;
+contest, your callsign, exchange, duration and callers are set below them under
+**Options for this exercise**.
 
 - As in a real contest, callers sometimes answer to an almost correct
   call. If you notice the mistake, correct the call and confirm with Enter
@@ -902,7 +906,9 @@ mixed.
 1. In the **Network** tab choose “Participant” and enter name or callsign
    and the PIN.
 2. Choose **Search** (or enter the trainer's address) and **Connect**.
-3. Type while the tone is still running. The answer is done with the last
+3. Once connected, the “Connect” box (with **Disconnect**) moves down so that
+   the answer field and solution are visible without scrolling.
+4. Type while the tone is still running. The answer is done with the last
    character; Enter is only needed if you have fewer characters.
 
 - There is one attempt per sequence, then the solution is shown. If it was

@@ -184,6 +184,9 @@ TAB_NAMES = {"Kontinuierlich": N_("Am Stück")}
 # Änderungen, bei denen man sonst etwas Gewohntes nicht wiederfindet oder
 # Gewohntes sich ohne Erklärung anders anfühlt.
 WHATS_NEW = {
+    "2.97": N_("Die Übungsreiter sind neu geordnet: Start, Eingabe und Ergebnis stehen oben, die Optionen klappen "
+               "beim Start ein, und jede Übung sagt, wofür sie zählt. Neu in „Am Stück“: nur zuhören, eigener Text "
+               "und längere Wortpausen. Alles Weitere steht unter Hilfe, Änderungen."),
     "2.83": N_("Im Reiter Statistik stehen die Erklärungen zu den Auswertungen jetzt zugeklappt hinter „Was die "
                "Zahlen bedeuten“. Im Wochenstreifen der Tagesübung zeigt „○“ den heutigen Tag, solange du noch nicht "
                "geübt hast („–“ ist ein verpasster Tag). Nach mindestens 14 Tagen Pause beginnt die Tagesübung etwas "

@@ -1,5 +1,36 @@
 # Changes
 
+## 2.97
+
+### Copying by ear
+- **Non-stop:** “Listen only” (nothing to type, no scoring, F7 shows the text),
+  optionally every word twice.
+- **Own text:** type it in or load a text file.
+- **Word gap** 1× to 3× for plain text and QSOs (longer gaps do not count for
+  awards).
+- **Numbers** also under One by one/Words; **random digits** for “Numbers” and
+  “Groups”.
+- In the network your own text may contain umlauts and ß.
+
+### Clearer tabs
+- Each exercise shows only the options that have an effect. They are called
+  “Options for this exercise” everywhere, collapse when a run starts and can be
+  hidden permanently.
+- Start button, input, solution and history sit above the options, in QSO also
+  notes, log and questions, in Contest entry and log.
+- Every tab says **what the exercise counts for** and, where it applies, what the
+  next lesson needs. The explanations are more complete.
+- If something is missing at the start, the options open.
+- **QSO:** “Type” and “Evaluation” sit above the start button; “Copy + log check”
+  is now “Notes + log check”.
+- **Network:** “Flow” no longer jumps away; as a participant you see the answer
+  field and solution without scrolling.
+- The week at the top is shown as seven boxes.
+- Explanations no longer run arbitrarily long in wide windows.
+
+### Fixed
+- Groups made of digits only could wrongly count for the Koch award.
+
 ## 2.96
 
 - **Moving up only after the waiting time:** A character now moves up a box in the

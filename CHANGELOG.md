@@ -1,5 +1,35 @@
 # Änderungen
 
+## 2.97
+
+### Gehörlesen
+- **Am Stück:** „Nur zuhören“ (nichts tippen, keine Wertung, Text auf F7), auf
+  Wunsch jedes Wort zweimal.
+- **Eigener Text:** eintippen oder aus einer Textdatei laden.
+- **Wortpause** 1× bis 3× bei Klartext und im QSO (mit längerer Pause keine
+  Diplomwertung).
+- **Zahlen** auch unter Einzeln/Wörter; **Zufallsziffern** bei „Zahlen“ und
+  „Gruppen“.
+- Im Netzwerk darf eigener Text Umlaute und ß enthalten.
+
+### Übersichtlichere Reiter
+- Jede Übung zeigt nur die Optionen, die wirken. Sie heißen überall „Optionen
+  dieser Übung“, klappen beim Start ein und lassen sich dauerhaft ausblenden.
+- Startknopf, Eingabe, Lösung und Verlauf stehen über den Optionen, bei QSO
+  auch Notizen, Log und Abfrage, beim Contest Eingabe und Log.
+- In jedem Reiter steht, **wofür die Übung zählt**, und bei Bedarf, was zur
+  nächsten Lektion fehlt. Die Erklärtexte sind ergänzt.
+- Fehlt beim Start eine Angabe, klappen die Optionen auf.
+- **QSO:** „Art“ und „Auswertung“ stehen über dem Start; „Mitschreiben +
+  Abfrage“ heißt jetzt „Notizen + Abfrage“.
+- **Netzwerk:** „Ablauf“ springt nicht mehr weg; als Teilnehmer sind
+  Antwortfeld und Lösung ohne Rollen zu sehen.
+- Die Woche steht oben als sieben Kästchen.
+- Erklärtexte werden in breiten Fenstern nicht mehr beliebig lang.
+
+### Behoben
+- Gruppen nur aus Ziffern konnten fälschlich für das Koch-Diplom zählen.
+
 ## 2.96
 
 - **Aufsteigen erst nach der Wartezeit:** Ein Zeichen rückt in der Lernkartei nur
