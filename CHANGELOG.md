@@ -1,5 +1,13 @@
 # Änderungen
 
+## 2.98
+
+- **Ruhigeres Bild beim Üben:** Bei Einzelzeichen und Gruppen bleibt der Platz
+  der Rückmeldung während des Durchgangs frei, Verlauf und Optionen springen
+  nicht mehr.
+- **Tagesübung:** Die Erklärung der Zeichen unter den Wochenkästchen steht jetzt
+  immer da, auch mit Sternen, und hat mehr Abstand nach unten.
+
 ## 2.97
 
 ### Gehörlesen

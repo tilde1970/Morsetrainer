@@ -1,5 +1,13 @@
 # Changes
 
+## 2.98
+
+- **Calmer screen while practising:** With single characters and groups the
+  space for the feedback stays reserved during a run, so history and options no
+  longer jump.
+- **Daily exercise:** The explanation of the symbols below the week boxes is now
+  always shown, also with stars, with more space below it.
+
 ## 2.97
 
 ### Copying by ear
