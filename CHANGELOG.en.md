@@ -1,5 +1,12 @@
 # Changes
 
+## 2.99
+
+- **Linux, audio output:** If output via PulseAudio got stuck, for example
+  after connecting headphones, the Morsetrainer could stay silent without any
+  message. It now reopens the output with the next tone and notes the case in
+  the error log. This covers single tones, not continuous playback.
+
 ## 2.98
 
 - **Calmer screen while practising:** With single characters and groups the

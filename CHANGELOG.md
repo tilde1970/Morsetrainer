@@ -1,5 +1,13 @@
 # Änderungen
 
+## 2.99
+
+- **Linux, Tonausgabe:** Blieb die Ausgabe über PulseAudio hängen, etwa nach
+  dem Verbinden eines Kopfhörers, konnte der Morsetrainer ohne Meldung stumm
+  bleiben. Jetzt öffnet er sie beim nächsten Ton neu und vermerkt den Fall im
+  Fehlerprotokoll. Das gilt für die Einzeltöne, nicht für durchlaufende
+  Wiedergabe.
+
 ## 2.98
 
 - **Ruhigeres Bild beim Üben:** Bei Einzelzeichen und Gruppen bleibt der Platz
