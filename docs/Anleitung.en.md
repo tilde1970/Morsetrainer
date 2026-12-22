@@ -516,7 +516,9 @@ part and wind-down depend on your level:
   then runs without a time limit, and these blocks do not count for the
   review box and the awards that depend on it.
 - **Speed:** the main part keeps a fixed speed (characters at least
-  18 WPM; only the start as a returning learner is at 15 WPM effective). It changes once a day, effective from the next: below 75 % on
+  18 WPM; only the start as a returning learner is at 15 WPM effective). With
+  “Vary pitch and speed slightly”, the character speed varies from group to
+  group by up to 10 % around this value. The daily speed changes once a day, effective from the next: below 75 % on
   the first try (at least 100 characters) 1 WPM slower. After Koch, 90 % or
   more also makes it 1 WPM faster. Before that only the pauses get shorter
   (effective speed 1 WPM faster), from 95 % on a day without a lesson step,

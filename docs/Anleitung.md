@@ -510,7 +510,9 @@ Ausklang richten sich nach deinem Stand:
   ohne Zeitlimit, und diese Blöcke zählen nicht für die Lernkartei und die
   Diplome, die an ihr hängen.
 - **Tempo:** Im Hauptteil bleibt das Tempo fest (Zeichen mindestens
-  18 WPM, nur der Start als Wiedereinsteiger liegt effektiv bei 15 WPM). Angepasst wird einmal am Tag, wirksam ab dem nächsten: Unter 75 %
+  18 WPM, nur der Start als Wiedereinsteiger liegt effektiv bei 15 WPM).
+  Mit „Tonhöhe und Tempo leicht variieren“ schwankt das Zeichentempo von
+  Gruppe zu Gruppe um bis zu 10 % um diesen Wert. Das Tagestempo wird einmal am Tag angepasst, wirksam ab dem nächsten: Unter 75 %
   beim ersten Versuch (mindestens 100 Zeichen) wird es 1 WPM langsamer. Nach
   Koch wird es ab 90 % auch 1 WPM schneller. Vorher werden nur die Pausen
   kürzer (effektiv 1 WPM schneller), und zwar ab 95 % an einem Tag ohne
