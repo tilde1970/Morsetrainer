@@ -176,6 +176,45 @@ class SinkChangeTest(unittest.TestCase):
             self.assertIsNone(pulse.default_sink())
 
 
+class HangingStream(FakeStream):
+    """Der erste Strom kehrt aus write erst zurück, wenn `release` gesetzt ist."""
+    release = threading.Event()
+
+    def write(self, samples):
+        if self is FakeStream.opened[0]:
+            HangingStream.release.wait(5)
+        return super().write(samples)
+
+
+class StalledPlayerTest(unittest.TestCase):
+    def test_hanging_write_gets_a_new_player(self):
+        FakeStream.opened = []
+        HangingStream.release = threading.Event()
+        self.addCleanup(setattr, audio, "_player", audio._player)
+        audio._player = None
+        with mock.patch.object(pulse, "PulseStream", HangingStream), \
+                mock.patch.object(pulse, "default_sink", lambda: None), \
+                mock.patch.object(pulse, "_STALL_SECONDS", 0.1), \
+                mock.patch.object(audio.errorlog, "record") as record:
+            stuck = audio._pulse_player()
+            time.sleep(0.2)
+            self.assertFalse(stuck.alive)
+            start = time.perf_counter()
+            new = audio._pulse_player()
+            try:
+                self.assertLess(time.perf_counter() - start, 0.5)  # wartet nicht auf den hängenden Strom
+                self.assertIsNot(new, stuck)
+                record.assert_called_once()
+                old = FakeStream.opened[0]
+                self.assertFalse(old.closed)
+                HangingStream.release.set()
+                stuck._thread.join(timeout=2)
+                self.assertTrue(old.closed)  # kehrt der Aufruf zurück, räumt der Thread auf
+            finally:
+                HangingStream.release.set()
+                new.close()
+
+
 class BackendDescriptionTest(unittest.TestCase):
     def test_reasons_for_portaudio(self):
         with mock.patch.dict("os.environ", {"MORSETRAINER_AUDIO": "portaudio"}), \

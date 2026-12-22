@@ -34,7 +34,7 @@ from typing import Any, Optional
 
 import sounddevice as sd
 
-from morsetrainer.core import pulse
+from morsetrainer.core import errorlog, pulse
 from morsetrainer.core.morse import AUDIO_LATENCY, SAMPLE_RATE
 from morsetrainer.i18n import N_, tr
 
@@ -83,6 +83,9 @@ def _pulse_player():
     global _player, _pulse_failed
     with _lock:
         if _player is not None and not _player.alive:
+            if _player.stalled:
+                hang = pulse.PulseError("PulseAudio: Wiedergabe hängt, Strom neu geöffnet")
+                errorlog.record(type(hang), hang, None, quiet=True)
             _player.close()
             _player = None
         if _player is None:

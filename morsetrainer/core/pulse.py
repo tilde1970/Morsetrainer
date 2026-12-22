@@ -26,6 +26,8 @@ _PLAYBACK = 1
 _UNSET = 0xFFFFFFFF
 _IDLE_CHUNK_SECONDS = 0.02
 _SINK_POLL_SECONDS = 2.0
+# So lange ohne fertigen Schreibaufruf gilt der Spieler als hängen geblieben.
+_STALL_SECONDS = 3.0
 
 _lib: Optional[Any] = None  # ctypes-Bibliothek libpulse-simple
 _loaded: bool = False
@@ -174,6 +176,8 @@ class Player:
         self.error = None
         self._sink = default_sink()
         self._reopen = False
+        self._progress = time.monotonic()
+        self._abandoned = False
         self._thread = threading.Thread(target=self._run, name="pulse-player", daemon=True)
         self._thread.start()
         if self._sink is not None:
@@ -189,8 +193,14 @@ class Player:
                 self._reopen = True
 
     @property
+    def stalled(self) -> bool:
+        """Ein Aufruf an PulseAudio kehrt nicht zurück (etwa nach einem
+        Gerätewechsel): Es kommt kein Ton mehr, ohne dass ein Fehler auftritt."""
+        return self._thread.is_alive() and time.monotonic() - self._progress > _STALL_SECONDS
+
+    @property
     def alive(self) -> bool:
-        return not self._closed and self.error is None and self._thread.is_alive()
+        return not self._closed and self.error is None and self._thread.is_alive() and not self.stalled
 
     def play(self, samples) -> None:
         if not self.alive:
@@ -207,11 +217,19 @@ class Player:
         self._queue.put((self._generation, np.zeros(0, dtype=np.float32)))
 
     def close(self) -> None:
+        # Einen hängenden Strom nicht anfassen: close() wartete auf dieselbe
+        # Sperre wie der Schreibaufruf. Der Thread schließt ihn, falls er zurückkehrt.
+        self._abandoned = self.stalled
         self._closed = True
         self._generation += 1
         self._queue.put(None)
-        self._thread.join(timeout=1.0)
-        self.stream.close()
+        if not self._abandoned:
+            self._thread.join(timeout=1.0)
+            self.stream.close()
+
+    def _write(self, samples) -> None:
+        self.stream.write(samples)
+        self._progress = time.monotonic()
 
     def _run(self) -> None:
         chunk = int(self.samplerate * _IDLE_CHUNK_SECONDS)
@@ -224,7 +242,7 @@ class Player:
                     if self._reopen:
                         self._reopen = False
                         self._switch_stream()
-                    self.stream.write(silence)  # blockiert im Takt des Geräts
+                    self._write(silence)  # blockiert im Takt des Geräts
                     continue
                 if job is None:
                     return
@@ -235,9 +253,12 @@ class Player:
                 for start in range(0, len(samples), chunk):
                     if generation != self._generation:
                         break
-                    self.stream.write(samples[start:start + chunk])
+                    self._write(samples[start:start + chunk])
         except OSError as exc:
             self.error = exc
+        finally:
+            if self._abandoned:
+                self.stream.close()
 
     def _switch_stream(self) -> None:
         """Strom auf der neuen Standardausgabe öffnen; geht das nicht, bleibt der alte."""
