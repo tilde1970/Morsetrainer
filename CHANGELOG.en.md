@@ -1,5 +1,20 @@
 # Changes
 
+## 3.0
+
+“Speed adapts” in Groups, Words and Callsigns:
+
+- **New steps:** On the first attempt, correct counts +1 WPM, wrong −3 WPM,
+  correct only with a repeat or too late −1 WPM. The speed now settles at
+  about three out of four sequences correct instead of half.
+- **Reached speed:** Statistics and awards now use the median of the sequences
+  copied cleanly, no longer the single fastest one. New values are therefore
+  lower; older entries stay as they are.
+- **Character speed:** The characters never get slower than the speed you set;
+  below that only the gaps get longer.
+
+The Rufz run and the automatic speed in the QSO tab are unchanged.
+
 ## 2.99
 
 - **Linux, audio output:** If output via PulseAudio got stuck, for example

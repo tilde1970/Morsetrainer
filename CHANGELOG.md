@@ -1,5 +1,20 @@
 # Änderungen
 
+## 3.0
+
+„Tempo wächst mit“ bei Gruppen, Wörtern und Rufzeichen:
+
+- **Neue Schritte:** Beim ersten Versuch zählt richtig +1 WPM, falsch −3 WPM,
+  richtig nur mit Wiederholen oder zu spät −1 WPM. So pendelt sich das Tempo
+  bei etwa drei von vier richtigen Sequenzen ein statt bei der Hälfte.
+- **Erreichtes Tempo:** In Statistik und Diplomen zählt jetzt der Median der
+  sauber gehörten Sequenzen, nicht mehr die schnellste einzelne. Neue Werte
+  fallen deshalb niedriger aus; ältere Einträge bleiben, wie sie sind.
+- **Zeichentempo:** Die Zeichen werden nie langsamer als eingestellt, darunter
+  werden nur die Pausen länger.
+
+Der Rufz-Durchgang und die Tempoanpassung im Reiter QSO bleiben unverändert.
+
 ## 2.99
 
 - **Linux, Tonausgabe:** Blieb die Ausgabe über PulseAudio hängen, etwa nach

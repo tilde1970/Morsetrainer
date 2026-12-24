@@ -1317,6 +1317,12 @@ EN.update({
     "Fehlversuchen": "failed attempts",
     "einem Fehlversuch": "one failed attempt",
     "ein Zeichen": "one character",
+    "„Tempo wächst mit“ rechnet neu: richtig +1 WPM, falsch −3, mit Wiederholen oder zu spät −1. "
+    "Die Zeichen werden nie langsamer als eingestellt, und in der Statistik zählt der Median statt "
+    "der schnellsten Sequenz. Alles Weitere steht unter Hilfe, Änderungen.":
+        "“Speed adapts” has new rules: correct +1 WPM, wrong −3, with a repeat or too late −1. The characters "
+        "never get slower than the speed you set, and the statistics use the median instead of the fastest "
+        "sequence. Everything else is under Help, Changes.",
     "Tempo wächst mit (richtig +{up}, falsch −{down}, zu spät −{late} WPM)":
         "Speed adapts (correct +{up}, wrong −{down}, late −{late} WPM)",
     "leicht": "light",

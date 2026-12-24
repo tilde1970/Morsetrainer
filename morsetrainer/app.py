@@ -184,6 +184,9 @@ TAB_NAMES = {"Kontinuierlich": N_("Am Stück")}
 # Änderungen, bei denen man sonst etwas Gewohntes nicht wiederfindet oder
 # Gewohntes sich ohne Erklärung anders anfühlt.
 WHATS_NEW = {
+    "3.0": N_("„Tempo wächst mit“ rechnet neu: richtig +1 WPM, falsch −3, mit Wiederholen oder zu spät −1. "
+              "Die Zeichen werden nie langsamer als eingestellt, und in der Statistik zählt der Median statt "
+              "der schnellsten Sequenz. Alles Weitere steht unter Hilfe, Änderungen."),
     "2.97": N_("Die Übungsreiter sind neu geordnet: Start, Eingabe und Ergebnis stehen oben, die Optionen klappen "
                "beim Start ein, und jede Übung sagt, wofür sie zählt. Neu in „Am Stück“: nur zuhören, eigener Text "
                "und längere Wortpausen. Alles Weitere steht unter Hilfe, Änderungen."),
