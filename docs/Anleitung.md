@@ -278,11 +278,15 @@ gilt nach einem Neustart.
   (tippen nach dem Ton) oder *Kopfhören* (nichts tippen; Enter löst auf, dann
   J = gewusst, N = nicht gewusst). Kopfhören beruht auf deiner eigenen
   Bewertung und zählt nicht für Gesamtstatistik und Lektion.
-- **Tempo wächst mit** (wie bei RufzXP): richtig beim ersten Versuch
-  +1 WPM, falsch −1 WPM (effektives Tempo). Mit Farnsworth werden erst die
-  Pausen kürzer, dann die Zeichen schneller. Langsamer werden die Zeichen nur
-  bis 18 WPM, darunter werden die Pausen länger. Dieselbe Regel gilt für
-  „Tempo automatisch anpassen“ im Reiter QSO.
+- **Tempo wächst mit:** beim ersten Versuch richtig +1 WPM, falsch −3 WPM,
+  richtig nur mit Wiederholen oder zu spät −1 WPM (effektives Tempo). So
+  pendelt es sich bei etwa drei von vier richtigen Sequenzen ein. In der
+  Statistik steht als erreichtes Tempo der Median der Sequenzen, die beim
+  ersten Versuch sauber saßen. Der Rufz-Durchgang rechnet wie RufzXP:
+  richtig +1, falsch −1, und es zählt der Bestwert. Mit Farnsworth werden
+  erst die Pausen kürzer, dann die Zeichen schneller. Langsamer werden die
+  Zeichen nur bis 18 WPM, darunter werden die Pausen länger. Diese
+  Reihenfolge gilt auch für „Tempo automatisch anpassen“ im Reiter QSO.
 - **Lösung zeigen nach** 1 bis 3 Fehlversuchen (Standard 1). Bei Gruppen
   werden bei mehr als einem Versuch zuerst nur die falschen Stellen markiert.
 - **Bandbedingungen** an und aus (Abschnitt 6).
@@ -379,8 +383,8 @@ gleichzeitig, Standard aus). Neben der Länge steht die geschätzte Dauer.
 - oder nur zum Hören.
 
 Wie oft du vor dem Prüfen „Nochmal“ gehört hast, wird vermerkt. „Tempo
-automatisch anpassen“ folgt derselben Regel wie „Tempo wächst mit“ im Reiter
-Einzeln. Die Zonen im Austausch (CQ WW, IARU HF) folgen der Ziffer des
+automatisch anpassen“ ändert zuerst die Pausen, dann die Zeichen, wie „Tempo
+wächst mit“ im Reiter Einzeln. Die Zonen im Austausch (CQ WW, IARU HF) folgen der Ziffer des
 Rufzeichens und sind bei großen Ländern wie USA, Kanada und Russland deshalb
 gerundet.
 

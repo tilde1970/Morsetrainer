@@ -425,7 +425,7 @@ class GroupEvaluationTest(AppTestCase):
         self.assertEqual(self.group.tempo_info_var.get(), "aktuell 21 WPM")
         self._answer("KMU", "KKK")
         self._answer("KMU", "KKK")
-        self.assertEqual(self.group.tempo_info_var.get(), "aktuell 19 WPM")
+        self.assertEqual(self.group.tempo_info_var.get(), "aktuell 18/15 WPM")
 
     def test_word_mode_has_no_lesson_note(self):
         words = self.mode("Wörter")

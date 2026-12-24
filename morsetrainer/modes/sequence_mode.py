@@ -27,8 +27,9 @@ zählt ein erster Versuch nur, wenn die Sequenz nicht wiederholt wurde
 zu viel Getipptes zählt als Fehler. Kopfhören beruht auf Selbstbewertung
 und zählt weder für den Aufstieg noch für die Gesamtstatistik.
 
-Wahlweise wächst das Tempo mit (wie bei RufzXP): richtig beim ersten
-Versuch +1 WPM, falsch beim ersten Versuch −1 WPM, angewandt auf das
+Wahlweise wächst das Tempo mit: beim ersten Versuch richtig +1 WPM, falsch
+−3 WPM, richtig nur mit Wiederholen oder zu spät −1 WPM (der Rufz-Durchgang
+rechnet wie RufzXP mit ±1), angewandt auf das
 effektive Tempo nach der gemeinsamen Regel in core/tempo.py (erst die
 Pausen, die Zeichen bleiben schnell). Es
 lassen sich Bandbedingungen unterlegen (eingestellt zentral, siehe
@@ -42,6 +43,7 @@ Subklassen implementieren `_generate_sequence()` (was gesendet wird) und
 können `_build_extra_settings()`, `_validate_settings()`, `_setup_pickers()`,
 `_log_charset()`, `_session_group_len()`, `_after_result()`, `_explain()`,
 `settings()` und `restore_settings()` überschreiben."""
+import statistics
 import time
 import tkinter as tk
 from tkinter import ttk
@@ -84,8 +86,14 @@ STYLE_HINTS = {
     HEAD: N_("Nichts tippen, im Kopf mitlesen, dann mit Enter auflösen und selbst bewerten (J / N)."),
 }
 
-# Mitwachsendes Tempo: Schritt in WPM (Regel siehe core/tempo.py).
+# Mitwachsendes Tempo: Schritte in WPM (Regel siehe core/tempo.py), je nach
+# erstem Versuch. Falsch zählt dreifach, damit sich das Tempo bei etwa drei
+# von vier richtigen Sequenzen einpendelt; richtig, aber nur mit Wiederholen
+# oder zu spät, bremst leicht. Der Rufz-Durchgang rechnet wie RufzXP:
+# TEMPO_STEP nach oben wie nach unten, unsauber richtig ändert nichts.
 TEMPO_STEP = 1
+TEMPO_STEP_WRONG = 3
+TEMPO_STEP_UNCLEAN = 1
 
 # Zeitfenster für eine Antwort, die für den Koch-Aufstieg zählt: ab dem
 # Ende des Tons so viele Sekunden plus je Zeichen der Sequenz.
@@ -189,7 +197,8 @@ class SequenceModeFrame(DailyModeMixin):
         self.first_try_total = 0
         self.koch_result = None  # (Zeichensatz, richtig, gesamt) des letzten Durchgangs
         self.tempo = None        # mitwachsendes Zeichentempo, None = aus
-        self.tempo_best = None   # höchstes effektives Tempo mit einer beim ersten Versuch richtigen Sequenz
+        self.tempo_clean = []    # effektive Tempi der beim ersten Versuch sauber richtigen Sequenzen
+        self.tempo_best = None   # das höchste davon (Rufz-Durchgang)
         self.band = None         # BandConditions, None = ohne Störungen
         self.pause_noise = PauseNoise()  # Band leiser weiter in der Antwortpause
         self.band_tracked = False  # Durchgang begann mit Bandbedingungen
@@ -325,7 +334,8 @@ class SequenceModeFrame(DailyModeMixin):
         tempo_row.pack(fill="x", pady=1)
         self.tempo_var = tk.BooleanVar(value=False)
         ttk.Checkbutton(
-            tempo_row, text=tr("Tempo wächst mit (richtig +{step}, falsch −{step} WPM)").format(step=TEMPO_STEP),
+            tempo_row, text=tr("Tempo wächst mit (richtig +{up}, falsch −{down}, zu spät −{late} WPM)").format(
+                up=TEMPO_STEP, down=TEMPO_STEP_WRONG, late=TEMPO_STEP_UNCLEAN),
             variable=self.tempo_var,
         ).pack(side="left")
         self.tempo_info_var = tk.StringVar(value="")
@@ -517,7 +527,7 @@ class SequenceModeFrame(DailyModeMixin):
         self.tempo, self.tempo_fw = None, None
         if self.tempo_var.get() or self._fixed_run():
             self.tempo, self.tempo_fw = wpm, self.farnsworth_wpm()
-        self.tempo_best = None
+        self.tempo_best, self.tempo_clean = None, []
         self._show_tempo()
         spec = self.band_settings.spec() if self.band_var.get() else None
         # Das Schwächste im Durchgang (Schalter und Einstellung bleiben
@@ -625,9 +635,10 @@ class SequenceModeFrame(DailyModeMixin):
         self.status_var.set(self._stopped_text())
         self.remaining_var.set("")
         if self.tempo is not None:
-            best = tr("{wpm} WPM effektiv").format(wpm=self.tempo_best) if self.tempo_best else "–"
-            self.tempo_info_var.set(tr("Bestwert {best}, zuletzt {tempo}").format(
-                best=best, tempo=tempo.label(self.tempo, self.tempo_fw)))
+            reached = self._tempo_reached()
+            value = tr("{wpm} WPM effektiv").format(wpm=reached) if reached else "–"
+            text = tr("Bestwert {best}, zuletzt {tempo}") if self._fixed_run() else tr("Mittel {best}, zuletzt {tempo}")
+            self.tempo_info_var.set(text.format(best=value, tempo=tempo.label(self.tempo, self.tempo_fw)))
         self.on_stop_cb()
 
     def _time_up(self) -> bool:
@@ -653,7 +664,7 @@ class SequenceModeFrame(DailyModeMixin):
             self.koch_result = (getattr(self, "charset", ""), self.first_try_correct, self.first_try_total)
         extra = {}
         if self.tempo is not None:
-            extra = {"wpm_effective_reached": self.tempo_best,
+            extra = {"wpm_effective_reached": self._tempo_reached(),
                      "wpm_effective_end": tempo.effective(self.tempo, self.tempo_fw)}
         if self.band_tracked:
             extra.update(band_gain_min=self.band_gain_min, band_min=self.band_rank_min)
@@ -830,15 +841,32 @@ class SequenceModeFrame(DailyModeMixin):
         else:
             self.tempo_info_var.set(tr("aktuell {tempo}").format(tempo=tempo.label(self.tempo, self.tempo_fw)))
 
-    def _update_tempo(self, correct: bool, attempts: int):
+    def _update_tempo(self, correct: bool, attempts: int, clean: bool = True):
         """Nur der erste Versuch zählt: ein Fehler bei der Wiederholung
-        derselben Sequenz bremst nicht noch einmal."""
+        derselben Sequenz bremst nicht noch einmal. `clean`: ohne Wiederholen
+        und im Zeitfenster."""
         if self.tempo is None or attempts != 1:
             return
-        if correct:
-            self.tempo_best = max(self.tempo_best or 0, tempo.effective(self.tempo, self.tempo_fw))
-        self.tempo, self.tempo_fw = tempo.step(self.tempo, self.tempo_fw, TEMPO_STEP if correct else -TEMPO_STEP)
+        if correct and clean:
+            reached = tempo.effective(self.tempo, self.tempo_fw)
+            self.tempo_clean.append(reached)
+            self.tempo_best = max(self.tempo_best or 0, reached)
+            delta = TEMPO_STEP
+        elif self._fixed_run():
+            delta = 0 if correct else -TEMPO_STEP
+        else:
+            delta = -TEMPO_STEP_UNCLEAN if correct else -TEMPO_STEP_WRONG
+        if delta:
+            self.tempo, self.tempo_fw = tempo.step(self.tempo, self.tempo_fw, delta)
         self._show_tempo()
+
+    def _tempo_reached(self):
+        """Erreichtes effektives Tempo für Verlauf und Diplome: der Median der
+        sauber gehörten Sequenzen, im Rufz-Durchgang der Bestwert; None ohne
+        saubere Sequenz."""
+        if self._fixed_run() or not self.tempo_clean:
+            return self.tempo_best
+        return statistics.median_low(self.tempo_clean)
 
     def _farnsworth(self):
         """Effektives Tempo für die Pausen: beim mitwachsenden Tempo dessen
@@ -1074,7 +1102,7 @@ class SequenceModeFrame(DailyModeMixin):
         # Tempo wie richtig erst im zweiten Versuch (kein Aufstieg).
         rated_attempts = self.attempts if clean or not all_correct else max(self.attempts, 2)
         self._after_result(all_correct, rated_attempts)
-        self._update_tempo(all_correct, rated_attempts)
+        self._update_tempo(all_correct, self.attempts, clean)
 
         explanation = self._explain(shown)
         speaking = announcer.active()  # die Ansage ersetzt den Quittungston
@@ -1097,7 +1125,9 @@ class SequenceModeFrame(DailyModeMixin):
             elif not self.koch_progress:
                 # Zählt nicht für die Lektion, aber Tempo und Gewichtung merken es.
                 if slow and self.attempts == 1:
-                    note = "\n" + (tr("(zu langsam – Tempo steigt nicht)") if self.tempo is not None else tr("(zu langsam)"))
+                    note = "\n" + (tr("(zu langsam – Tempo sinkt)") if self.tempo is not None else tr("(zu langsam)"))
+                elif self.replayed and self.attempts == 1 and self.tempo is not None:
+                    note = "\n" + tr("(mit Wiederholen – Tempo sinkt)")
             elif slow and self.attempts == 1:
                 note = "\n" + tr("(zu langsam – zählt nicht für die Lektion)")
             elif self.replayed and self.attempts == 1:

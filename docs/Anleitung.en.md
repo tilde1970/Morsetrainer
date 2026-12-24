@@ -282,11 +282,15 @@ after a restart.
   first* (type after the audio) or *Head copy* (type nothing; Enter
   reveals, then J = knew it, N = didn't). Head copy relies on your own
   assessment and does not count for the overall statistics and the lesson.
-- **Speed adapts** (as in RufzXP): correct on the first attempt +1 WPM,
-  wrong −1 WPM (effective speed). With Farnsworth the gaps get shorter
-  first, then the characters get faster. The characters get slower only
-  down to 18 WPM, below that the gaps get longer. The same rule applies to
-  “Adjust speed automatically” in the QSO tab.
+- **Speed adapts:** on the first attempt, correct +1 WPM, wrong −3 WPM,
+  correct only with a repeat or too late −1 WPM (effective speed). It
+  settles at about three out of four sequences correct. The statistics show
+  as reached speed the median of the sequences copied cleanly on the first
+  attempt. The Rufz run scores like RufzXP: correct +1, wrong −1, and the
+  best value counts. With Farnsworth the gaps get shorter first, then the
+  characters get faster. The characters get slower only down to 18 WPM,
+  below that the gaps get longer. The same order applies to “Adjust speed
+  automatically” in the QSO tab.
 - **Show solution after** 1 to 3 failed attempts (default 1). In Groups,
   with more than one attempt only the wrong positions are marked at first.
 - **Band conditions** on and off (section 6).
@@ -385,7 +389,8 @@ sit above the options. Evaluation is your choice:
 - or listen only.
 
 How often you used “Again” before checking is noted. “Adjust speed
-automatically” follows the same rule as “Speed adapts” in One by one. The
+automatically” changes the gaps first, then the characters, like “Speed
+adapts” in One by one. The
 zones in the exchange (CQ WW, IARU HF) follow the digit of the callsign
 and are therefore rounded for large countries such as the USA, Canada and
 Russia.
