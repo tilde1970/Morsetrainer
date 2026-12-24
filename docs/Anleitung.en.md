@@ -288,9 +288,10 @@ after a restart.
   as reached speed the median of the sequences copied cleanly on the first
   attempt. The Rufz run scores like RufzXP: correct +1, wrong −1, and the
   best value counts. With Farnsworth the gaps get shorter first, then the
-  characters get faster. The characters get slower only down to 18 WPM,
-  below that the gaps get longer. The same order applies to “Adjust speed
-  automatically” in the QSO tab.
+  characters get faster. The characters never get slower than the speed you
+  set; below that only the gaps get longer. In the Rufz run and with “Adjust
+  speed automatically” in the QSO tab, however, the characters get slower
+  down to 18 WPM, and only below that do the gaps get longer.
 - **Show solution after** 1 to 3 failed attempts (default 1). In Groups,
   with more than one attempt only the wrong positions are marked at first.
 - **Band conditions** on and off (section 6).
@@ -388,9 +389,9 @@ sit above the options. Evaluation is your choice:
   QTH, rig, weather … or the exchange;
 - or listen only.
 
-How often you used “Again” before checking is noted. “Adjust speed
-automatically” changes the gaps first, then the characters, like “Speed
-adapts” in One by one. The
+How often you used “Again” before checking is noted. To speed up, “Adjust
+speed automatically” first shortens the gaps, then makes the characters
+faster. The
 zones in the exchange (CQ WW, IARU HF) follow the digit of the callsign
 and are therefore rounded for large countries such as the USA, Canada and
 Russia.

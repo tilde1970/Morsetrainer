@@ -51,10 +51,14 @@ def char_limit(wpm: int, fw, charset_size: int) -> float:
     return round(key_time(charset_size) + per_char, 2)
 
 
-def step(wpm: int, fw, delta: int, limits=LIMITS):
+def step(wpm: int, fw, delta: int, limits=LIMITS, floor=None):
     """(Zeichentempo, effektiv oder None) nach einer Änderung des effektiven
-    Tempos um `delta` WPM."""
+    Tempos um `delta` WPM. Mit `floor` (eingestelltes Zeichentempo) werden
+    die Zeichen nie langsamer als das, darunter wachsen nur die Pausen."""
     target = min(max(effective(wpm, fw) + delta, limits[0]), limits[1])
+    if floor is not None:
+        char = max(target, floor)
+        return char, target if target < char else None
     if target >= wpm:
         return target, None
     if fw is None and target >= MIN_CHAR_WPM:

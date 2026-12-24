@@ -284,9 +284,11 @@ gilt nach einem Neustart.
   Statistik steht als erreichtes Tempo der Median der Sequenzen, die beim
   ersten Versuch sauber saßen. Der Rufz-Durchgang rechnet wie RufzXP:
   richtig +1, falsch −1, und es zählt der Bestwert. Mit Farnsworth werden
-  erst die Pausen kürzer, dann die Zeichen schneller. Langsamer werden die
-  Zeichen nur bis 18 WPM, darunter werden die Pausen länger. Diese
-  Reihenfolge gilt auch für „Tempo automatisch anpassen“ im Reiter QSO.
+  erst die Pausen kürzer, dann die Zeichen schneller. Die Zeichen werden nie
+  langsamer als dein eingestelltes Tempo, darunter werden nur die Pausen
+  länger. Im Rufz-Durchgang und bei „Tempo automatisch anpassen“ im Reiter
+  QSO werden die Zeichen dagegen bis 18 WPM langsamer, erst darunter die
+  Pausen länger.
 - **Lösung zeigen nach** 1 bis 3 Fehlversuchen (Standard 1). Bei Gruppen
   werden bei mehr als einem Versuch zuerst nur die falschen Stellen markiert.
 - **Bandbedingungen** an und aus (Abschnitt 6).
@@ -383,8 +385,8 @@ gleichzeitig, Standard aus). Neben der Länge steht die geschätzte Dauer.
 - oder nur zum Hören.
 
 Wie oft du vor dem Prüfen „Nochmal“ gehört hast, wird vermerkt. „Tempo
-automatisch anpassen“ ändert zuerst die Pausen, dann die Zeichen, wie „Tempo
-wächst mit“ im Reiter Einzeln. Die Zonen im Austausch (CQ WW, IARU HF) folgen der Ziffer des
+automatisch anpassen“ macht zum Beschleunigen zuerst die Pausen kürzer, dann
+die Zeichen schneller. Die Zonen im Austausch (CQ WW, IARU HF) folgen der Ziffer des
 Rufzeichens und sind bei großen Ländern wie USA, Kanada und Russland deshalb
 gerundet.
 

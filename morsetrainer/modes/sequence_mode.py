@@ -31,7 +31,8 @@ Wahlweise wächst das Tempo mit: beim ersten Versuch richtig +1 WPM, falsch
 −3 WPM, richtig nur mit Wiederholen oder zu spät −1 WPM (der Rufz-Durchgang
 rechnet wie RufzXP mit ±1), angewandt auf das
 effektive Tempo nach der gemeinsamen Regel in core/tempo.py (erst die
-Pausen, die Zeichen bleiben schnell). Es
+Pausen, die Zeichen bleiben schnell; sie werden nie langsamer als
+eingestellt, außer im Rufz-Durchgang). Es
 lassen sich Bandbedingungen unterlegen (eingestellt zentral, siehe
 widgets/band_settings.py). Mit „Tonhöhe und Tempo
 variieren“ (gemeinsame Einstellung) klingt jede Sequenz etwas anders.
@@ -197,6 +198,7 @@ class SequenceModeFrame(DailyModeMixin):
         self.first_try_total = 0
         self.koch_result = None  # (Zeichensatz, richtig, gesamt) des letzten Durchgangs
         self.tempo = None        # mitwachsendes Zeichentempo, None = aus
+        self.tempo_floor = None  # eingestelltes Zeichentempo: langsamer werden die Zeichen nicht
         self.tempo_clean = []    # effektive Tempi der beim ersten Versuch sauber richtigen Sequenzen
         self.tempo_best = None   # das höchste davon (Rufz-Durchgang)
         self.band = None         # BandConditions, None = ohne Störungen
@@ -528,6 +530,7 @@ class SequenceModeFrame(DailyModeMixin):
         if self.tempo_var.get() or self._fixed_run():
             self.tempo, self.tempo_fw = wpm, self.farnsworth_wpm()
         self.tempo_best, self.tempo_clean = None, []
+        self.tempo_floor = None if self._fixed_run() else wpm
         self._show_tempo()
         spec = self.band_settings.spec() if self.band_var.get() else None
         # Das Schwächste im Durchgang (Schalter und Einstellung bleiben
@@ -857,7 +860,7 @@ class SequenceModeFrame(DailyModeMixin):
         else:
             delta = -TEMPO_STEP_UNCLEAN if correct else -TEMPO_STEP_WRONG
         if delta:
-            self.tempo, self.tempo_fw = tempo.step(self.tempo, self.tempo_fw, delta)
+            self.tempo, self.tempo_fw = tempo.step(self.tempo, self.tempo_fw, delta, floor=self.tempo_floor)
         self._show_tempo()
 
     def _tempo_reached(self):
