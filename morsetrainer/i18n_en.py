@@ -2182,6 +2182,13 @@ EN.update({
     "Jede der 20 Q-Gruppen 3× beim ersten Hören richtig, an mindestens 2 Tagen, Zeichen ≥ 18 WPM":
         "Each of the 20 Q codes right 3× at the first hearing, on at least 2 days, characters ≥ 18 WPM",
     "Q-Gruppen": "Q codes",
+    "Weltenbummler": "Globetrotter",
+    "Echte Rufzeichen aus der Rufzeichenliste aus verschiedenen Ländern, beim ersten Versuch richtig (Rufzeichen und Contest, dort ohne Rückfrage nach dem Call), Zeichen ≥ 18 WPM":
+        "Real call signs from the call sign list from different countries, right at the first attempt "
+        "(Callsigns and Contest, there without asking for the call again), characters ≥ 18 WPM",
+    "Dafür die Rufzeichenliste laden (Reiter Rufzeichen).": "Load the call sign list for this (Callsigns tab).",
+    "Länder": "countries",
+    "Ländern": "countries",
     "Funkerdeutsch": "Ham Speak",
     "Gängige Abkürzungen und Betriebszeichen je 3× beim ersten Hören richtig, an mindestens 2 Tagen, Zeichen ≥ 18 WPM":
         "Common abbreviations and procedure signals each right 3× at the first hearing, on at least 2 days, "

@@ -589,6 +589,7 @@ _call_pool = None  # [(Rufzeichen, Country)], beim ersten Gebrauch geladen
 # der Länder-Keys, None = alle), damit nicht jedes Rufzeichen die ganze
 # Liste neu filtert.
 _filtered_pools = {}
+_listed = None        # Zwischenspeicher von listed_countries()
 
 # Alle Länder-Muster in einem Regex, je als benannte Gruppe c<Index>. Die
 # Alternativen werden der Reihe nach probiert, es gewinnt also wie bei
@@ -603,12 +604,21 @@ def _country_of(call: str) -> Optional[Country]:
     return COUNTRIES[int(match.lastgroup[1:])]
 
 
+def listed_countries() -> dict:
+    """{Rufzeichen: Länderschlüssel} der Rufzeichen aus callsigns.scp, die ein
+    Land der Tabelle haben; leer ohne die Liste."""
+    global _listed
+    if _listed is None:
+        _listed = {call: country.key for call, country in _load_pool()}
+    return _listed
+
+
 def reset_pool() -> None:
     """Rufzeichenpool vergessen: Er wird beim nächsten Gebrauch neu geladen (nach dem
     Laden der Rufzeichenliste, sonst gäbe es in QSO und Contest bis zum Neustart nur
     erfundene Rufzeichen)."""
-    global _call_pool
-    _call_pool = None
+    global _call_pool, _listed
+    _call_pool = _listed = None
     _filtered_pools.clear()
 
 

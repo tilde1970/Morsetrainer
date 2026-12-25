@@ -403,6 +403,30 @@ class LingoAwardTest(unittest.TestCase):
         self.assertEqual(status.hint[1]["words"].split()[0], awards.LINGO[2])
 
 
+class GlobetrotterAwardTest(unittest.TestCase):
+    """Weltenbummler: nur Rufzeichen aus der Liste, je Land einmal."""
+
+    def evaluate(self, sent, listed):
+        runs = [session("callsign", 0, groups=[(c, c, True) for c in sent])]
+        with mock.patch.object(awards, "_listed_countries", return_value=listed):
+            return awards.evaluate(data(runs), today=day(1))["globetrotter"]
+
+    def test_countries_count_once_and_only_listed_calls(self):
+        listed = {"DL1AA": "DL", "DL2BB": "DL", "F5CC": "F", "I1DD": "I"}
+        status = self.evaluate(["DL1AA", "DL2BB", "F5CC/P", "OE/I1DD", "G4ZZZ"], listed)
+        self.assertEqual(status.value, 2)
+
+    def test_bronze_needs_thirty_countries(self):
+        listed = {f"A{i}B": str(i) for i in range(30)}
+        self.assertIsNotNone(self.evaluate(list(listed), listed).dates[0])
+        self.assertIsNone(self.evaluate(list(listed)[:29], listed).dates[0])
+
+    def test_without_list_the_hint_says_what_is_missing(self):
+        status = self.evaluate(["DL1AA"], {})
+        self.assertEqual(status.value, 0)
+        self.assertIn("Rufzeichenliste", status.hint[0])
+
+
 class AwardBoundaryTest(unittest.TestCase):
     """Die Schwellen der Diplome auf den Wert genau, mit festen Zahlen statt der Konstanten
     (Mutationsproben des Test-Prüfers): Wer eine Schwelle verschiebt, soll es hier merken."""
@@ -416,7 +440,7 @@ class AwardBoundaryTest(unittest.TestCase):
             "headphones": ((15, 20, 25), koch.FINAL_LESSON), "confusion": ((1, 3, 6), 5),
             "endurance": ((10, 50, 150, 365), None), "stars": ((50, 200, 500, 1000), None),
             "heard": ((5000, 25000, 100000, 250000), None), "club": ((1, 5, 15, 40), None),
-            "lingo": ((20, 35, 50), 22),
+            "lingo": ((20, 35, 50), 22), "globetrotter": ((30, 50, 70), 25),
         }
         for key, (targets, from_lesson) in expected.items():
             award = awards.BY_KEY[key]

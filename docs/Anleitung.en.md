@@ -684,6 +684,10 @@ sent at 18 WPM or faster.
   with more QSOs and fewer errors at each level; run ≥ 10 min.
 - **WPX** (from 25): 100 / 400 / 1,200 / 2,000 different prefixes, right at
   the first attempt.
+- **Globetrotter** (from 25): call signs from 30 / 50 / 70 countries, right at
+  the first attempt. Only with the call sign list loaded: made-up call signs do
+  not count. /P and /M do not change the country, other suffixes and guest
+  prefixes do not count.
 - **Headphones** (from 41): 15 / 20 / 25 WPM effective, 3 normal QSOs in a
   row with “Head copy + questions”, all questions right, without “Again”. Bronze counts every length. For Silver and Gold only normal
   and long QSOs count: short ones neither break nor extend this run, a QSO

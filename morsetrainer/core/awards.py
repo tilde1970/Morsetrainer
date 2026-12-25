@@ -121,6 +121,10 @@ AWARDS = (
     Award("wpx", N_("WPX"), N_("Verschiedene WPX-Präfixe, beim ersten Versuch richtig (Rufzeichen und "
                                "Contest, dort ohne Rückfrage nach dem Call), Zeichen ≥ 18 WPM"),
           (100, 400, 1200, 2000), N_("Präfixe"), 25, unit_dative=N_("Präfixen")),
+    Award("globetrotter", N_("Weltenbummler"), N_("Echte Rufzeichen aus der Rufzeichenliste aus verschiedenen "
+                                                  "Ländern, beim ersten Versuch richtig (Rufzeichen und Contest, "
+                                                  "dort ohne Rückfrage nach dem Call), Zeichen ≥ 18 WPM"),
+          (30, 50, 70), N_("Länder"), 25, unit_dative=N_("Ländern")),
     Award("headphones", N_("Kopfhörer"), N_("3 normale QSOs in Folge mit „Kopfhören + Fragen“, alle Fragen "
                                             "richtig, ohne „Nochmal“, Zeichen ≥ 18 WPM; Silber und Gold mit "
                                             "der Länge Normal oder Lang"), (15, 20, 25), N_("WPM eff."), koch.FINAL_LESSON),
@@ -701,27 +705,56 @@ def wpx_prefix(call: str):
     return prefix
 
 
-def _wpx(data: Data) -> list:
-    """WPX: laufende Zahl verschiedener Präfixe [(Tag, Anzahl)], aus Rufzeichen
-    beim ersten Versuch richtig und Contest-Calls ohne Rückfrage."""
-    first_day = {}
-
-    def add(callsign, day):
-        prefix = wpx_prefix(callsign)
-        if prefix and prefix not in first_day:
-            first_day[prefix] = day
-
+def _heard_calls(data: Data):
+    """(Tag, Rufzeichen) je richtig gehörtem Rufzeichen: aus dem Reiter
+    Rufzeichen beim ersten Versuch, aus dem Contest ohne Rückfrage."""
     for s in data.sessions:
         if s.config.get("mode") == "callsign" and _char_wpm(s.config) >= MIN_CHAR_WPM:
             # Ohne Angabe zum ersten Versuch (ältere Daten) zählt richtig getippt.
             for sent in (*s.digest.first_ok, *s.digest.legacy_ok):
-                add(sent, s.day)
+                yield s.day, sent
     for r in data.results:
         if r.get("mode") == "contest" and _num(r.get("wpm")) >= MIN_CHAR_WPM:
             # Nur Calls ohne Rückfrage (ältere Daten kennen den Unterschied nicht).
             for call in r.get("calls") or ():
-                add(call, r["day"])
+                yield r["day"], _text(call)
+
+
+def _wpx(data: Data) -> list:
+    """WPX: laufende Zahl verschiedener Präfixe [(Tag, Anzahl)]."""
+    first_day = {}
+    for day, call in _heard_calls(data):
+        prefix = wpx_prefix(call)
+        if prefix and (prefix not in first_day or day < first_day[prefix]):
+            first_day[prefix] = day
     return _cumulative((day, 1) for day in first_day.values())
+
+
+def _listed_countries() -> dict:
+    # Erst hier geladen: qso_text zieht die Oberfläche des Rufzeichen-Modus nach.
+    from morsetrainer.core import qso_text
+    return qso_text.listed_countries()
+
+
+def _globetrotter(data: Data) -> list:
+    """Weltenbummler: laufende Zahl verschiedener Länder [(Tag, Anzahl)]. Es
+    zählen nur Rufzeichen aus der Liste, keine erfundenen; /P und /M ändern
+    das Land nicht, andere Anhänge und Gast-Präfixe zählen nicht."""
+    heard = list(_heard_calls(data))
+    listed = _listed_countries() if heard else {}
+    first_day = {}
+    for day, call in heard:
+        base = call[:-2] if call.endswith(("/P", "/M")) else call
+        country = listed.get(base)
+        if country and (country not in first_day or day < first_day[country]):
+            first_day[country] = day
+    return _cumulative((day, 1) for day in first_day.values())
+
+
+def _globetrotter_hint() -> Optional[tuple]:
+    if _listed_countries():
+        return None
+    return (N_("Dafür die Rufzeichenliste laden (Reiter Rufzeichen)."), {})
 
 
 def _qso_understood(r: dict) -> bool:
@@ -1064,6 +1097,7 @@ def _evaluate(data: Data, today: date) -> dict:
         "koch": lambda: _koch(data), "wal": lambda: _wal(data, today), "flow": lambda: _flow(data),
         "qrq": lambda: _qrq(data), "highspeed": lambda: _highspeed(data), "qrn": lambda: _qrn(qrn_runs), "rufz": lambda: _rufz(data),
         "contest": lambda: _contest(contest_runs), "wpx": lambda: _wpx(data),
+        "globetrotter": lambda: _globetrotter(data),
         "headphones": lambda: _headphones(data),
         "confusion": lambda: _cumulative(confusion[0]) if confusion else [],
         "endurance": lambda: _endurance(data, today), "stars": lambda: _stars(data, today), "heard": lambda: _heard(data),
@@ -1083,7 +1117,8 @@ def _evaluate(data: Data, today: date) -> dict:
              "contest": lambda level: _contest_hint(contest_runs, level),
              "confusion": lambda level: _confusion_hint(confusion, today) if confusion else None,
              "headphones": lambda level: _headphones_hint(data, level),
-             "lingo": lambda level: _lingo_hint(data)}
+             "lingo": lambda level: _lingo_hint(data),
+             "globetrotter": lambda level: _globetrotter_hint()}
     for key, hint in hints.items():
         status = statuses[key]
         if status.next_level is not None and not status.second_day:

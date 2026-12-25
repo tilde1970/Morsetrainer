@@ -679,6 +679,10 @@ gesendet sein müssen.
   wachsender QSO-Zahl und sinkender Fehlerquote; Durchgang ≥ 10 Min.
 - **WPX** (ab 25): 100 / 400 / 1.200 / 2.000 verschiedene Präfixe, beim ersten
   Versuch richtig.
+- **Weltenbummler** (ab 25): Rufzeichen aus 30 / 50 / 70 Ländern, beim ersten
+  Versuch richtig. Nur mit geladener Rufzeichenliste: Erfundene Rufzeichen
+  zählen nicht. /P und /M ändern nichts am Land, andere Anhänge und
+  Gast-Präfixe zählen nicht.
 - **Kopfhörer** (ab 41): 15 / 20 / 25 WPM effektiv, 3 normale QSOs in Folge
   mit „Kopfhören + Fragen“, alle Fragen richtig, ohne „Nochmal“. Bronze zählt alle Längen. Für Silber und
   Gold zählen nur normale und lange QSOs: kurze brechen diese Folge nicht und
