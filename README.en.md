@@ -52,6 +52,9 @@ interface. German overview: [README.md](README.md).
 
 ### Award to print
 
+The awards are meant as a check on your progress: they show what you can
+already do reliably and what comes next.
+
 <img src="docs/bilder/diplom.en.png" width="640" alt="Sample Koch award in gold for DL1ABC, Max Mustermann, in the style of a certificate: a straight key on the left, a club house with an antenna mast on the right, a gold seal at the bottom and the award number at the top right.">
 
 ### Club evening on the network

@@ -51,6 +51,9 @@ eigenen Rechner oder gemeinsam am Clubabend im lokalen Netz.
 
 ### Diplom zum Ausdrucken
 
+Die Diplome sind zur Erfolgskontrolle gedacht: Sie zeigen dir, was du schon
+sicher kannst und was als Nächstes kommt.
+
 <img src="docs/bilder/diplom.png" width="640" alt="Beispiel-Diplom Koch in Gold für DL1ABC, Max Mustermann, im Stil einer Urkunde: links eine Handtaste, rechts ein Clubheim mit Antennenmast, unten ein goldenes Siegel, oben rechts die Diplom-Nummer.">
 
 ### Clubabend im Netzwerk
