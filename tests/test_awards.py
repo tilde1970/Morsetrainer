@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 import tests  # noqa: F401  (Pfad und sounddevice-Attrappe)
-from morsetrainer.core import awards, daily, db, diploma, koch, stats
+from morsetrainer.core import awards, daily, db, diploma, koch, stats, words
 from morsetrainer.core.awards import Data, Session
 from morsetrainer.widgets import awards_panel as panel
 
@@ -379,6 +379,30 @@ def reached(key, d, level=0):
     return dates(key, d)[level] is not None
 
 
+class LingoAwardTest(unittest.TestCase):
+    """Funkerdeutsch: je Wort dreimal beim ersten Hören, an zwei Tagen."""
+
+    def runs(self, words, days=(0, 1), per_day=(2, 1), mode="word"):
+        return data([session(mode, d, groups=[(w, w, True) for w in words for _ in range(n)])
+                     for d, n in zip(days, per_day)])
+
+    def test_three_hits_on_two_days_count(self):
+        self.assertIsNotNone(dates("lingo", self.runs(awards.LINGO[:20]))[0])
+        self.assertIsNone(dates("lingo", self.runs(awards.LINGO[:19]))[0])
+        self.assertIsNone(dates("lingo", self.runs(awards.LINGO[:20], per_day=(1, 1)))[0])
+        self.assertIsNone(dates("lingo", self.runs(awards.LINGO[:20], days=(0,), per_day=(3,)))[0])
+        self.assertIsNone(dates("lingo", self.runs(awards.LINGO[:20], mode="group"))[0])
+
+    def test_every_word_can_be_sent_in_word_mode(self):
+        self.assertEqual(len(set(awards.LINGO)), 50)
+        self.assertLessEqual(set(awards.LINGO), set(words.WORDS))
+        self.assertFalse(set(awards.LINGO) & set(awards.Q_GROUPS))
+
+    def test_hint_names_open_words(self):
+        status = awards.evaluate(self.runs(awards.LINGO[:2]), today=day(5))["lingo"]
+        self.assertEqual(status.hint[1]["words"].split()[0], awards.LINGO[2])
+
+
 class AwardBoundaryTest(unittest.TestCase):
     """Die Schwellen der Diplome auf den Wert genau, mit festen Zahlen statt der Konstanten
     (Mutationsproben des Test-Prüfers): Wer eine Schwelle verschiebt, soll es hier merken."""
@@ -392,6 +416,7 @@ class AwardBoundaryTest(unittest.TestCase):
             "headphones": ((15, 20, 25), koch.FINAL_LESSON), "confusion": ((1, 3, 6), 5),
             "endurance": ((10, 50, 150, 365), None), "stars": ((50, 200, 500, 1000), None),
             "heard": ((5000, 25000, 100000, 250000), None), "club": ((1, 5, 15, 40), None),
+            "lingo": ((20, 35, 50), 22),
         }
         for key, (targets, from_lesson) in expected.items():
             award = awards.BY_KEY[key]

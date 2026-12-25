@@ -699,6 +699,11 @@ sent at 18 WPM or faster.
 - **Club night:** 1 / 5 / 15 / 40 evenings with ≥ 10 min of network
   sessions in total with participants. This award only works together in
   the network and is listed last while it has no seal.
+- **Ham Speak** (from 22): 20 / 35 / 50 common abbreviations and procedure
+  signals, each right 3× at the first hearing in Words mode, on at least
+  2 days. These count: TNX TKS TU ES FB FER HR HW UR VY GM GA GE GN GB GL OM
+  YL XYL OP DR PSE AGN RPT CPY CFM SRI WX RIG ANT PWR RST 73 88 CQ DE BK CU
+  CUL CUAGN HPE GUD CONDX SIGS MNI NW NR RR KN SK.
 - Without levels: **First QSO understood** (from 40), **Worked All
   Contests** (from 41, all 5 contest types), **Q-code expert** (from 40,
   all 20 Q codes) and **All digits** (from 39).

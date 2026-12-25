@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="640" viewBox="0 0 800 640"><defs>
+<linearGradient id="papier" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#bbb"/></linearGradient>
+<linearGradient id="grau" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ddd"/><stop offset="1" stop-color="#666"/></linearGradient>
+<radialGradient id="dunkel" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#777"/><stop offset="0.5" stop-color="#333"/><stop offset="1" stop-color="#000"/></radialGradient>
+</defs><rect width="800" height="640" fill="#fff"/><g stroke="#000" stroke-width="3" stroke-linejoin="round">
+<path d="M330,270 H660 Q710,270 710,320 V450 Q710,500 660,500 H640 L670,590 L550,500 H330 Q280,500 280,450 V320 Q280,270 330,270 Z" fill="url(#grau)"/>
+<path d="M140,70 H470 Q520,70 520,120 V260 Q520,310 470,310 H260 L130,400 L170,310 H140 Q90,310 90,260 V120 Q90,70 140,70 Z" fill="url(#papier)"/>
+<text x="305" y="218" text-anchor="middle" font-family="DejaVu Serif, serif" font-weight="bold" font-size="84" fill="url(#dunkel)">TNX FB</text>
+<text x="495" y="416" text-anchor="middle" font-family="DejaVu Serif, serif" font-weight="bold" font-size="84" fill="url(#dunkel)">73 ES</text>
+</g></svg>

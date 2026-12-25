@@ -693,6 +693,11 @@ gesendet sein müssen.
 - **Clubabend:** 1 / 5 / 15 / 40 Abende mit zusammen ≥ 10 Min.
   Netzwerk-Übung mit Teilnehmern. Das Diplom geht nur gemeinsam im Netzwerk
   und steht ohne Siegel am Ende der Liste.
+- **Funkerdeutsch** (ab 22): 20 / 35 / 50 gängige Abkürzungen und
+  Betriebszeichen im Wörter-Modus je 3× beim ersten Hören richtig, an
+  mindestens 2 Tagen. Gezählt werden: TNX TKS TU ES FB FER HR HW UR VY GM GA
+  GE GN GB GL OM YL XYL OP DR PSE AGN RPT CPY CFM SRI WX RIG ANT PWR RST 73
+  88 CQ DE BK CU CUL CUAGN HPE GUD CONDX SIGS MNI NW NR RR KN SK.
 - Ohne Stufen: **Erstes QSO verstanden** (ab 40), **Worked All Contests** (ab
   41, alle 5 Contest-Arten), **Q-Gruppen-Kenner** (ab 40, alle 20 Q-Gruppen)
   und **Alle Ziffern** (ab 39).

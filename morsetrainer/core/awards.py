@@ -21,6 +21,7 @@ from datetime import date, datetime, timedelta
 from typing import Optional
 
 from morsetrainer.i18n import N_
+from morsetrainer.core.morse import display_text
 from morsetrainer.core import daily, db, errorlog, koch, practice, review, stats, words
 
 STATE_KEY = "awards"
@@ -35,6 +36,12 @@ LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 DIGITS = "0123456789"
 # Voller Koch-Zeichensatz ohne die Betriebszeichen (wie lcwo.net).
 FULL_CHARSET = koch.LCWO_ORDER
+
+# Funkerdeutsch: die gängigen Abkürzungen und Betriebszeichen aus words.WORDS,
+# ohne Q-Gruppen (eigenes Diplom); „(“ ist KN, „*“ ist SK.
+LINGO = tuple("""TNX TKS TU ES FB FER HR HW UR VY GM GA GE GN GB GL OM YL XYL OP DR PSE AGN RPT CPY CFM
+    SRI WX RIG ANT PWR RST 73 88 CQ DE BK CU CUL CUAGN HPE GUD CONDX SIGS MNI NW NR RR ( *""".split())
+LINGO_HINT = 8                    # so viele fehlende nennt der Hinweis
 
 MIN_CHAR_WPM = koch.SLOW_CHAR_WPM  # 18: darunter lassen sich Punkte und Striche zählen
 FULL_RUN_S = 180                   # „voller 3-Min.-Lauf“
@@ -138,6 +145,9 @@ AWARDS = (
     Award("q_groups", N_("Q-Gruppen-Kenner"), N_("Jede der 20 Q-Gruppen 3× beim ersten Hören richtig, an "
                                                  "mindestens 2 Tagen, Zeichen ≥ 18 WPM"),
           (len(Q_GROUPS),), N_("Q-Gruppen"), 40, levels=False),
+    Award("lingo", N_("Funkerdeutsch"), N_("Gängige Abkürzungen und Betriebszeichen je 3× beim ersten Hören "
+                                           "richtig, an mindestens 2 Tagen, Zeichen ≥ 18 WPM"),
+          (20, 35, len(LINGO)), N_("Abkürzungen"), 22),
     Award("digits", N_("Alle Ziffern"), N_("Alle 10 Ziffern haben schon einmal mindestens Fach 3 erreicht, "
                                            "mit Zeichen ≥ 18 WPM"), (10,), N_("Ziffern"), 39, levels=False),
 )
@@ -995,26 +1005,44 @@ def _club(data: Data) -> list:
     return _cumulative((day, 1) for day, total in seconds.items() if total >= CLUB_MIN_S)
 
 
-def _q_groups(data: Data) -> list:
-    """Q-Gruppen-Kenner: laufende Zahl der Q-Gruppen [(Tag, Anzahl)], die je
-    dreimal beim ersten Hören richtig waren, an mindestens zwei Tagen."""
+def _learned_words(data: Data, wanted: tuple) -> list:
+    """[(Tag, Wort)] für jedes Wort aus `wanted`, das im Wörter-Modus dreimal
+    beim ersten Hören richtig war, an mindestens zwei Tagen."""
     hits = {}
     for s in data.sessions:
         if s.config.get("mode") != "word" or _char_wpm(s.config) < MIN_CHAR_WPM:
             continue
         for sent, n in s.digest.first_ok.items():
-            if sent in Q_GROUPS:
+            if sent in wanted:
                 hits.setdefault(sent, []).append((s.day, n))
     done = []
-    for counted in hits.values():
+    for word, counted in hits.items():
         total, days = 0, set()
         for day, n in sorted(counted, key=lambda item: item[0]):
             total += n
             days.add(day)
             if total >= 3 and len(days) >= 2:
-                done.append((day, 1))
+                done.append((day, word))
                 break
-    return _cumulative(done)
+    return done
+
+
+def _q_groups(data: Data) -> list:
+    """Q-Gruppen-Kenner: laufende Zahl der gelernten Q-Gruppen [(Tag, Anzahl)]."""
+    return _cumulative((day, 1) for day, _ in _learned_words(data, Q_GROUPS))
+
+
+def _lingo(data: Data) -> list:
+    """Funkerdeutsch: laufende Zahl der gelernten Abkürzungen [(Tag, Anzahl)]."""
+    return _cumulative((day, 1) for day, _ in _learned_words(data, LINGO))
+
+
+def _lingo_hint(data: Data) -> tuple:
+    """Die ersten noch offenen Abkürzungen: Sonst wüsste niemand, welche zählen."""
+    learned = {word for _, word in _learned_words(data, LINGO)}
+    missing = [display_text(word) for word in LINGO if word not in learned]
+    shown = " ".join(missing[:LINGO_HINT]) + (" …" if len(missing) > LINGO_HINT else "")
+    return (N_("Noch offen: {words}"), {"words": shown})
 
 
 def _digits(data: Data, today: date) -> list:
@@ -1040,7 +1068,8 @@ def _evaluate(data: Data, today: date) -> dict:
         "confusion": lambda: _cumulative(confusion[0]) if confusion else [],
         "endurance": lambda: _endurance(data, today), "stars": lambda: _stars(data, today), "heard": lambda: _heard(data),
         "first_qso": lambda: _first_qso(data), "all_contests": lambda: _all_contests(data),
-        "club": lambda: _club(data), "q_groups": lambda: _q_groups(data), "digits": lambda: _digits(data, today),
+        "club": lambda: _club(data), "q_groups": lambda: _q_groups(data),
+        "lingo": lambda: _lingo(data), "digits": lambda: _digits(data, today),
     }
     statuses = {}
     for award in AWARDS:
@@ -1053,7 +1082,8 @@ def _evaluate(data: Data, today: date) -> dict:
     hints = {"qrn": lambda level: _qrn_hint(qrn_runs, level),
              "contest": lambda level: _contest_hint(contest_runs, level),
              "confusion": lambda level: _confusion_hint(confusion, today) if confusion else None,
-             "headphones": lambda level: _headphones_hint(data, level)}
+             "headphones": lambda level: _headphones_hint(data, level),
+             "lingo": lambda level: _lingo_hint(data)}
     for key, hint in hints.items():
         status = statuses[key]
         if status.next_level is not None and not status.second_day:

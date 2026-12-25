@@ -2182,6 +2182,11 @@ EN.update({
     "Jede der 20 Q-Gruppen 3× beim ersten Hören richtig, an mindestens 2 Tagen, Zeichen ≥ 18 WPM":
         "Each of the 20 Q codes right 3× at the first hearing, on at least 2 days, characters ≥ 18 WPM",
     "Q-Gruppen": "Q codes",
+    "Funkerdeutsch": "Ham Speak",
+    "Gängige Abkürzungen und Betriebszeichen je 3× beim ersten Hören richtig, an mindestens 2 Tagen, Zeichen ≥ 18 WPM":
+        "Common abbreviations and procedure signals each right 3× at the first hearing, on at least 2 days, "
+        "characters ≥ 18 WPM",
+    "Noch offen: {words}": "Still open: {words}",
     "Alle Ziffern": "All digits",
     "Alle 10 Ziffern haben schon einmal mindestens Fach 3 erreicht, mit Zeichen ≥ 18 WPM":
         "All 10 digits have reached at least box 3 once, with characters ≥ 18 WPM",
