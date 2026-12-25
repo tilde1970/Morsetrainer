@@ -20,7 +20,8 @@ from morsetrainer.widgets.ui_widgets import ScrollableFrame, focus_keeper, wrap_
 FULL_STAR, EMPTY_STAR = "★", "☆"
 BLOCK_LABELS = {daily.WARMUP: N_("Aufwärmen"), daily.MAIN: N_("Hauptteil"), daily.OUTRO: N_("Ausklang"),
                 daily.EXTRA: N_("Zugabe")}
-STAR_NAMES = {daily.DABEI: N_("Dabei"), daily.SAUBER: N_("Sauber"), daily.WEITER: N_("Weiter")}
+STAR_NAMES = {daily.DABEI: N_("Dabei"), daily.SAUBER: N_("Sauber"), daily.WEITER: N_("Fortschritt")}
+BAND_TO_NAMES = {"medium": N_("mittel"), "heavy": N_("stark")}
 WEEKDAYS = (N_("Mo"), N_("Di"), N_("Mi"), N_("Do"), N_("Fr"), N_("Sa"), N_("So"))
 # Eine Serie wird erst ab dieser Länge erwähnt.
 STREAK_SHOWN_FROM = 5
@@ -39,8 +40,8 @@ def open_star_lines(stars, spoken: bool = False) -> list:
         daily.DABEI: tr("alle Blöcke zu Ende und {minutes} Minuten geübt").format(minutes=daily.TOTAL_MINUTES),
         daily.SAUBER: tr("im Hauptteil mindestens {n} Zeichen, davon {pct} % beim ersten Versuch richtig").format(
             n=daily.CLEAN_MIN_CHARS, pct=round(daily.CLEAN_SHARE * 100)),
-        daily.WEITER: tr("ein Schritt nach vorn: neue Lektion, ein Zeichen in Fach 3, ein neues Tagestempo "
-                         "oder erstmals Band „mittel“"),
+        daily.WEITER: tr("ein Schritt nach vorn: neue Lektion, ein Zeichen erstmals in Fach 3 oder höher, ein neues "
+                         "Tagestempo oder erstmals ein stärkeres Band"),
     }
     return [f"{'' if spoken else EMPTY_STAR + ' '}{tr(STAR_NAMES[s])}: {texts[s]}"
             for s in daily.STAR_ORDER if s not in stars]
@@ -153,9 +154,47 @@ def minutes_text(minutes: float) -> str:
     return f"{seconds // 60}:{seconds % 60:02d}"
 
 
-def stars_named(stars) -> str:
+def progress_reasons(entry) -> str:
+    """Wofür es an dem Tag den Stern „Fortschritt“ gab, z. B. „K erstmals in
+    Fach 3, neue Lektion 12“; leer, wenn der Tag nichts davon festhält.
+    `entry`: der Tag aus dem Stand der Tagesübung (daily.day_entry)."""
+    entry = entry if isinstance(entry, dict) else {}
+    progress = entry.get("progress") if isinstance(entry.get("progress"), list) else []
+    boxes = entry.get("boxes") if isinstance(entry.get("boxes"), dict) else {}
+    reasons, by_box = [], {}
+    for item in progress:
+        if isinstance(item, str) and item.startswith(daily.BOX_PREFIX):
+            char = item[len(daily.BOX_PREFIX):]
+            box = boxes.get(char)
+            by_box.setdefault(box if type(box) is int else 0, []).append(display_text(char))
+    for box, chars in sorted(by_box.items()):
+        names = ", ".join(chars)
+        reasons.append(tr("{chars} erstmals in Fach {box}").format(chars=names, box=box) if box
+                       else tr("{chars} erstmals in Fach 3 oder höher").format(chars=names))
+    if daily.LESSON_UP in progress:
+        lesson = entry.get("lesson_to")
+        reasons.append(tr("neue Lektion {n}").format(n=lesson) if type(lesson) is int else tr("neue Lektion"))
+    if daily.TEMPO_UP in progress:
+        wpm = entry.get("tempo_to")
+        reasons.append(tr("neues Tagestempo {wpm} WPM").format(wpm=wpm) if type(wpm) is int
+                       else tr("neues Tagestempo"))
+    if daily.BAND_UP in progress:
+        band = entry.get("band_to")
+        reasons.append(tr("erstmals Band „{band}“").format(band=tr(BAND_TO_NAMES[band]))
+                       if isinstance(band, str) and band in BAND_TO_NAMES else tr("erstmals ein stärkeres Band"))
+    return ", ".join(reasons)
+
+
+def star_name(star: str, entry=None) -> str:
+    """Name eines Sterns; beim Fortschritt mit dem Grund aus `entry`."""
+    name = tr(STAR_NAMES[star])
+    reasons = progress_reasons(entry) if star == daily.WEITER else ""
+    return f"{name} ({reasons})" if reasons else name
+
+
+def stars_named(stars, entry=None) -> str:
     """Erreichte Sterne mit Namen („★ Dabei, ★ Sauber“)."""
-    return ", ".join(f"{FULL_STAR} {tr(STAR_NAMES[s])}" for s in daily.STAR_ORDER if s in stars)
+    return ", ".join(f"{FULL_STAR} {star_name(s, entry)}" for s in daily.STAR_ORDER if s in stars)
 
 
 def tempo_text(tempo: dict) -> str:
@@ -589,7 +628,8 @@ class EveningSummary:
     def __init__(self, root, stars, comparison: dict, outlook=None, offer=None, on_extra=None,
                  completed: bool = True, week_stars: Optional[int] = None, seals=(), on_close=None, on_prosigns=None,
                  prosign_repeat: bool = False,
-                 band=None, tempo=None, today="", missed_share=None):
+                 band=None, tempo=None, today="", missed_share=None, entry=None):
+        self.entry = entry  # Tag aus dem Stand der Tagesübung: Grund für den Stern „Fortschritt“
         self.on_extra = on_extra
         self.on_prosigns = on_prosigns
         self.prosign_text = tr(PROSIGN_REPEAT_TEXT if prosign_repeat else PROSIGN_HINT_TEXT)
@@ -615,7 +655,7 @@ class EveningSummary:
         ttk.Label(frame, text=title, style="Status.TLabel").pack(anchor="w")
         ttk.Label(frame, text=star_text(stars), style="Score.TLabel").pack(anchor="w", pady=(8, 0))
         if stars:
-            ttk.Label(frame, text=stars_named(stars)).pack(anchor="w")
+            ttk.Label(frame, text=stars_named(stars, entry), wraplength=theme.scaled(420), justify="left").pack(anchor="w")
         if week_stars is not None:
             ttk.Label(frame, text=week_goal_text(week_stars)).pack(anchor="w", pady=(4, 0))
         self.open_stars = open_star_lines(stars)
@@ -708,7 +748,7 @@ class EveningSummary:
         if stars:
             parts.append(tr("{count} von {total} Sternen: {names}").format(
                 count=len(stars), total=len(daily.STAR_ORDER),
-                names=", ".join(tr(STAR_NAMES[s]) for s in daily.STAR_ORDER if s in stars)))
+                names=", ".join(star_name(s, self.entry) for s in daily.STAR_ORDER if s in stars)))
         elif completed:  # nach einem Abbruch sagt der Titel schon „kein Stern“
             parts.append(tr("Heute noch kein Stern"))
         if week_stars is not None:

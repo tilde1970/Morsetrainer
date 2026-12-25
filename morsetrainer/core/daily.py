@@ -534,6 +534,9 @@ def finish_block(state: dict, today: date, block: Block, result: dict, refresh: 
     for event in result.get("review_events", []):
         if event.get("first") and event.get("box", 0) >= PROGRESS_BOX:
             progress |= _add_progress(entry, BOX_PREFIX + event["char"])
+            # Für die Anzeige des Grundes: höchstes heute erreichtes Fach (1–6).
+            boxes = entry.get("boxes") if isinstance(entry.get("boxes"), dict) else {}
+            entry["boxes"] = {**boxes, event["char"]: event["box"] + 1}
     if block.kind == MAIN:
         correct, total = _first_try(result)
         lesson = current_lesson(state, 1)
@@ -561,6 +564,7 @@ def finish_block(state: dict, today: date, block: Block, result: dict, refresh: 
             # ★ Weiter nur für ein nie erreichtes Tempo, nicht fürs Zurückkommen.
             if following["effective"] > best:
                 progress |= _add_progress(entry, TEMPO_UP)
+                entry["tempo_to"] = following["effective"]
             state["tempo_best"] = max(best, following["effective"])
     if BAND_PRESET in block.params:
         # ★ Weiter nur für eine nie erreichte Stufe, nicht fürs Zurückkommen.
@@ -568,6 +572,7 @@ def finish_block(state: dict, today: date, block: Block, result: dict, refresh: 
         if (change and BAND_LEVELS.index(change[1]) > BAND_LEVELS.index(change[0])
                 and _band_replay(state, today)[1] != change[1]):
             progress |= _add_progress(entry, BAND_UP)
+            entry["band_to"] = change[1]
     if progress and _add_star(entry, WEITER):
         new_stars.append(WEITER)
     return new_stars

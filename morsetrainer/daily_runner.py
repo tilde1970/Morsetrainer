@@ -176,7 +176,7 @@ class DailyRunner:
         text = tr("Tagesübung, {block}: {mode}, Block {n} von {total}, {elapsed} von {minutes} Minuten, {stars}.").format(
             block=tr(BLOCK_LABELS[block.kind]), mode=mode_name(block), n=self.index + 1, total=len(self.blocks),
             elapsed=minutes_text(min(elapsed, daily.TOTAL_MINUTES)), minutes=daily.TOTAL_MINUTES,
-            stars=stars_named(stars) if stars else tr("noch kein Stern"))
+            stars=stars_named(stars, daily.day_entry(self.state, self.today)) if stars else tr("noch kein Stern"))
         if self._skippable():
             text += " " + tr("Überspringen mit {key}.").format(key=skip_key())
         return text
@@ -603,7 +603,8 @@ class DailyRunner:
         lines = block_lines(summary)
         strong = []
         if new_stars:
-            strong.append(tr("Neu: {stars}").format(stars=stars_named(new_stars)))
+            strong.append(tr("Neu: {stars}").format(
+                stars=stars_named(new_stars, daily.day_entry(self.state, self.today))))
             lines += strong
         check = daily.pause_check(result, self.pause_sure) if block.kind == daily.WARMUP else None
         if check is not None:
@@ -783,4 +784,5 @@ class DailyRunner:
             on_prosigns=self.app.start_prosign_lessons if prosigns else None, prosign_repeat=prosign_repeat,
             band=daily.band_change(self.state, self.today), tempo=tempo, missed_share=missed,
             today=today_line(daily.today_numbers(self.state, self.today),
-                             sum(len(chars) for chars in review.by_box()[1:])))
+                             sum(len(chars) for chars in review.by_box()[1:])),
+            entry=daily.day_entry(self.state, self.today))

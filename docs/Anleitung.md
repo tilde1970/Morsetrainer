@@ -579,7 +579,8 @@ beim Abbrechen.
 - ★ *Sauber:* Im Hauptteil kommen mindestens 50 Zeichen vor, davon sind 90 %
   beim ersten Versuch richtig. In den ersten drei Tagen einer neuen Lektion
   reichen 80 %.
-- ★ *Weiter:* für echten Fortschritt, wenn mindestens eines davon eintritt:
+- ★ *Fortschritt:* für echten Fortschritt. Am Stern steht der Grund, z. B.
+  „K erstmals in Fach 3“. Es gibt ihn, wenn mindestens eines davon eintritt:
   der Aufstieg in die nächste Lektion ist vorgemerkt, ein Zeichen erreicht
   erstmals Fach 3 der Lernkartei, das Tagestempo für morgen ist eines, das
   du noch nie hattest, oder im Ausklang läuft erstmals Band „mittel“.

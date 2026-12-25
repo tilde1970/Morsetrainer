@@ -999,3 +999,21 @@ class PanelTextTest(unittest.TestCase):
                          "Heute: 190 Zeichen gehört, beste Serie 14, 5 Zeichen schon in Fach 2 oder höher.")
         self.assertEqual(today_line({"chars": 190, "streak": 2}, 0), "Heute: 190 Zeichen gehört.")
         self.assertEqual(today_line({"chars": 0, "streak": 0}, 3), "")
+
+
+class ProgressReasonTest(unittest.TestCase):
+    """Der Stern „Fortschritt“ nennt, wofür es ihn gab."""
+
+    def test_every_reason_is_named(self):
+        from morsetrainer.widgets.daily_panel import progress_reasons, stars_named
+        entry = {"progress": ["box:K", "box:M", "box:R", daily.LESSON_UP, daily.TEMPO_UP, daily.BAND_UP],
+                 "boxes": {"K": 3, "M": 3, "R": 4}, "lesson_to": 12, "tempo_to": 14, "band_to": "medium"}
+        self.assertEqual(progress_reasons(entry), "K, M erstmals in Fach 3, R erstmals in Fach 4, neue Lektion 12, "
+                                                  "neues Tagestempo 14 WPM, erstmals Band „mittel“")
+        self.assertIn("Fortschritt (K, M", stars_named([daily.WEITER], entry))
+
+    def test_older_or_damaged_days_still_get_a_text(self):
+        from morsetrainer.widgets.daily_panel import progress_reasons, stars_named
+        self.assertEqual(progress_reasons({"progress": ["box:K", daily.TEMPO_UP], "boxes": 5, "tempo_to": "x"}),
+                         "K erstmals in Fach 3 oder höher, neues Tagestempo")
+        self.assertEqual(stars_named([daily.WEITER]), "★ Fortschritt")

@@ -884,8 +884,8 @@ class DailyRunnerTest(AppTestCase):
         from morsetrainer.widgets.daily_panel import EveningSummary, open_star_lines
         self.assertEqual(open_star_lines([daily.DABEI]), [
             "☆ Sauber: im Hauptteil mindestens 50 Zeichen, davon 90 % beim ersten Versuch richtig",
-            "☆ Weiter: ein Schritt nach vorn: neue Lektion, ein Zeichen in Fach 3, ein neues Tagestempo "
-            "oder erstmals Band „mittel“"])
+            "☆ Fortschritt: ein Schritt nach vorn: neue Lektion, ein Zeichen erstmals in Fach 3 oder höher, ein neues "
+            "Tagestempo oder erstmals ein stärkeres Band"])
         self.assertEqual(open_star_lines([daily.DABEI, daily.SAUBER, daily.WEITER]), [])
         self.assertEqual(open_star_lines([daily.SAUBER, daily.WEITER], spoken=True),
                          ["Dabei: alle Blöcke zu Ende und 10 Minuten geübt"])

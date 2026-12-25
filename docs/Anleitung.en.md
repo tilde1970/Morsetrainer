@@ -586,7 +586,8 @@ early.
 - ★ *Clean:* the main part has at least 50 characters, 90 % of them
   correct on the first try. In the first three days of a new lesson 80 %
   is enough.
-- ★ *Ahead:* for real progress, when at least one of these happens: the
+- ★ *Progress:* for real progress. The reason is shown with the star, e.g.
+  “K in box 3 for the first time”. You get it when at least one of these happens: the
   next lesson is earned, a character reaches box 3 of the review box for
   the first time, tomorrow's daily speed is one you never had before, or
   band “medium” runs in the wind-down for the first time.
