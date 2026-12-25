@@ -1,5 +1,20 @@
 # Changes
 
+## 3.2
+
+Three new awards:
+
+- **Ham Speak:** 20, 35 and 50 common abbreviations and procedure signals in
+  Words mode, each right three times at the first hearing (from lesson 22).
+- **Globetrotter:** real call signs from 30, 50 and 70 countries (from lesson
+  25, only with the call sign list loaded).
+- **Quick ear:** all letters and digits recognised right away, within 1.0, 0.8
+  and 0.7 seconds from the end of the tone (from lesson 39).
+
+What you have already practised counts: some seals may therefore appear right
+after the update. For the WPX award, each prefix now takes its earliest day,
+even if that comes from a contest.
+
 ## 3.1
 
 - **“Worked All Letters” and “All digits” awards:** The conditions now say

@@ -1,5 +1,20 @@
 # Änderungen
 
+## 3.2
+
+Drei neue Diplome:
+
+- **Funkerdeutsch:** 20, 35 und 50 gängige Abkürzungen und Betriebszeichen im
+  Wörter-Modus, je dreimal beim ersten Hören richtig (ab Lektion 22).
+- **Weltenbummler:** echte Rufzeichen aus 30, 50 und 70 Ländern (ab Lektion
+  25, nur mit geladener Rufzeichenliste).
+- **Blitzmerker:** alle Buchstaben und Ziffern sofort erkannt, in höchstens
+  1,0, 0,8 und 0,7 Sekunden ab Tonende (ab Lektion 39).
+
+Was du schon geübt hast, zählt mit: Einzelne Siegel können deshalb gleich nach
+dem Update erscheinen. Beim WPX-Diplom gilt jetzt für jedes Präfix der früheste
+Tag, auch wenn er aus einem Contest stammt.
+
 ## 3.1
 
 - **Diplome „Worked All Letters“ und „Alle Ziffern“:** Die Bedingungen heißen
