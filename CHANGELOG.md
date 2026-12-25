@@ -1,5 +1,12 @@
 # Änderungen
 
+## 3.1
+
+- **Diplome „Worked All Letters“ und „Alle Ziffern“:** Die Bedingungen heißen
+  jetzt „haben schon einmal Fach … erreicht“. Gezählt wird wie bisher das
+  höchste je erreichte Fach; ein Zeichen kann in der Lernkartei inzwischen
+  wieder tiefer liegen.
+
 ## 3.0
 
 „Tempo wächst mit“ bei Gruppen, Wörtern und Rufzeichen:

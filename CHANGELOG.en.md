@@ -1,5 +1,11 @@
 # Changes
 
+## 3.1
+
+- **“Worked All Letters” and “All digits” awards:** The conditions now say
+  “have reached box … at least once”. As before, the highest box ever reached
+  counts; a character may be lower in the review box by now.
+
 ## 3.0
 
 “Speed adapts” in Groups, Words and Callsigns:
