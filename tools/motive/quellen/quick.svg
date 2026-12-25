@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="640" viewBox="0 0 800 640"><defs>
+<radialGradient id="glas" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset="0.6" stop-color="#ddd"/><stop offset="1" stop-color="#777"/></radialGradient>
+<linearGradient id="sockel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#222"/><stop offset="0.4" stop-color="#ccc"/><stop offset="1" stop-color="#1a1a1a"/></linearGradient>
+<radialGradient id="dunkel" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#777"/><stop offset="0.5" stop-color="#333"/><stop offset="1" stop-color="#000"/></radialGradient>
+</defs><rect width="800" height="640" fill="#fff"/><g stroke="#000" stroke-width="3" stroke-linejoin="round">
+<path d="M400,90 C290,90 225,170 225,260 C225,330 270,360 300,405 C318,432 322,450 325,470 H475 C478,450 482,432 500,405 C530,360 575,330 575,260 C575,170 510,90 400,90 Z" fill="url(#glas)"/>
+<path d="M430,150 L330,295 H395 L360,420 L480,250 H410 Z" fill="url(#dunkel)"/>
+<rect x="325" y="470" width="150" height="28" rx="12" fill="url(#sockel)"/><rect x="330" y="498" width="140" height="28" rx="12" fill="url(#sockel)"/>
+<rect x="338" y="526" width="124" height="28" rx="12" fill="url(#sockel)"/><path d="M360,554 H440 L420,585 H380 Z" fill="url(#dunkel)"/>
+<g fill="url(#dunkel)"><path d="M190,110 L250,155 L235,170 Z"/><path d="M130,260 L200,252 V272 Z"/><path d="M180,420 L240,375 L252,392 Z"/>
+<path d="M610,110 L550,155 L565,170 Z"/><path d="M670,260 L600,252 V272 Z"/><path d="M620,420 L560,375 L548,392 Z"/></g>
+</g></svg>

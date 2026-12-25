@@ -2182,6 +2182,13 @@ EN.update({
     "Jede der 20 Q-Gruppen 3× beim ersten Hören richtig, an mindestens 2 Tagen, Zeichen ≥ 18 WPM":
         "Each of the 20 Q codes right 3× at the first hearing, on at least 2 days, characters ≥ 18 WPM",
     "Q-Gruppen": "Q codes",
+    "Blitzmerker": "Quick ear",
+    "Jeder Buchstabe und jede Ziffer 10× sofort richtig erkannt, an mindestens 2 Tagen (Einzelzeichen, Zeichensatz ab 20 Zeichen, Zeichen ≥ 18 WPM)":
+        "Each letter and digit recognised right away 10×, on at least 2 days (Single characters, character set "
+        "of 20 or more, characters ≥ 18 WPM)",
+    "Antwort in höchstens 1,0 s": "answer within 1.0 s",
+    "Antwort in höchstens 0,8 s": "answer within 0.8 s",
+    "Antwort in höchstens 0,7 s": "answer within 0.7 s",
     "Weltenbummler": "Globetrotter",
     "Echte Rufzeichen aus der Rufzeichenliste aus verschiedenen Ländern, beim ersten Versuch richtig (Rufzeichen und Contest, dort ohne Rückfrage nach dem Call), Zeichen ≥ 18 WPM":
         "Real call signs from the call sign list from different countries, right at the first attempt "

@@ -677,6 +677,11 @@ gesendet sein müssen.
   Durchgang ohne Präfix-Filter, Starttempo ≥ 20 WPM.
 - **Contest** (ab 41): Bronze ≥ 20 WPM, Silber ≥ 25 WPM, Gold ≥ 30 WPM, bei
   wachsender QSO-Zahl und sinkender Fehlerquote; Durchgang ≥ 10 Min.
+- **Blitzmerker** (ab 39): jeder Buchstabe und jede Ziffer 10× richtig
+  erkannt, an mindestens 2 Tagen, Antwort in höchstens 1,0 / 0,8 / 0,7 s ab
+  Tonende. Gezählt werden Einzelzeichen mit einem Zeichensatz ab 20 Zeichen;
+  erneute Abfragen nach einem Fehler zählen nicht. Kabellose Kopfhörer
+  verzögern den Ton und machen es schwerer.
 - **WPX** (ab 25): 100 / 400 / 1.200 / 2.000 verschiedene Präfixe, beim ersten
   Versuch richtig.
 - **Weltenbummler** (ab 25): Rufzeichen aus 30 / 50 / 70 Ländern, beim ersten

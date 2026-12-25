@@ -43,6 +43,14 @@ LINGO = tuple("""TNX TKS TU ES FB FER HR HW UR VY GM GA GE GN GB GL OM YL XYL OP
     SRI WX RIG ANT PWR RST 73 88 CQ DE BK CU CUL CUAGN HPE GUD CONDX SIGS MNI NW NR RR ( *""".split())
 LINGO_HINT = 8                    # so viele fehlende nennt der Hinweis
 
+# Blitzmerker: Antwortzeit je Stufe (Latenz ab Tonende, core/latency), so viele
+# schnelle Treffer je Buchstabe und Ziffer, und so groß muss der Zeichensatz
+# sein (unter wenigen Zeichen ist schnelles Antworten Raten).
+QUICK_LIMITS = (1.0, 0.8, 0.7)
+QUICK_HITS = 10
+QUICK_CHARSET = 20
+QUICK_HINT = 8
+
 MIN_CHAR_WPM = koch.SLOW_CHAR_WPM  # 18: darunter lassen sich Punkte und Striche zählen
 FULL_RUN_S = 180                   # „voller 3-Min.-Lauf“
 DAY_GOAL_S = 600                   # Ausdauer: Tage mit ≥ 10 Min. Übung
@@ -92,6 +100,11 @@ AWARDS = (
           steps=(N_("10 Buchstaben haben schon einmal Fach 3 erreicht"),
                  N_("alle 26 Buchstaben haben schon einmal Fach 3 erreicht"),
                  N_("alle Buchstaben haben schon einmal Fach 6 und alle Ziffern Fach 4 erreicht"))),
+    Award("quick", N_("Blitzmerker"), N_("Jeder Buchstabe und jede Ziffer 10× sofort richtig erkannt, an "
+                                         "mindestens 2 Tagen (Einzelzeichen, Zeichensatz ab 20 Zeichen, "
+                                         "Zeichen ≥ 18 WPM)"), (1, 2, 3), N_("Zeichen"), 39, stepped=True,
+          steps=(N_("Antwort in höchstens 1,0 s"), N_("Antwort in höchstens 0,8 s"),
+                 N_("Antwort in höchstens 0,7 s"))),
     Award("flow", N_("Mitschreiben im Fluss"), N_("Am Stück mit Klartext ohne eigene Wörter, Zeichensatz "
                                                  "mindestens Lektion 15, voller 3-Min.-Lauf, ≥ 90 % abzüglich "
                                                  "überzähliger Tasten, Zeichen ≥ 18 WPM; Gold nur mit Wendungen "
@@ -170,6 +183,7 @@ class Digest:
     confusions: list  # [(Paar als frozenset, Anzahl)], nach erstem Auftreten
     first_ok: dict    # {gesendete Gruppe: beim ersten Versuch richtig}
     legacy_ok: dict   # {gesendete Gruppe: richtig, ohne Angabe zum ersten Versuch (ältere Daten)}
+    quick: dict = field(default_factory=dict)  # {Zeichen: [richtige Antworten je Grenze in QUICK_LIMITS]}
 
 
 # Platzhalter für „kein Auszug übergeben“ (Session bildet ihn dann aus den Zeilen).
@@ -178,19 +192,26 @@ _NO_DIGEST = Digest({}, 0, [], {}, {})
 # Steigt, wenn sich ändert, was im Auszug steht oder wie er gezählt wird:
 # Gespeicherte Auszüge einer anderen Fassung werden neu berechnet.
 # 3: erneute Abfragen nach einem Fehler (`retry`) zählen nicht mehr.
-DIGEST_VERSION = 3
+# 4: schnelle Antworten je Zeichen (`quick`).
+DIGEST_VERSION = 4
 
 
 def digest_of(chars, groups) -> Digest:
     """Auszug aus [(gesendet, getippt, richtig)] und [(gesendet, getippt,
     erster Versuch richtig oder None)]. Eine Verwechslung ist nur, was als
     anderes Zeichen gehört wurde: `chars` kann je Zeichen einen vierten Wert
-    (Ursache des Fehlers) haben, und alles außer „heard“ zählt nicht."""
-    attempts, confusions, first_ok, legacy_ok = {}, {}, {}, {}
+    (Ursache des Fehlers) haben, und alles außer „heard“ zählt nicht. Ein
+    fünfter Wert ist die gemessene Antwortzeit in Sekunden oder None."""
+    attempts, confusions, first_ok, legacy_ok, quick = {}, {}, {}, {}, {}
     correct = 0
     for sent, typed, ok, *cause in chars:
         attempts[sent] = attempts.get(sent, 0) + 1
         correct += ok
+        latency = cause[1] if len(cause) > 1 else None
+        if ok and latency is not None and latency <= QUICK_LIMITS[0]:
+            counts = quick.setdefault(sent, [0] * len(QUICK_LIMITS))
+            for index, limit in enumerate(QUICK_LIMITS):
+                counts[index] += latency <= limit
         if not ok and len(typed) == 1 and typed != sent and typed.strip() and (not cause or cause[0] in (None, "heard")):
             pair = frozenset((sent, typed))
             confusions[pair] = confusions.get(pair, 0) + 1
@@ -199,13 +220,13 @@ def digest_of(chars, groups) -> Digest:
             first_ok[sent] = first_ok.get(sent, 0) + 1
         elif first is None and sent == typed:
             legacy_ok[sent] = legacy_ok.get(sent, 0) + 1
-    return Digest(attempts, correct, list(confusions.items()), first_ok, legacy_ok)
+    return Digest(attempts, correct, list(confusions.items()), first_ok, legacy_ok, quick)
 
 
 def _digest_to_json(d: Digest) -> dict:
     return {"attempts": d.attempts, "correct": d.correct,
             "confusions": [[*sorted(pair), n] for pair, n in d.confusions],
-            "first_ok": d.first_ok, "legacy_ok": d.legacy_ok}
+            "first_ok": d.first_ok, "legacy_ok": d.legacy_ok, "quick": d.quick}
 
 
 def _counts(obj) -> bool:
@@ -227,7 +248,12 @@ def _digest_from_json(obj):
                 and item[0] != item[1] and isinstance(item[2], int) and not isinstance(item[2], bool)):
             return None
         pairs.append((frozenset(item[:2]), item[2]))
-    return Digest(obj["attempts"], correct, pairs, obj["first_ok"], obj["legacy_ok"])
+    quick = obj.get("quick")
+    if not isinstance(quick, dict) or not all(
+            isinstance(v, list) and len(v) == len(QUICK_LIMITS) and all(type(n) is int and n >= 0 for n in v)
+            for v in quick.values()):
+        return None
+    return Digest(obj["attempts"], correct, pairs, obj["first_ok"], obj["legacy_ok"], quick)
 
 
 @dataclass
@@ -275,8 +301,11 @@ def _events_digest(events: list) -> Digest:
             continue
         if kind == "char":
             cause = obj.get("cause")
+            latency = obj.get("latency_s")
+            if obj.get("latency_assumed") or type(latency) not in (int, float):
+                latency = None  # angenommen oder nicht gemessen
             chars.append((_text(obj.get("char")), _text(obj.get("typed")), bool(obj.get("correct")),
-                          cause if isinstance(cause, str) else None))
+                          cause if isinstance(cause, str) else None, latency))
         elif kind == "group":
             first = obj.get("first")
             groups.append((_text(obj.get("sent")), _text(obj.get("typed")), first if isinstance(first, bool) else None))
@@ -512,6 +541,44 @@ def wal_progress(data: Data) -> tuple:
     """(erreicht, nötig) für die nächste Stufe von Worked All Letters."""
     levels = wal_levels(data)
     return next((step for step in levels if step[0] < step[1]), levels[-1])
+
+
+def _quick_state(data: Data) -> list:
+    """Je Grenze in QUICK_LIMITS: {Zeichen: Tag, an dem es die QUICK_HITS
+    schnellen Treffer an zwei Tagen hatte} und {Zeichen: Treffer}."""
+    totals = [{} for _ in QUICK_LIMITS]
+    days = [{} for _ in QUICK_LIMITS]
+    done = [{} for _ in QUICK_LIMITS]
+    for s in sorted(data.sessions, key=lambda s: s.day):
+        c = s.config
+        if (c.get("mode") != "single" or _char_wpm(c) < MIN_CHAR_WPM
+                or len(set(_text(c.get("charset")))) < QUICK_CHARSET):
+            continue
+        for char, counts in s.digest.quick.items():
+            if char not in LETTERS + DIGITS:
+                continue
+            for index, n in enumerate(counts):
+                if not n:
+                    continue
+                totals[index][char] = totals[index].get(char, 0) + n
+                days[index].setdefault(char, set()).add(s.day)
+                if totals[index][char] >= QUICK_HITS and len(days[index][char]) >= 2:
+                    done[index].setdefault(char, s.day)
+    return list(zip(done, totals))
+
+
+def _quick(state: list) -> list:
+    """Blitzmerker: [(Tag, Stufe)], sobald alle Buchstaben und Ziffern sitzen."""
+    wanted = len(LETTERS + DIGITS)
+    return [(max(done.values()), level) for level, (done, _) in enumerate(state, 1) if len(done) == wanted]
+
+
+def _quick_hint(state: list, level: int) -> tuple:
+    """Die ersten Zeichen, die für die nächste Stufe noch fehlen."""
+    done, totals = state[level]
+    missing = sorted((ch for ch in LETTERS + DIGITS if ch not in done), key=lambda ch: -totals.get(ch, 0))
+    shown = " ".join(missing[:QUICK_HINT]) + (" …" if len(missing) > QUICK_HINT else "")
+    return (N_("Noch offen: {words}"), {"words": shown})
 
 
 def _flow(data: Data) -> list:
@@ -1093,8 +1160,10 @@ def _evaluate(data: Data, today: date) -> dict:
     qrn_runs = _guarded("qrn", lambda: _qrn_runs(data), [])
     contest_runs = _guarded("contest", lambda: _contest_runs(data), [])
     confusion = _guarded("confusion", lambda: _confusion_state(data), None)
+    quick = _guarded("quick", lambda: _quick_state(data), None)
     checks = {
-        "koch": lambda: _koch(data), "wal": lambda: _wal(data, today), "flow": lambda: _flow(data),
+        "koch": lambda: _koch(data), "quick": lambda: _quick(quick) if quick else [],
+        "wal": lambda: _wal(data, today), "flow": lambda: _flow(data),
         "qrq": lambda: _qrq(data), "highspeed": lambda: _highspeed(data), "qrn": lambda: _qrn(qrn_runs), "rufz": lambda: _rufz(data),
         "contest": lambda: _contest(contest_runs), "wpx": lambda: _wpx(data),
         "globetrotter": lambda: _globetrotter(data),
@@ -1113,7 +1182,13 @@ def _evaluate(data: Data, today: date) -> dict:
     statuses["wal"].level_progress = _guarded("wal", lambda: wal_levels(data), None)
     if statuses["wal"].next_level is not None:
         statuses["wal"].progress = _guarded("wal", lambda: wal_progress(data), None)
+    if quick:
+        steps = [(len(done), len(LETTERS + DIGITS)) for done, _ in quick]
+        statuses["quick"].level_progress = steps
+        if statuses["quick"].next_level is not None:
+            statuses["quick"].progress = steps[statuses["quick"].next_level]
     hints = {"qrn": lambda level: _qrn_hint(qrn_runs, level),
+             "quick": lambda level: _quick_hint(quick, level) if quick else None,
              "contest": lambda level: _contest_hint(contest_runs, level),
              "confusion": lambda level: _confusion_hint(confusion, today) if confusion else None,
              "headphones": lambda level: _headphones_hint(data, level),
@@ -1224,7 +1299,7 @@ def overview(state: Optional[dict] = None, statuses: Optional[dict] = None) -> l
             shown.level_progress = status.level_progress  # gezählt aus den Daten, nicht aus den Tagen
         if shown.next_level == status.next_level:
             shown.hint = status.hint
-            if award.key == "wal":
+            if award.key in ("wal", "quick"):
                 shown.progress = status.progress
         out.append((award, shown))
     return sorted(out, key=lambda row: row[0].together and not any(row[1].dates))

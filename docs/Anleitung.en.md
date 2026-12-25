@@ -682,6 +682,10 @@ sent at 18 WPM or faster.
   without prefix filter, starting speed ≥ 20 WPM.
 - **Contest** (from 41): Bronze ≥ 20 WPM, Silver ≥ 25 WPM, Gold ≥ 30 WPM,
   with more QSOs and fewer errors at each level; run ≥ 10 min.
+- **Quick ear** (from 39): each letter and digit recognised right 10×, on at
+  least 2 days, answered within 1.0 / 0.8 / 0.7 s from the end of the tone.
+  Single characters with a character set of 20 or more count; repeats after a
+  mistake do not. Wireless headphones delay the sound and make it harder.
 - **WPX** (from 25): 100 / 400 / 1,200 / 2,000 different prefixes, right at
   the first attempt.
 - **Globetrotter** (from 25): call signs from 30 / 50 / 70 countries, right at

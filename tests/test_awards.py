@@ -427,6 +427,35 @@ class GlobetrotterAwardTest(unittest.TestCase):
         self.assertIn("Rufzeichenliste", status.hint[0])
 
 
+class QuickAwardTest(unittest.TestCase):
+    """Blitzmerker: je Zeichen zehn schnelle Treffer an zwei Tagen."""
+
+    CHARS = awards.LETTERS + awards.DIGITS
+
+    def evaluate(self, latency, hits=5, days=(0, 1), chars=CHARS, charset=CHARS, mode="single"):
+        rows = [(c, c, True, None, latency) for c in chars for _ in range(hits)]
+        runs = [session(mode, d, charset=charset) for d in days]
+        for run in runs:
+            run.digest = awards.digest_of(rows, [])
+        return awards.evaluate(data(runs), today=day(5))["quick"]
+
+    def test_levels_follow_the_answer_time(self):
+        self.assertEqual([d is not None for d in self.evaluate(0.8).dates], [True, True, False])
+        self.assertEqual([d is not None for d in self.evaluate(1.01).dates], [False, False, False])
+
+    def test_needs_all_characters_ten_hits_two_days_and_a_large_set(self):
+        for status in (self.evaluate(0.5, hits=4), self.evaluate(0.5, days=(0,), hits=10),
+                       self.evaluate(0.5, chars=self.CHARS[1:]), self.evaluate(0.5, charset="ABC"),
+                       self.evaluate(0.5, mode="group")):
+            self.assertIsNone(status.dates[0])
+
+    def test_assumed_and_retry_answers_do_not_count(self):
+        event = {"type": "char", "char": "A", "typed": "A", "correct": True, "latency_s": 0.5}
+        digest = awards._events_digest([event, {**event, "latency_assumed": True}, {**event, "retry": True}])
+        self.assertEqual(digest.quick, {"A": [1, 1, 1]})
+        self.assertEqual(awards._digest_from_json(awards._digest_to_json(digest)).quick, digest.quick)
+
+
 class AwardBoundaryTest(unittest.TestCase):
     """Die Schwellen der Diplome auf den Wert genau, mit festen Zahlen statt der Konstanten
     (Mutationsproben des Test-Prüfers): Wer eine Schwelle verschiebt, soll es hier merken."""
@@ -440,7 +469,7 @@ class AwardBoundaryTest(unittest.TestCase):
             "headphones": ((15, 20, 25), koch.FINAL_LESSON), "confusion": ((1, 3, 6), 5),
             "endurance": ((10, 50, 150, 365), None), "stars": ((50, 200, 500, 1000), None),
             "heard": ((5000, 25000, 100000, 250000), None), "club": ((1, 5, 15, 40), None),
-            "lingo": ((20, 35, 50), 22), "globetrotter": ((30, 50, 70), 25),
+            "lingo": ((20, 35, 50), 22), "quick": ((1, 2, 3), 39), "globetrotter": ((30, 50, 70), 25),
         }
         for key, (targets, from_lesson) in expected.items():
             award = awards.BY_KEY[key]
