@@ -82,8 +82,9 @@ AWARDS = (
           two_days=True),
     Award("wal", N_("Worked All Letters"), N_("Fächer der Lernkartei, erreicht mit Zeichen ≥ 18 WPM"),
           (1, 2, 3), N_("Zeichen"), 1, stepped=True,
-          steps=(N_("10 Buchstaben in Fach 3"), N_("alle 26 Buchstaben in Fach 3"),
-                 N_("alle Buchstaben in Fach 6 und alle Ziffern in Fach 4"))),
+          steps=(N_("10 Buchstaben haben schon einmal Fach 3 erreicht"),
+                 N_("alle 26 Buchstaben haben schon einmal Fach 3 erreicht"),
+                 N_("alle Buchstaben haben schon einmal Fach 6 und alle Ziffern Fach 4 erreicht"))),
     Award("flow", N_("Mitschreiben im Fluss"), N_("Am Stück mit Klartext ohne eigene Wörter, Zeichensatz "
                                                  "mindestens Lektion 15, voller 3-Min.-Lauf, ≥ 90 % abzüglich "
                                                  "überzähliger Tasten, Zeichen ≥ 18 WPM; Gold nur mit Wendungen "
@@ -137,8 +138,8 @@ AWARDS = (
     Award("q_groups", N_("Q-Gruppen-Kenner"), N_("Jede der 20 Q-Gruppen 3× beim ersten Hören richtig, an "
                                                  "mindestens 2 Tagen, Zeichen ≥ 18 WPM"),
           (len(Q_GROUPS),), N_("Q-Gruppen"), 40, levels=False),
-    Award("digits", N_("Alle Ziffern"), N_("Alle 10 Ziffern mindestens in Fach 3, erreicht mit Zeichen "
-                                           "≥ 18 WPM"), (10,), N_("Ziffern"), 39, levels=False),
+    Award("digits", N_("Alle Ziffern"), N_("Alle 10 Ziffern haben schon einmal mindestens Fach 3 erreicht, "
+                                           "mit Zeichen ≥ 18 WPM"), (10,), N_("Ziffern"), 39, levels=False),
 )
 BY_KEY = {award.key: award for award in AWARDS}
 

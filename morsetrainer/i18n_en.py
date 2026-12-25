@@ -2083,9 +2083,11 @@ EN.update({
     "Lektionen": "lessons",
     "Worked All Letters": "Worked All Letters",
     "Fächer der Lernkartei, erreicht mit Zeichen ≥ 18 WPM": "Review boxes, reached with characters ≥ 18 WPM",
-    "10 Buchstaben in Fach 3": "10 letters in box 3",
-    "alle 26 Buchstaben in Fach 3": "all 26 letters in box 3",
-    "alle Buchstaben in Fach 6 und alle Ziffern in Fach 4": "all letters in box 6 and all digits in box 4",
+    "10 Buchstaben haben schon einmal Fach 3 erreicht": "10 letters have reached box 3 at least once",
+    "alle 26 Buchstaben haben schon einmal Fach 3 erreicht":
+        "all 26 letters have reached box 3 at least once",
+    "alle Buchstaben haben schon einmal Fach 6 und alle Ziffern Fach 4 erreicht":
+        "all letters have reached box 6 and all digits box 4 at least once",
     "Mitschreiben im Fluss": "Copying in flow",
     "High-Speed": "High speed",
     ("Am Stück mit Wendungen oder QSO-Klartext ohne eigene Wörter, voller Zeichensatz, ohne Farnsworth, voller "
@@ -2181,8 +2183,8 @@ EN.update({
         "Each of the 20 Q codes right 3× at the first hearing, on at least 2 days, characters ≥ 18 WPM",
     "Q-Gruppen": "Q codes",
     "Alle Ziffern": "All digits",
-    "Alle 10 Ziffern mindestens in Fach 3, erreicht mit Zeichen ≥ 18 WPM":
-        "All 10 digits at least in box 3, reached with characters ≥ 18 WPM",
+    "Alle 10 Ziffern haben schon einmal mindestens Fach 3 erreicht, mit Zeichen ≥ 18 WPM":
+        "All 10 digits have reached at least box 3 once, with characters ≥ 18 WPM",
     "Ziffern": "digits",
     "Diplome": "Awards", "Diplom": "Award", "Siegel": "Seals", "Nächstes Ziel": "Next goal",
     "ab Lektion": "from lesson", "erreicht": "achieved",

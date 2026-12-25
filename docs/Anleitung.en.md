@@ -664,8 +664,9 @@ sent at 18 WPM or faster.
 
 - **Koch** (from 1): lesson 10 / 25 / 41 passed, with ≥ 50 characters and
   ≥ 90 % on the first attempt (Groups or Non-stop).
-- **Worked All Letters** (from 1): 10 / all 26 letters in box 3 of the
-  review box; Gold: all in box 6 and all digits in box 4.
+- **Worked All Letters** (from 1): 10 / all 26 letters have reached box 3 of the
+  review box at least once; Gold: all have reached box 6 and all digits box 4.
+  Falling back later does not count against it.
 - **Copying in flow** (from 15): 10 / 15 / 22 WPM effective, in Non-stop
   with plain text (Gold only phrases or QSO), full 3-min run, ≥ 90 % minus
   extra keys.

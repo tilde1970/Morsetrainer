@@ -660,8 +660,9 @@ gesendet sein müssen.
 
 - **Koch** (ab 1): Lektion 10 / 25 / 41 bestanden, mit ≥ 50 Zeichen und ≥ 90 %
   beim ersten Versuch (Gruppen oder Am Stück).
-- **Worked All Letters** (ab 1): 10 / alle 26 Buchstaben in Fach 3 der
-  Lernkartei; Gold: alle in Fach 6 und alle Ziffern in Fach 4.
+- **Worked All Letters** (ab 1): 10 / alle 26 Buchstaben haben schon einmal Fach 3
+  der Lernkartei erreicht; Gold: alle schon einmal Fach 6 und alle Ziffern Fach 4.
+  Ein späterer Rückfall zählt nicht dagegen.
 - **Mitschreiben im Fluss** (ab 15): 10 / 15 / 22 WPM effektiv, in Am Stück
   mit Klartext (Gold nur Wendungen oder QSO), voller 3-Min.-Lauf, ≥ 90 %
   abzüglich überzähliger Tasten.

@@ -598,8 +598,8 @@ class OverviewTest(unittest.TestCase):
                       panel.detail_text(awards.BY_KEY["qrq"], status).splitlines())
         review = {ch: {"box": 2, "best_box": 2, "best_day": day(0).isoformat()} for ch in "ABCDEFG"}
         text = panel.detail_text(awards.BY_KEY["wal"], awards.evaluate(data(review=review), today=day(5))["wal"])
-        self.assertIn("Bronze: 10 Buchstaben in Fach 3 – 7 / 10", text)
-        self.assertIn("Silber: alle 26 Buchstaben in Fach 3 – 7 / 26", text)
+        self.assertIn("Bronze: 10 Buchstaben haben schon einmal Fach 3 erreicht – 7 / 10", text)
+        self.assertIn("Silber: alle 26 Buchstaben haben schon einmal Fach 3 erreicht – 7 / 26", text)
         text = panel.detail_text(awards.BY_KEY["contest"], awards.evaluate(data(), today=day(5))["contest"])
         self.assertIn("Gold: ≥ 30 WPM, Aktivität ≥ 3, 25 QSOs in 10 Min., höchstens 1 Fehler – noch offen", text)
 
