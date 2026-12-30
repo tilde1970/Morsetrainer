@@ -5,6 +5,9 @@
 - **Sprache beim ersten Start:** Das Programm richtet sich nach dem System:
   Deutsch bei deutschem System, sonst Englisch. Wer den Trainer schon nutzt,
   behält seine Sprache.
+- **Tagesübung:** Der Stern „Weiter“ heißt jetzt „Fortschritt“ und nennt, wofür
+  es ihn gab: Zeichen und Fach, neue Lektion, neues Tagestempo oder stärkeres
+  Band. Das gilt für die Zwischenkarte, die Abendbilanz und die Ansage.
 
 ## 3.2
 

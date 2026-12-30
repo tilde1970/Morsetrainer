@@ -5,6 +5,10 @@
 - **Language at the first start:** The program now follows your system: German
   on a German system, otherwise English. If you already use the trainer, your
   language stays as it is.
+- **Daily practice:** The “Ahead” star is now called “Progress” and says what
+  it was for: character and box, new lesson, new daily speed or harder band
+  conditions. This applies to the card between blocks, the evening summary and
+  the announcement.
 
 ## 3.2
 
