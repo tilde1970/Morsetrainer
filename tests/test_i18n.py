@@ -86,7 +86,10 @@ class LanguageSettingTest(unittest.TestCase):
                 mock.patch.object(i18n, "DATA_DIR", Path(tmp)):
             os.environ.pop("MORSETRAINER_LANG", None)
             state = Path(tmp) / "window_state.json"
-            self.assertEqual(i18n._configured(), "de")  # keine Datei
+            with mock.patch.object(i18n, "_system_language", return_value="en"):
+                self.assertEqual(i18n._configured(), "en")  # keine Datei: System
+                state.write_text("{}", encoding="utf-8")
+                self.assertEqual(i18n._configured(), "de")  # Datei ohne Sprache
             state.write_text(json.dumps({"language": "en"}), encoding="utf-8")
             self.assertEqual(i18n._configured(), "en")
             state.write_text(json.dumps({"language": "xx"}), encoding="utf-8")
@@ -96,6 +99,40 @@ class LanguageSettingTest(unittest.TestCase):
             os.environ["MORSETRAINER_LANG"] = "en"
             self.assertEqual(i18n._configured(), "en")
             self.assertEqual(i18n._stored(), "de")
+
+    def test_system_language_from_environment(self):
+        cases = [({"LANG": "de_DE.UTF-8"}, "de"), ({"LANG": "de_CH.UTF-8"}, "de"),
+                 ({"LANG": "en_US.UTF-8"}, "en"), ({"LANG": "fr_FR.UTF-8"}, "en"),
+                 ({}, "en"), ({"LANG": "C.UTF-8", "LANGUAGE": "de"}, "en"),
+                 ({"LANG": "en_US.UTF-8", "LC_MESSAGES": "de_DE.UTF-8"}, "de"),
+                 ({"LANG": "de_DE.UTF-8", "LC_ALL": "en_GB.UTF-8"}, "en"),
+                 ({"LANG": "fr_FR.UTF-8", "LANGUAGE": "fr:de:en"}, "de"),
+                 ({"LANG": "de_DE.UTF-8", "LANGUAGE": "en_US:en"}, "en")]
+        for env, expected in cases:
+            with self.subTest(env=env), mock.patch.dict(os.environ, env, clear=True), \
+                    mock.patch.object(i18n.sys, "platform", "linux"):
+                self.assertEqual(i18n._system_language(), expected)
+
+    def test_system_language_on_mac(self):
+        for listed, expected in (('(\n    "de-DE",\n    "en-DE"\n)\n', "de"),
+                                 ('(\n    "fr-FR",\n    "de-FR"\n)\n', "de"),
+                                 ('(\n    "ja-JP"\n)\n', "en")):
+            with self.subTest(listed=listed), mock.patch.object(i18n.sys, "platform", "darwin"), \
+                    mock.patch.object(i18n.subprocess, "run", return_value=mock.Mock(stdout=listed)):
+                self.assertEqual(i18n._system_language(), expected)
+        with mock.patch.object(i18n.sys, "platform", "darwin"), \
+                mock.patch.dict(os.environ, {"LANG": "de_DE.UTF-8"}, clear=True), \
+                mock.patch.object(i18n.subprocess, "run", side_effect=OSError):
+            self.assertEqual(i18n._system_language(), "de")
+
+    def test_system_language_on_windows(self):
+        import ctypes
+        for lcid, expected in ((0x0407, "de"), (0x0C07, "de"), (0x0409, "en")):
+            windll = mock.Mock()
+            windll.kernel32.GetUserDefaultUILanguage.return_value = lcid
+            with self.subTest(lcid=lcid), mock.patch.object(i18n.sys, "platform", "win32"), \
+                    mock.patch.object(ctypes, "windll", windll, create=True):
+                self.assertEqual(i18n._system_language(), expected)
 
     def test_numbers_use_the_separators_of_the_language(self):
         self.assertEqual((i18n.number(12345), i18n.number(0.38, 2)), ("12.345", "0,38"))

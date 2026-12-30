@@ -12,10 +12,10 @@ or together at a club evening on the local network.
 >
 > [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/F1S2297ZFY)
 
-**Language:** the program starts in German. Switch to English with
-Ctrl+Comma (or the “Einstellungen …” button at the top right) → “Sprache /
-Language”; it takes effect after a restart. The screenshots show the German
-interface. German overview: [README.md](README.md).
+**Language:** on a German system the program starts in German, otherwise in
+English. To change it, press Ctrl+Comma (or the “Settings …” button at the top
+right) → “Sprache / Language”; it takes effect after a restart. The screenshots
+show the German interface. German overview: [README.md](README.md).
 
 ## What it does
 

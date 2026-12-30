@@ -1,5 +1,11 @@
 # Changes
 
+## 3.3
+
+- **Language at the first start:** The program now follows your system: German
+  on a German system, otherwise English. If you already use the trainer, your
+  language stays as it is.
+
 ## 3.2
 
 Three new awards:

@@ -16,10 +16,10 @@ Daily practice has no tab of its own. While it runs, F1 opens its chapter.
 Otherwise: in the help press Ctrl+F, type “4. Daily practice” and press
 Shift+Enter. That jumps to the last match, the heading of the chapter.
 
-**Language:** the program starts in German. Switch to English with
-Ctrl+Comma (the button is called “Einstellungen … (Strg+,)”) → “Sprache /
-Language”; it takes effect after a restart (“Jetzt neu starten” restarts
-right away).
+**Language:** at the first start the program follows your system: German on a
+German system, otherwise English. To change it, press Ctrl+Comma → “Sprache /
+Language”; it takes effect after a restart (“Restart now” restarts right
+away).
 
 **Blind or visually impaired?** Section 8 “Accessibility” describes
 announcements, keyboard operation, font size and contrast.
@@ -159,7 +159,7 @@ with Farnsworth the effective speed (“≈ 50 CPM effective” at 20/10).
   the daily practice outro** is on by default. Without it, the wind-downs
   after Koch only practise callsigns, words and band conditions (the latter from
   a daily speed of 15 WPM). This applies from the next daily practice.
-- **Sprache / Language:** switch the interface to English. It takes effect
+- **Sprache / Language:** German or English. It takes effect
   after a restart (**Restart now** at the bottom of the window). The voice
   in the Speak tab stays German.
 - **Accessibility:** font size, high contrast, announcements (section 8).

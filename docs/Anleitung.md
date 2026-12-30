@@ -156,7 +156,9 @@ einmal einstellt:
   Ausklang der Tagesübung** ist standardmäßig an. Ohne ihn üben die
   Ausklänge nach Koch nur Rufzeichen, Wörter und Bandbedingungen (Letzteres ab
   Tagestempo 15 WPM). Das gilt ab der nächsten Tagesübung.
-- **Sprache / Language:** Englisch einstellen. Das wirkt nach einem
+- **Sprache / Language:** Deutsch oder Englisch. Beim ersten Start richtet
+  sich das Programm nach dem System (deutsches System: Deutsch, sonst
+  Englisch). Ein Wechsel wirkt nach einem
   Neustart (unten im Fenster: **Jetzt neu starten**). Die Stimme im Reiter
   Sprechen bleibt deutsch.
 - **Barrierefreiheit:** Schriftgröße, hoher Kontrast, Ansage (Abschnitt 8).

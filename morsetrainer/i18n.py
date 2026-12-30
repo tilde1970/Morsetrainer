@@ -10,11 +10,15 @@ Werte, die gespeichert werden (Einstellungen in window_state.json,
 Klapplisten, Reiternamen), bleiben intern deutsch; übersetzt wird nur die
 Anzeige. So gehen beim Umschalten keine Einstellungen verloren.
 
+Beim ersten Start (noch keine window_state.json) richtet sich die Sprache
+nach dem System: Deutsch bei deutschem System, sonst Englisch.
+
 Die Sprache steht beim Import fest und gilt bis zum Programmende; die
 Einstellung (window_state.json, Schlüssel "language") wirkt ab dem nächsten
 Start. MORSETRAINER_LANG hat Vorrang (die Tests laufen damit auf Deutsch)."""
 import json
 import os
+import subprocess
 import sys
 
 from morsetrainer import DATA_DIR
@@ -24,10 +28,48 @@ DEFAULT = "de"
 SETTING_KEY = "language"
 
 
+def _posix_language() -> str:
+    """Sprache aus den Umgebungsvariablen, in der Rangfolge von gettext."""
+    env = os.environ
+    locale = env.get("LC_ALL") or env.get("LC_MESSAGES") or env.get("LANG") or ""
+    if locale.split(".")[0] not in ("", "C", "POSIX"):
+        # LANGUAGE ist eine Wunschliste („fr:de:en“) und geht vor.
+        for wish in env.get("LANGUAGE", "").split(":"):
+            if wish[:2] in LANGUAGES:
+                return wish[:2]
+    return "de" if locale.startswith("de") else "en"
+
+
+def _system_language() -> str:
+    """Deutsch bei deutschem System, sonst Englisch."""
+    try:
+        if sys.platform == "win32":
+            import ctypes
+            primary = ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF
+            return "de" if primary == 0x07 else "en"  # 0x07: LANG_GERMAN
+        if sys.platform == "darwin":
+            # Aus dem Finder gestartet, fehlt LANG; die Wunschliste steht hier.
+            listed = subprocess.run(["defaults", "read", "-g", "AppleLanguages"],
+                                    capture_output=True, text=True, timeout=2, check=True).stdout
+            for wish in listed.strip("() \n").split(","):
+                wish = wish.strip(' \n"')[:2]
+                if wish in LANGUAGES:
+                    return wish
+            return "en"
+    except (OSError, AttributeError, subprocess.SubprocessError):
+        pass  # nicht erkennbar: weiter mit den Umgebungsvariablen
+    return _posix_language()
+
+
 def _stored() -> str:
-    """Die in den Einstellungen gewählte Sprache, ohne MORSETRAINER_LANG."""
+    """Die in den Einstellungen gewählte Sprache, ohne MORSETRAINER_LANG;
+    ohne Einstellungsdatei die des Systems. Eine vorhandene Datei ohne
+    Sprache oder eine unlesbare bedeutet Deutsch: Dort wurde schon auf
+    Deutsch geübt."""
     try:
         lang = json.loads((DATA_DIR / "window_state.json").read_text(encoding="utf-8")).get(SETTING_KEY)
+    except FileNotFoundError:
+        return _system_language()
     except (OSError, ValueError, AttributeError):
         lang = None
     return lang if isinstance(lang, str) and lang in LANGUAGES else DEFAULT

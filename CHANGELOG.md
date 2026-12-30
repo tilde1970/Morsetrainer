@@ -1,5 +1,11 @@
 # Änderungen
 
+## 3.3
+
+- **Sprache beim ersten Start:** Das Programm richtet sich nach dem System:
+  Deutsch bei deutschem System, sonst Englisch. Wer den Trainer schon nutzt,
+  behält seine Sprache.
+
 ## 3.2
 
 Drei neue Diplome:

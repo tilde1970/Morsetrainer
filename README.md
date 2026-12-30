@@ -13,8 +13,8 @@ eigenen Rechner oder gemeinsam am Clubabend im lokalen Netz.
 >
 > [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/F1S2297ZFY)
 
-**English:** The program can be switched to English under
-„Einstellungen …“ (or Ctrl+Comma) → „Sprache / Language“. English overview: [README.en.md](README.en.md).
+**English:** On a German system the program starts in German, otherwise in
+English. Change it under “Settings …” (or Ctrl+Comma) → “Sprache / Language”. English overview: [README.en.md](README.en.md).
 
 ## Was er kann
 
